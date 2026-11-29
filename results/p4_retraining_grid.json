@@ -1,0 +1,266 @@
+{
+  "seeds": [
+    42,
+    101,
+    300,
+    322,
+    404,
+    420,
+    911,
+    1337,
+    58008,
+    525600
+  ],
+  "experiments": [
+    {
+      "model": "BRFC",
+      "retraining": "never",
+      "retraining_data": "all_data",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 4.605,
+      "missed_true_defects_pct_sd": 2.312,
+      "false_calls_released_pct_mean": 46.672,
+      "false_calls_released_pct_sd": 12.188,
+      "per_period_missed_mean": [
+        3.684,
+        2.564,
+        3.361,
+        6.485,
+        6.932
+      ],
+      "per_period_released_mean": [
+        54.799,
+        39.326,
+        49.692,
+        60.041,
+        29.5
+      ],
+      "avg_retrain_count": 0.0
+    },
+    {
+      "model": "RFC",
+      "retraining": "never",
+      "retraining_data": "all_data",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 4.843,
+      "missed_true_defects_pct_sd": 2.213,
+      "false_calls_released_pct_mean": 47.171,
+      "false_calls_released_pct_sd": 12.243,
+      "per_period_missed_mean": [
+        3.75,
+        3.59,
+        3.025,
+        6.789,
+        7.064
+      ],
+      "per_period_released_mean": [
+        54.361,
+        40.58,
+        50.049,
+        61.26,
+        29.604
+      ],
+      "avg_retrain_count": 0.0
+    },
+    {
+      "model": "BRFC",
+      "retraining": "per_period",
+      "retraining_data": "all_data",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 4.634,
+      "missed_true_defects_pct_sd": 2.004,
+      "false_calls_released_pct_mean": 53.002,
+      "false_calls_released_pct_sd": 10.418,
+      "per_period_missed_mean": [
+        3.684,
+        5.128,
+        2.297,
+        7.092,
+        4.967
+      ],
+      "per_period_released_mean": [
+        54.799,
+        44.374,
+        53.557,
+        69.6,
+        42.677
+      ],
+      "avg_retrain_count": 4.0
+    },
+    {
+      "model": "BRFC",
+      "retraining": "weekly",
+      "retraining_data": "all_data",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 4.889,
+      "missed_true_defects_pct_sd": 1.776,
+      "false_calls_released_pct_mean": 54.149,
+      "false_calls_released_pct_sd": 9.659,
+      "per_period_missed_mean": [
+        4.145,
+        5.641,
+        2.745,
+        6.349,
+        5.566
+      ],
+      "per_period_released_mean": [
+        54.741,
+        45.529,
+        56.206,
+        69.241,
+        45.028
+      ],
+      "avg_retrain_count": 5.0
+    },
+    {
+      "model": "BRFC",
+      "retraining": "every_3_days",
+      "retraining_data": "all_data",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 4.903,
+      "missed_true_defects_pct_sd": 1.487,
+      "false_calls_released_pct_mean": 53.779,
+      "false_calls_released_pct_sd": 9.714,
+      "per_period_missed_mean": [
+        4.079,
+        5.641,
+        3.389,
+        6.276,
+        5.128
+      ],
+      "per_period_released_mean": [
+        56.034,
+        44.343,
+        58.18,
+        67.498,
+        42.842
+      ],
+      "avg_retrain_count": 13.0
+    },
+    {
+      "model": "BRFC",
+      "retraining": "daily",
+      "retraining_data": "all_data",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 4.776,
+      "missed_true_defects_pct_sd": 1.901,
+      "false_calls_released_pct_mean": 53.931,
+      "false_calls_released_pct_sd": 8.608,
+      "per_period_missed_mean": [
+        4.145,
+        5.641,
+        2.717,
+        6.255,
+        5.121
+      ],
+      "per_period_released_mean": [
+        57.574,
+        44.254,
+        57.29,
+        65.782,
+        44.754
+      ],
+      "avg_retrain_count": 37.0
+    },
+    {
+      "model": "BRFC",
+      "retraining": "on_drift",
+      "retraining_data": "all_data",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 5.018,
+      "missed_true_defects_pct_sd": 1.624,
+      "false_calls_released_pct_mean": 53.887,
+      "false_calls_released_pct_sd": 9.568,
+      "per_period_missed_mean": [
+        5.263,
+        5.385,
+        3.249,
+        6.328,
+        4.865
+      ],
+      "per_period_released_mean": [
+        57.552,
+        44.316,
+        57.949,
+        66.947,
+        42.67
+      ],
+      "avg_retrain_count": 24.4
+    },
+    {
+      "model": "BRFC",
+      "retraining": "per_period",
+      "retraining_data": "recent_window",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 6.091,
+      "missed_true_defects_pct_sd": 4.674,
+      "false_calls_released_pct_mean": 45.919,
+      "false_calls_released_pct_sd": 18.172,
+      "per_period_missed_mean": [
+        3.684,
+        7.692,
+        8.459,
+        9.77,
+        0.847
+      ],
+      "per_period_released_mean": [
+        54.799,
+        39.311,
+        63.332,
+        56.323,
+        15.832
+      ],
+      "avg_retrain_count": 4.0
+    },
+    {
+      "model": "BRFC",
+      "retraining": "on_drift",
+      "retraining_data": "recent_window",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 5.18,
+      "missed_true_defects_pct_sd": 3.2,
+      "false_calls_released_pct_mean": 38.255,
+      "false_calls_released_pct_sd": 15.407,
+      "per_period_missed_mean": [
+        3.882,
+        7.949,
+        5.798,
+        6.695,
+        1.578
+      ],
+      "per_period_released_mean": [
+        36.726,
+        34.13,
+        47.403,
+        56.889,
+        16.127
+      ],
+      "avg_retrain_count": 21.1
+    },
+    {
+      "model": "RFC",
+      "retraining": "on_drift",
+      "retraining_data": "recent_window",
+      "n_seeds": 10,
+      "missed_true_defects_pct_mean": 5.783,
+      "missed_true_defects_pct_sd": 3.584,
+      "false_calls_released_pct_mean": 36.773,
+      "false_calls_released_pct_sd": 15.308,
+      "per_period_missed_mean": [
+        4.474,
+        7.179,
+        5.966,
+        8.358,
+        2.936
+      ],
+      "per_period_released_mean": [
+        37.371,
+        27.258,
+        45.342,
+        56.88,
+        17.016
+      ],
+      "avg_retrain_count": 22.4
+    }
+  ]
+}
