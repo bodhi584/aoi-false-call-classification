@@ -26,6 +26,9 @@ def sha256(p: Path) -> str:
 def main(out: str = "data") -> None:
     out_dir = Path(out)
     out_dir.mkdir(exist_ok=True)
+    opener = urllib.request.build_opener()
+    opener.addheaders = [("User-Agent", "Mozilla/5.0")]
+    urllib.request.install_opener(opener)
     for name, (fid, digest) in FILES.items():
         p = out_dir / name
         if not p.exists() or sha256(p) != digest:
