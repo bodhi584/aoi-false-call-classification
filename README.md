@@ -8,6 +8,8 @@ Yu Han · Meron Hagos · Alejandro Rivas
 
 **Team:** start with the [team guide](docs/TEAM_GUIDE.md) and the [P4 slide plan](docs/p4_slide_plan.md).
 
+**Reproduce everything:** `pip install -r requirements.txt` then `python reproduce.py` (quick, ~5 min) or `python reproduce.py --full` (all experiments from scratch). The data are downloaded from [Mendeley Data](https://data.mendeley.com/datasets/99jzmh9658/2) and checked by SHA-256.
+
 | Milestone | Course requirement | Results |
 |---|---|---|
 | **P1** · 20 Oct (revised 4 Nov) | proposal, tech stack, MVP | [one-page proposal](docs/proposal.pdf) ([Word](docs/proposal.docx)) · [slides](docs/slides_p1.pdf) |

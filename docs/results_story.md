@@ -593,28 +593,15 @@ Following the root-cause finding (section 7a), we tested monitoring per componen
 
 ## 13. How to reproduce
 
+Data: Siemens AOI data set, Mendeley Data, https://data.mendeley.com/datasets/99jzmh9658/2 (CC BY-NC 3.0), downloaded and checked by `scripts/download_data.py`.
+
 ```bash
-pip install -r requirements.txt                 # scikit-learn 1.9.1, imbalanced-learn 0.14.2
-python scripts/download_data.py                 # data/dataset.csv
-python scripts/p4_run_dev.py                    # Exp 1  -> results/p4_dev_runs.json
-python scripts/p4_run_rules.py                  # Exp 2  -> results/p4_dev_rules.json
-python scripts/p4_run_cap.py                    # Exp 3  -> results/p4_dev_cap.json
-python scripts/p4_run_forest.py                 # Exp 4  -> results/p4_dev_forest.json
-python scripts/p4_run_confirm.py                # Exp 5  -> results/p4_dev_confirm.json
-python scripts/p4_run_system2.py                # Exp 6  -> results/p4_dev_system2.json
-python scripts/p4_run_models.py                 # Exp 7  -> results/p4_dev_models.json (needs xgboost)
-python scripts/p4_run_proof.py                  # Exp 8  -> results/p4_dev_proof.json
-python scripts/p4_feature_importance.py         # -> results/p4_feature_importance.json
-python scripts/p4_run_sweep.py                  # Exp 9 tuning curves -> results/p4_dev_sweep.json
-python scripts/p4_root_cause.py                 # root-cause analysis -> results/p4_root_cause.json, docs/img/rca
-python scripts/p5_final_test.py                 # final test (run once) -> results/p5_final_test.json
-python scripts/p6_run_ideas.py; python scripts/p6_run_ideas2.py; python scripts/p6_run_spc.py
-python scripts/p6_final_test.py                 # second evaluation (run once) -> results/p6_final_test.json
-python scripts/p7_run_component.py              # component monitoring (development only) -> results/p7_dev_component.json
-python scripts/make_results_tables.py           # docs/results_tables.md
-python scripts/make_results_figures.py          # docs/img/p4, p5, p6
-python -m pytest -q
+pip install -r requirements.txt   # scikit-learn 1.9.1, imbalanced-learn 0.14.2, xgboost 3.4.1
+python reproduce.py               # quick: data, tests, spot check of the frozen model, all tables and figures
+python reproduce.py --full        # all experiments from scratch, then a comparison with the committed results
 ```
+
+`reproduce.py` lists every experiment script in the order it was run, with the result file it writes. All seeds are fixed.
 
 **Code:**
 - [`src/p4_sim.py`](../src/p4_sim.py): data, thresholds, 14-day rolling simulation.

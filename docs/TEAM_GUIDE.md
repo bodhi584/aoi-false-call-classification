@@ -2,16 +2,25 @@
 
 **For:** Meron, Alejandro (and your AI assistant). **Status:** 30 Nov 2026. The modelling is finished. Everything you need is in this repository; nothing has to be re-run.
 
-## 1. Get the files
+## 1. Get the code, the data and reproduce everything
 
-**Download:** https://github.com/bodhi584/aoi-false-call-classification/archive/refs/heads/main.zip, then unzip.
+**Code** (download or clone):
+- ZIP: https://github.com/bodhi584/aoi-false-call-classification/archive/refs/heads/main.zip
+- `git clone https://github.com/bodhi584/aoi-false-call-classification.git`
 
-**Or clone:**
+**Data:** the Siemens AOI data set (Pfab et al. 2024), public on Mendeley Data under CC BY-NC 3.0: https://data.mendeley.com/datasets/99jzmh9658/2 (DOI 10.17632/99jzmh9658.2). The licence does not allow us to copy it into the repository, so the script below downloads it from Mendeley and checks it with SHA-256. If the automatic download fails, download `dataset.csv` and `mapping.json` from that page by hand and put them in the folder `data/`.
+
+**Reproduce with one command** (Python 3.11 or 3.12, Windows, macOS or Linux):
 ```bash
-git clone https://github.com/bodhi584/aoi-false-call-classification.git
+cd aoi-false-call-classification
+pip install -r requirements.txt
+python reproduce.py          # about 5 minutes: downloads and checks the data, runs the tests,
+                             # re-runs the frozen model once and checks it against the committed result,
+                             # rebuilds all tables (docs/results_tables.md) and figures (docs/img/)
+python reproduce.py --full   # everything from scratch, many hours on a laptop; then compares every
+                             # experiment with the committed results and prints "same" or "DIFFERENT"
 ```
-
-The raw data (`data/dataset.csv`) is **not** in the repository, because of the Siemens licence. You only need it to re-run the code (`python scripts/download_data.py`). All results, tables and figures are already in the repository.
+Every experiment can also be run on its own, for example `python scripts/p4_run_models.py` (the full list and order are in `reproduce.py`). All random seeds are fixed, so the same library versions give the same numbers.
 
 ## 2. Read in this order
 
@@ -36,7 +45,7 @@ The raw data (`data/dataset.csv`) is **not** in the repository, because of the S
 ## 4. Rules
 
 1. **Numbers only from `results_tables.md`.** If a number is not there, ask Yu Han before you use it.
-2. **Never re-run the final test** (`scripts/p5_final_test.py`, `scripts/p6_final_test.py`). It was run once by design; a second run would count as tuning on the test data.
+2. **Never change the model and then re-run the final test** (`scripts/p5_final_test.py`, `scripts/p6_final_test.py`). Re-running the frozen code to reproduce the result is fine (same seeds, same numbers); changing a setting and testing again would be tuning on the test data.
 3. **Be honest about the limits.** They are listed in §10 of the story. In particular, min leaf 5 is not robust (tuning curves), and the improvements did not carry over to the test half.
 4. **One message per slide, one figure, at most 3 short lines of text.** Put the details in the speaker notes.
 5. **Plant one hook question per slide**, and write its answer in the notes. The plan gives one for every slide.
@@ -45,7 +54,7 @@ The raw data (`data/dataset.csv`) is **not** in the repository, because of the S
 
 > I am presenting part of a university case study (THD, "Intelligent Systems in Production", Team 1) on 8 Dec 2026. The project: a second check after the AOI in SMT production that releases false calls automatically while missing at most 1 % of true defects (balanced random forest + Neyman–Pearson threshold + retraining every 14 days, Siemens data).
 >
-> I have unzipped the repository `aoi-false-call-classification`. Read, in this order: `docs/TEAM_GUIDE.md`, `docs/results_story.md`, `docs/p4_slide_plan.md`, `docs/results_tables.md`, and look at the figures in `docs/img/evidence/` and `docs/img/rca/`.
+> I have unzipped the repository `aoi-false-call-classification` (code and results; the data can be downloaded and every result reproduced with `python reproduce.py`). Read, in this order: `docs/TEAM_GUIDE.md`, `docs/results_story.md`, `docs/p4_slide_plan.md`, `docs/results_tables.md`, and look at the figures in `docs/img/evidence/` and `docs/img/rca/`.
 >
 > I present slides [WRITE YOUR SLIDE NUMBERS] of the P4 slide plan. For each of my slides:
 > 1. write the slide: the title as one message, the figure to use (file path), at most 3 short lines;
