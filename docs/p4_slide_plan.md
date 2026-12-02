@@ -54,8 +54,8 @@
 
 | part | slides | story line | lecturer's questions it must answer |
 |---|---|---|---|
-| **1 · What we built** | 1 title, 2 model and algorithm, 3 implementation, 4 data preparation | the system: score → threshold → release, retrain every 14 days; how it is coded; how the data are prepared and split | Why the 2nd lowest score? Where do labels of released joints come from? Why periods of 299 true defects? |
-| **2 · How we chose** | 5 features, 6 experimental design, 7 model and threshold comparison | what the data say, how we test, and that only BRF and only Neyman–Pearson hold 1 % | Which feature relates most to defects, and what is it physically? Why the worst case? Why not XGBoost? Why Neyman–Pearson? |
-| **3 · What we tuned, what broke, what is next** | 8 tuning, 9 technical challenges, 10 outlook to 22 Dec, 11 thank you | the frozen model, its honest weak point (leaf 5), the four challenges and their fixes, and the teaser for the final test | Is it the optimum? Why does the 1 % break? Did it hold on the test data? |
+| **1 · What we built** — Alejandro | 1 title, 2 model and algorithm, 3 implementation, 4 data preparation | the system: score → threshold → release, retrain every 14 days; how it is coded; how the data are prepared and split | Why the 2nd lowest score? Where do labels of released joints come from? Why periods of 299 true defects? |
+| **2 · How we chose** — Yu Han ([slides](p4_part2_slides.md)) | 5 features, 6 experimental design, 7 model and threshold comparison | what the data say, how we test, and that only BRF and only Neyman–Pearson hold 1 % | Which feature relates most to defects, and what is it physically? Why the worst case? Why not XGBoost? Why Neyman–Pearson? |
+| **3 · What we tuned, what broke, what is next** — Meron | 8 tuning, 9 technical challenges, 10 outlook to 22 Dec, 11 thank you | the frozen model, its honest weak point (leaf 5), the four challenges and their fixes, and the teaser for the final test | Is it the optimum? Why does the 1 % break? Did it hold on the test data? |
 
 Part 2 carries the three questions the lecturer asked at P3, so its speaker should know §5.7–§5.10 and §7a of the story well.
