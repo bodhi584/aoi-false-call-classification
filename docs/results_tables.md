@@ -299,6 +299,29 @@ Tuned BRF, every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated. De
 | threshold: [7] cross-validated | 14.29 | no | 29.25 | 28.50–30.85 | 6.31 | 5 |
 | threshold: plain 1 % quantile | 17.05 | no | 16.82 | 12.32–20.72 | 7.40 | 5 |
 
+### P4-12 Experiment 10: feature selection (frozen system and BRF, 5 seeds)
+
+Features ranked by permutation importance. 'Development ranking' = [P4-7], measured on the last 20 % of the development half, which overlaps the simulation's check windows, so it favours the selected features. 'Pre-T0 ranking' uses only rows before calendar day 40 and never sees the check windows. Source: results/p4_dev_features.json
+
+| setting | worst missed % | passes ≤ 1 % | released % (mean) | released % (min–max seeds) | missed % (mean of periods) | seeds |
+|---|---|---|---|---|---|---|
+| top 10 by development ranking (overlaps the check windows) | 0.69 | yes | 9.53 | 8.75–10.34 | 0.36 | 5 |
+| **all 75 features, 206 inputs (frozen)** | 0.92 | yes | 8.12 | 5.99–12.54 | 0.63 | 5 |
+| top 20 by development ranking (overlaps the check windows) | 0.69 | yes | 6.44 | 5.90–6.78 | 0.16 | 5 |
+| top 10 by pre-T0 ranking (clean) | 0.69 | yes | 5.92 | 4.63–8.69 | 0.11 | 5 |
+| top 40 by development ranking (overlaps the check windows) | 2.07 | no | 8.34 | 7.38–9.76 | 0.74 | 5 |
+| top 40 by pre-T0 ranking (clean) | 1.15 | no | 8.12 | 7.03–9.14 | 0.65 | 5 |
+| top 20 by pre-T0 ranking (clean) | 1.84 | no | 7.34 | 6.30–8.91 | 0.61 | 5 |
+
+### P4-13 Run time of the frozen model
+
+Measured once with scripts/p4_run_features.py on the cloud workspace used for all experiments.
+
+| step | rows | time | machine |
+|---|---|---|---|
+| one retraining (all development history) | 220,137 (1,749 true defects) | 6.7 s | 2 CPUs |
+| scoring one production day | 14,313 | 0.2 s (0.014 ms per joint) | 2 CPUs |
+
 ### P4-11 Experiment 9: tuning curves, one parameter changed at a time around the frozen model
 
 Development half, 5 seeds. Points from experiments 4–8 are reused; new points in results/p4_dev_sweep.json. Summary: results/p4_tuning_curves.json

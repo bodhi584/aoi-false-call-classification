@@ -1,84 +1,115 @@
 # P4 part 2 · "How we chose" — slides 5, 6, 7 (Yu Han, about 3 minutes)
 
+**Style: detailed slides, simple talk.** Each slide carries the figure plus the full numbers (with table IDs), so any question can be answered by pointing at it. The talk is 2–3 sentences per slide.
 Part 1 (Alejandro) ends with the data split; part 3 (Meron) starts with the tuning curves.
-Every number below is in [`results_tables.md`](results_tables.md) (table ID in brackets).
+Every number is in [`results_tables.md`](results_tables.md).
 
 ---
 
 ## Slide 5 · No single measurement predicts a defect; the component code does
 
-**Figure:** [`img/rca/association_strength.png`](img/rca/association_strength.png)
+**Left: figure** [`img/rca/association_strength.png`](img/rca/association_strength.png)
 
-**On the slide (3 lines):**
-- 63 of 64 measurements: negligible correlation; the strongest, feat48, only r = 0.18 [RCA-1, RCA-2]
-- feat95: r ≈ 0, but the most information in a non-linear way → a tree model is needed [RCA-2]
-- Strongest factor: the component code; component 15 has 19× the average defect rate [RCA-3, RCA-4]
+**Right: three small tables**
 
-**Speaker notes (about 60 s):**
-At P3 you asked which feature relates most to defects. We measured the association of all 64 varying measurements with the true-defect label. 63 of them are negligible, below 0.1. The strongest is feat48, with r = 0.18. It is also the most important feature for our forest. But correlation only sees straight lines. feat95 has almost no correlation, yet it carries the most information when we measure it without assuming a straight line. So the information is spread over many weak, non-linear signals, which is why we use a tree model. The strongest single factor is not a measurement at all: it is the component code. Component 15 has a defect rate of 20 %, 19 times the average. And true defects come in bursts: 14 days hold 80 % of all true defects.
+*Association with true defects* [RCA-1]
 
-**Hook:** "What is feat48 physically?"
-**Answer:** Siemens anonymised the names. The data paper says the meaning of a feature depends on the inspection type: for example offset, pad size, solder bridging, angle or polarity. Within inspection type 1 its correlation rises to 0.29. So we can say which feature matters, but not what it measures.
+| strength (\|r\|) | measurements | within one inspection type |
+|---|---|---|
+| strong ≥ 0.5 / moderate 0.3–0.5 | 0 / 0 | 0 / 0 |
+| weak 0.1–0.3 | 1 (feat48, r = 0.18) | 8 (best: feat48, 0.29 in type 1) |
+| negligible < 0.1 | 63 | 56 |
+
+*Strongest factors* [RCA-2]–[RCA-4]
+
+| factor | value |
+|---|---|
+| feat48 | r = 0.18; also the model's most important feature |
+| feat95 | r ≈ 0, but the highest mutual information (non-linear) |
+| component code (meta_feat1) | Cramér's V 0.26; component 15: 20.3 % defect rate = 19× average |
+| bursts | 14 days hold 79.7 % of all true defects |
+
+*Feature selection* [P4-12]
+
+| inputs | worst missed | released |
+|---|---|---|
+| top 10 features (clean ranking) | 0.69 % | 5.92 % |
+| top 20 / top 40 | 1.84 % / 1.15 % ✗ | — |
+| **all 75 features (206 inputs)** | **0.92 %** | **8.12 %** |
+
+**Say:** "No measurement is strongly related to a defect; the strongest, feat48, has r = 0.18. The information is spread and non-linear, so we keep all features in a tree model; selecting features did not help. The strongest single factor is the component code."
+
+**Hook:** "What is feat48 physically?" → Anonymised by Siemens. The data paper says a feature's meaning depends on the inspection type (offset, pad size, bridging, angle, polarity). We can say which feature matters, not what it measures.
 
 ---
 
-## Slide 6 · Experimental design: 9 experiments, one selection rule
+## Slide 6 · Experimental design: 10 experiments, one selection rule
 
-**Figure:** a native table on the slide (no image):
+**Left: experiment table**
 
-| experiment | what changes | settings |
+| exp | what changes | settings |
 |---|---|---|
 | 1 | system: interval, window, m, rule, audit | 40 |
-| 2 | threshold rule | 6 |
-| 4 | forest parameters F1–F4 | 24 |
-| 5, 6 | system re-check, m and audit share | 22 |
-| 7 | model (6 model types) | 12 |
-| 8 | threshold rule and retraining schedule, frozen system | 5 |
-| 9 | tuning curves | 18 |
-| | **total: 141 settings × 5 seeds = 705 simulated runs** | |
+| 2, 8 | threshold rule | 6 + 3 |
+| 3 | day cap, one threshold per inspection type (observation only) | 14 |
+| 4, 9 | forest parameters F1–F4, tuning curves | 24 + 18 |
+| 5, 6, 8 | retraining schedule, m, audit share | 4 + 18 + 2 |
+| 7 | model type (6 types) | 12 |
+| 10 | feature selection | 6 |
+| | **147 settings × 5 seeds = 735 simulated production runs** | |
 
-**On the slide (3 lines):**
-- Rule: a setting passes only if the **worst** period misses ≤ 1 % of true defects, in all 5 seeds; then the highest released share wins
-- Metrics: worst-period missed %, released %; baselines: [7]'s cross-validated threshold, classical 0.5 cut, train once
-- Validation: development half only (days 1–64), day-by-day production simulation, periods of ≥ 299 true defects
+**Right: design boxes**
 
-**Speaker notes (about 60 s):**
-To choose every part of the system, we ran nine experiments on the development half only: 141 settings, each with 5 random seeds, 705 simulated runs. Each run replays production day by day: the model scores every flagged joint, releases the low scores, gets the labels back from the operator and the 10 % audit, and retrains on schedule. The selection rule was fixed before the first run. A setting passes only if its worst period stays at or below 1 % missed, in every seed. Among the passing settings, the one that releases the most false calls wins. We compare against three baselines: the threshold method of [7], the classical 0.5 cut, and a model trained only once.
+| element | choice |
+|---|---|
+| **selection rule** (fixed before the first run) | pass = the **worst** period misses ≤ 1 % of true defects, in **all 5 seeds**; then the highest released share wins |
+| **metrics now** | worst-period missed %; released % (false calls released / false calls) |
+| **metrics for P5** | in addition recall, precision, F1 |
+| **baselines** | [7]'s cross-validated threshold · classical 0.5 cut · model trained once |
+| **validation** | development half only (data days 1–64), day-by-day production simulation from day 40, periods of ≥ 299 true defects, test half untouched |
 
-**Hook:** "Why the worst period and not the average?"
-**Answer:** The 1 % is a guarantee for every period, not an average. An average would hide exactly the burst periods where defects are missed.
+**Say:** "We chose every part with 10 experiments, about 735 simulated production runs, all on the development half. A setting passes only if its worst period misses at most 1 % in every seed; then the one that releases most wins."
+
+**Hook:** "Why the worst period and not the average?" → The 1 % is a guarantee for every period. An average would hide exactly the burst periods.
 
 ---
 
 ## Slide 7 · Only the balanced random forest with the Neyman–Pearson threshold keeps 1 %
 
-**Figure:** [`img/slides_p4/part2_model_threshold.png`](img/slides_p4/part2_model_threshold.png)
+**Figure (full width):** [`img/slides_p4/part2_model_threshold.png`](img/slides_p4/part2_model_threshold.png). Each bar is labelled with worst missed % and released %.
 
-**On the slide (3 lines):**
-- Same system, only the model changes: XGBoost misses up to 20 %, neural network 32 %, random forest 3.2 %; BRF 0.9 % [P4-9]
-- Same BRF, only the threshold changes: [7]'s method 14 %, plain 1 % quantile 17 %, 0.5 cut 54 %; Neyman–Pearson 0.9 % [P4-10]
-- The others release more only because they also release true defects
+**Below: one line each**
+- Same system, only the model changes [P4-9]: BRF 0.9 % · weighted RF 1.8 % · RF 3.2 % · logistic regression 3.2 % · XGBoost 20.0 % · neural network 32.0 %
+- Same BRF, only the threshold changes [P4-10]: Neyman–Pearson 0.9 % · [7] cross-validated 14.3 % · plain 1 % quantile 17.1 % · 0.5 cut 54.4 %
+- Confidence [P4-9]: 90 % = same threshold as 95 %; 99 % safe but releases 3.7 % instead of 8.1 %
 
-**Speaker notes (about 60 s):**
-At P3 you also asked why Neyman–Pearson, and whether there are other threshold methods. We tested both choices against their alternatives in exactly the same system. On the left, only the model changes. XGBoost misses up to 20 % of the true defects in the worst period, the neural network 32 %, a normal random forest 3.2 %. Only the balanced random forest stays below 1 %. On the right, only the threshold rule changes. The method of [7] misses 14 %, the plain 1 % quantile 17 %, the classical 0.5 cut 54 %. Only Neyman–Pearson stays below 1 %, because it is the only rule with a statistical guarantee: at most 1 % missed with 95 % confidence. The other rules look better on release, but only because they release true defects too.
+**Say:** "We swapped one part at a time in the same system. Only the balanced random forest and only the Neyman–Pearson threshold keep the 1 % limit; the others release more only because they also release true defects."
 
-**Hook:** "Why does XGBoost fail so badly?"
-**Answer:** It fails in the burst period: up to 20 % missed. We did not analyse the cause; a likely reason is that boosting fits the past defects very closely, so a new kind of defect gets a very low score.
+**Hook:** "Why Neyman–Pearson, are there other methods?" → The requirement is a bound on one class; NP is the method built for a bound, with 95 % confidence. We tested the classical cut, [7]'s method and a plain quantile; all miss 14–54 %.
 
 ---
+
+## Backup slides for part 2 (only if asked)
+
+| backup | figure | answers |
+|---|---|---|
+| B-2a Bursts by component | `img/rca/bursts_by_component.png` | "What is the root cause?" |
+| B-2b Model comparison in detail | `img/evidence/1_model.png` | "Show all model variants" |
+| B-2c Threshold rules in detail | `img/evidence/2_threshold.png` | "Show all threshold rules" |
+| B-2d Neyman–Pearson rule | formula k = max{r : Binom(r−1; m, 0.01) ≤ 0.05}, m = 500 → k = 2 [D3] | "How does the threshold work?" |
 
 ## More questions on part 2, with short answers
 
 | question | answer | source |
 |---|---|---|
-| Why not a plain or weighted random forest? They release a bit more. | They release 9.2–9.6 % but break 1 % in some seeds (worst 1.8–3.2 %); BRF is the stable one | [P4-9] |
-| Why 95 % confidence? | 90 % gives the same threshold for m = 500; 99 % is safe too but releases 3.7 % instead of 8.1 % | [P4-9] |
-| What does the Neyman–Pearson rule do? | It takes the k-th lowest score of the latest 500 true defects as the threshold; k = 2 is the largest rank with ≤ 5 % risk of more than 1 % missed | [D3] |
-| Are there other threshold methods? | Classical, cost-sensitive, cross-validated (as in [7]), quantile; for drifting data also conformal prediction (future work) | story §5.10 |
-| Why only 5 seeds? | The decision uses the worst seed, so more seeds could only make it stricter; the spread is shown for every setting | [P4-1]–[P4-11] |
-| What is the root cause of the defects? | Event-driven and component-specific: 14 days hold 79.7 % of all true defects, mostly one component per day | [RCA-5] |
-| Did you choose features before training? | No. All 206 inputs go in; the forest weights them. Feature analysis explains the model, it does not filter inputs | story §2 |
-| Is the comparison fair to XGBoost? | Each model got its library defaults and one variant in exactly the same system and data | [P4-9] |
-| Did you use the test data to choose? | No. All of this is on the development half (days 1–64) | story §2 |
+| Why not a plain or weighted random forest? They release a bit more. | 9.2–9.6 % released, but they break 1 % in some seeds (worst 1.8–3.2 %); BRF is stable | [P4-9] |
+| Why 95 % confidence? | 90 % gives the same threshold; 99 % releases 3.7 % instead of 8.1 % | [P4-9] |
+| Did you do feature selection? | Yes, tested: with a clean ranking, top 10 releases 5.92 %, top 20 and 40 break 1 %; all features 8.12 % | [P4-12] |
+| Your first ranking showed top 10 releasing 9.53 %. Why not use it? | That ranking was measured on the same rows the simulation checks; with a clean ranking the gain disappears | [P4-12] |
+| Why only 5 seeds? | The rule uses the worst seed, so more seeds can only make it stricter; the spread is shown for every setting | [P4-1]–[P4-12] |
+| What is the root cause of the defects? | Event-driven and component-specific: 14 days hold 79.7 % of true defects, mostly one component per day | [RCA-5] |
+| Is the comparison fair to XGBoost? | Each model got its library defaults and one variant, in exactly the same system and data | [P4-9] |
+| Did you use the test data to choose? | No, all of this is on the development half | story §2 |
+| Is it fast enough for the line? | One retraining 6.7 s, scoring 0.014 ms per joint on 2 CPUs | [P4-13] |
 
 **Note:** slides 5–7 show only development results. Final-test numbers belong to 22 Dec.

@@ -135,6 +135,29 @@ def p4_tables():
           rows_of(summarise(j("p4_dev_proof.json")["runs"], lambda r: r["name"])),
           note="Tuned BRF, every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated. Development half only. "
                "Source: results/p4_dev_proof.json")
+    fe = j("p4_dev_features.json")
+    frozen = [r for r in j("p4_dev_forest.json")["runs"] if r["setting"]["forest"] ==
+              {"n_estimators": 300, "max_features": "sqrt", "min_samples_leaf": 5, "sampling_strategy": "all"}]
+    runs = [dict(r, k=str(r["k"])) for r in fe["runs"]] + [dict(r, k="all 75") for r in frozen]
+    def lab(k):
+        if k == "all 75":
+            return "all 75 features, 206 inputs (frozen)"
+        if k.startswith("pre-T0"):
+            return f"top {k.split()[1]} by pre-T0 ranking (clean)"
+        return f"top {k} by development ranking (overlaps the check windows)"
+    rows = rows_of(summarise(runs, lambda r: lab(r["k"])), "all 75 features, 206 inputs (frozen)")
+    table("P4-12 Experiment 10: feature selection (frozen system and BRF, 5 seeds)", HEAD, rows,
+          note="Features ranked by permutation importance. 'Development ranking' = [P4-7], measured on the last 20 % of "
+               "the development half, which overlaps the simulation's check windows, so it favours the selected "
+               "features. 'Pre-T0 ranking' uses only rows before calendar day 40 and never sees the check windows. "
+               "Source: results/p4_dev_features.json")
+    rt = fe["runtime"]
+    table("P4-13 Run time of the frozen model", ["step", "rows", "time", "machine"],
+          [["one retraining (all development history)", f"{rt['fit_rows']:,} ({rt['fit_true_defects']:,} true defects)",
+            f"{rt['fit_seconds']} s", f"{rt['cpus']} CPUs"],
+           ["scoring one production day", f"{rt['score_rows']:,}", f"{rt['score_seconds']} s ({rt['score_ms_per_joint']} ms per joint)",
+            f"{rt['cpus']} CPUs"]],
+          note="Measured once with scripts/p4_run_features.py on the cloud workspace used for all experiments.")
     tc = j("p4_tuning_curves.json")
     rows = []
     for k, pts in tc.items():

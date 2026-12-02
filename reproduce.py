@@ -41,6 +41,7 @@ EXPERIMENTS = [
     ("scripts/p4_root_cause.py", "p4_root_cause.json"),
     ("scripts/p7_run_component.py", "p7_dev_component.json"),
     ("scripts/p4_run_sweep.py", "p4_dev_sweep.json"),       # Exp 9
+    ("scripts/p4_run_features.py", "p4_dev_features.json"), # Exp 10
 ]
 REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py"]
 

@@ -47,7 +47,7 @@ Every experiment can also be run on its own, for example `python scripts/p4_run_
 1. **Numbers only from `results_tables.md`.** If a number is not there, ask Yu Han before you use it.
 2. **Never change the model and then re-run the final test** (`scripts/p5_final_test.py`, `scripts/p6_final_test.py`). Re-running the frozen code to reproduce the result is fine (same seeds, same numbers); changing a setting and testing again would be tuning on the test data.
 3. **Be honest about the limits.** They are listed in §10 of the story. In particular, min leaf 5 is not robust (tuning curves), and the improvements did not carry over to the test half.
-4. **One message per slide, one figure, at most 3 short lines of text.** Put the details in the speaker notes.
+4. **Detailed slides, simple talk.** The slide shows the figure and the full numbers (with table IDs); you say only 2–3 sentences. The lecturer reads and asks questions.
 5. **Plant one hook question per slide**, and write its answer in the notes. The plan gives one for every slide.
 
 ## 5. Prompt for your AI assistant (copy and paste)
@@ -57,8 +57,8 @@ Every experiment can also be run on its own, for example `python scripts/p4_run_
 > I have unzipped the repository `aoi-false-call-classification` (code and results; the data can be downloaded and every result reproduced with `python reproduce.py`). Read, in this order: `docs/TEAM_GUIDE.md`, `docs/results_story.md`, `docs/p4_slide_plan.md`, `docs/results_tables.md`, and look at the figures in `docs/img/evidence/` and `docs/img/rca/`.
 >
 > I present slides [WRITE YOUR SLIDE NUMBERS] of the P4 slide plan. For each of my slides:
-> 1. write the slide: the title as one message, the figure to use (file path), at most 3 short lines;
-> 2. write speaker notes for about 1 minute, in simple English;
+> 1. write the slide in detail: the title as one message, the figure to use (file path), and the full numbers or table behind it with their table IDs;
+> 2. write what I say: only 2–3 simple English sentences (20–30 seconds);
 > 3. write the hook question and a 2-sentence answer;
 > 4. list 3 more questions the lecturer might ask on this slide, with short answers.
 >

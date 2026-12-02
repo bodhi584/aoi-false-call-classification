@@ -122,6 +122,7 @@ That is about **1,300 false calls fewer to check per production day** and about 
 | threshold-set size S3 | m = 299, 500, 750, 1000 | 500 | [P4-1], [P4-6] |
 | audit share S5 | 5, 10, 20, 100 % | 10 % | [P4-1], [P4-6] |
 | periodic vs triggered retraining | burst trigger, audit trigger, SPC switch | triggers help on development data, not on test | [P6-1], [P6E-1] |
+| feature selection (all 206 inputs) | top 10 / 20 / 40 of 75 features | all features is the best passing choice | [P4-12] |
 | retraining instead of incremental learning | not tested | theory only: a BRF is a batch model [12, Sect. 3.3.1] | — |
 | methodology CRISP-DM | not applicable | process standard | — |
 
@@ -262,6 +263,15 @@ To check whether the chosen values sit at an optimum, each parameter was changed
 - Trees, features per split and audit share show a **concave curve** (an inverted U, or a plateau) with the frozen value at or near the top.
 - m and the retraining interval are **trade-offs**: release and risk move together, so the best choice is the edge of the safe region, not a peak.
 - **min leaf 5 is the weakest choice.** It passes, but its neighbours fail; the worst missed share is close to 1 % everywhere and depends on single seeds. With 5 seeds this is within the noise of the selection, so the release gain from leaf 5 should be called **not robust**. This is a limitation, not a reason to change the frozen model after the test.
+
+### 5.6b Experiment 10: feature selection and run time [P4-12], [P4-13]
+
+**Feature selection.** We kept only the top 10, 20 or 40 of the 75 original features, ranked by permutation importance, in the frozen system.
+- **Clean ranking** (computed only on rows before T0, so it never sees the check windows): top 10 passes but releases only 5.92 %; top 20 and top 40 fail (1.84 %, 1.15 %). **All 75 features (8.12 %) is the best passing choice.**
+- With the ranking from [P4-7], top 10 released 9.53 %. But that ranking was measured on the late development rows, which are also the simulation's check windows, so it favours the selected features. With the clean ranking the gain disappears.
+- **Decision: keep all 206 inputs; no feature selection.** The forest weights the inputs itself, and the gain from a selection is not robust.
+
+**Run time** (2 CPUs): one retraining on all 220,137 development joints takes 6.7 s; scoring one production day (14,313 joints) takes 0.2 s, 0.014 ms per joint. Retraining every 14 days and scoring in real time are no computational problem.
 
 ### 5.7 Experiment 7: model choice and confidence [P4-9]
 
@@ -576,6 +586,8 @@ Following the root-cause finding (section 7a), we tested monitoring per componen
 16. **Why is the test release (22.7 %) higher than development (8.1 %)?** Most likely the longer history at the test start (1,249 vs at most 778 training true defects) [P5-4]; not tested separately.
 17. **Which feature matters most?** inspection_feat48 overall; per inspection type it differs [P4-7], [P4-8].
 17a. **Is there a strong correlation anywhere? What is the root cause?** No measurement is moderately or strongly correlated (63 of 64 negligible, highest |r| = 0.179) [RCA-1]. The strongest factor is the component code (Cramér's V 0.26); component 15 has 19× the average defect rate. 14 burst days hold 79.7 % of all true defects, mostly from one component each. So the defects are event-driven and component-specific (section 7a).
+17d. **Did you do feature selection?** We tested it [P4-12]: with a clean ranking, top 10 features release 5.92 %, top 20 and top 40 break 1 %; all 75 features release 8.12 %. So we keep all inputs.
+17e. **Is it fast enough for the line?** One retraining takes 6.7 s, scoring 0.014 ms per joint on 2 CPUs [P4-13].
 17c. **Did you try monitoring per component?** Yes, on the development half [P7-1]. A p-chart on true defects per component did not help, because the misses came from call floods of one component (component 2: 108× its usual calls, defect rate 0.09 %). Component SPC on AOI calls held 1 % (0.99 %), but did not release more than the global SPC switch.
 17b. **Why does the model need many weak features?** Several features have almost no linear correlation but high mutual information (feat95) [RCA-2]; the forest combines many weak, non-linear signals.
 18. **What do the features mean physically?** See 5.9. The meaning depends on the inspection type and is anonymised by Siemens [4, Sect. 2].
