@@ -42,6 +42,7 @@ EXPERIMENTS = [
     ("scripts/p7_run_component.py", "p7_dev_component.json"),
     ("scripts/p4_run_sweep.py", "p4_dev_sweep.json"),       # Exp 9
     ("scripts/p4_run_features.py", "p4_dev_features.json"), # Exp 10
+    ("scripts/p4_why.py", "p4_why.json"),                   # diagnosis of the failing settings
 ]
 REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py"]
 

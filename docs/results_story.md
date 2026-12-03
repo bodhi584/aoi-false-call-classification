@@ -298,6 +298,22 @@ Same system as the frozen model; only the model changes. Each model gets its lib
 
 ![Model comparison](img/evidence/1_model.png)
 
+### 5.7a Why the failing settings fail (diagnosis, added 3 Dec)
+
+The experiments above say *which* settings fail. [`scripts/p4_why.py`](../scripts/p4_why.py) (output `results/p4_why.json`) looks at *where* their missed true defects come from. Development half only; the model and every decision stay unchanged. It reproduces the stored runs exactly (same missed counts per window).
+
+**Common thread.** At the first retraining (day 40) the forest has only **278 training true defects** (778 labelled, 500 held out for the threshold). Almost every missed defect in the failing runs belongs to a component code with **0–5 training defects** (codes 2, 8, 10, 12). Component 2 had 2 training defects and 162 in days 40–53 (burst day 41). This is the same finding as the root-cause analysis (section 7a): defects are component-specific and come in bursts.
+
+| Setting | Measured cause | Numbers |
+|---|---|---|
+| **XGBoost** (fails, 13.8–20.1 %) | Learns "component 2 = no defect" and gives the day-41 burst scores ≈ 0. | 84 of 87 missed defects are component 2 (2 training defects). 35 % of XGBoost's split weight is on the component code, 13 % for BRF. Window AUROC 0.53 (BRF 0.61–0.63). Same result in all 5 seeds. |
+| **RF vs BRF** (RF leaf 5 fails in 1 of 5 seeds; RF leaf 1 releases nothing) | RF trees see 1 % defects, so true-defect scores pile up near 0. The rank-2 threshold sits in this pile and jumps with the seed. | RF t = 0.00003–0.00033 (×10 between seeds), missed 0–14 in days 40–53. BRF (each tree 1:1) t = 0.071–0.096, missed 1–4. RF ranks slightly better overall (AUROC 0.68–0.71), but the low tail, which decides the 1 %, is unstable. |
+| **log2 features** (fails, 1.15–3.92 %) | Threshold 2–3× higher, so more joints fall below it, including defects of rare components. | t = 0.18–0.22 (sqrt: 0.07–0.10); released in days 40–53 19–22 % (sqrt 11–16 %); missed 5–17, all of components 2, 8, 10, 12. Component share of splits is unchanged (13 %). That log2 (7 inputs per split, sqrt 14) makes weaker trees with compressed scores is our reading. |
+| **m = 750** (fails in 2 of 5 seeds, 2.79–3.35 %) | (1) At day 40 only 28 training defects are left (< 50): no model, nothing released for 14 days. (2) The larger held-out set takes component 12 out of training. | Component 12 training defects at day 68: 10 with m = 500, 3 with m = 750 (7 sit in the threshold set). Day 76 has 14 component-12 defects: m = 750 misses 10–11, m = 500 misses 0. |
+| **7-day retraining** (fails, 1.31–2.29 %) | Not more misses: a smaller period. With 7-day windows the second period has only 306 true defects (14-day: 537), so the 1 % limit is 3 missed defects. | Total missed in the development half: 7-day 3–7, 14-day 5–8. Re-pooled with the 14-day period boundaries, every 7-day run passes (worst 0.93 %). Released 8.6 % vs 8.1 % (mean of seeds; seed range 6–12.5 %). Under the rule fixed before the experiments it fails; the difference is within seed noise, so 14 days stays. |
+
+**What this means.** The 1 % limit is decided by a handful of joints (a period of 300–540 true defects allows 3–5 misses). The failures are not random noise in the model: they are defects of component codes the training data has barely seen. This supports the P7 idea (do not release joints of component codes with too few training defects) as future work; it is not applied to the frozen model.
+
 ### 5.8 Feature importance (lecturer question 1) [P4-7], [P4-8]
 
 - **Method.** Permutation importance = drop in average precision when one feature is shuffled. The one-hot columns of a categorical feature are shuffled together. Fit on the first 80 % of the development half, measured on the last 20 % (44,028 rows, 326 true defects).

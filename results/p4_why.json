@@ -1,0 +1,907 @@
+{
+ "part_c_7day": [
+  {
+   "interval": 14,
+   "seed": 0,
+   "missed_total": 5,
+   "td_total": 971,
+   "periods_own": [
+    0.23,
+    0.74
+   ],
+   "period_td_own": [
+    434,
+    537
+   ],
+   "periods_14d_boundaries": [
+    0.23,
+    0.74
+   ],
+   "released_pct": 5.99
+  },
+  {
+   "interval": 14,
+   "seed": 1,
+   "missed_total": 6,
+   "td_total": 971,
+   "periods_own": [
+    0.46,
+    0.74
+   ],
+   "period_td_own": [
+    434,
+    537
+   ],
+   "periods_14d_boundaries": [
+    0.46,
+    0.74
+   ],
+   "released_pct": 7.32
+  },
+  {
+   "interval": 14,
+   "seed": 2,
+   "missed_total": 7,
+   "td_total": 971,
+   "periods_own": [
+    0.69,
+    0.74
+   ],
+   "period_td_own": [
+    434,
+    537
+   ],
+   "periods_14d_boundaries": [
+    0.69,
+    0.74
+   ],
+   "released_pct": 8.17
+  },
+  {
+   "interval": 14,
+   "seed": 3,
+   "missed_total": 8,
+   "td_total": 971,
+   "periods_own": [
+    0.92,
+    0.74
+   ],
+   "period_td_own": [
+    434,
+    537
+   ],
+   "periods_14d_boundaries": [
+    0.92,
+    0.74
+   ],
+   "released_pct": 12.54
+  },
+  {
+   "interval": 14,
+   "seed": 4,
+   "missed_total": 5,
+   "td_total": 971,
+   "periods_own": [
+    0.23,
+    0.74
+   ],
+   "period_td_own": [
+    434,
+    537
+   ],
+   "periods_14d_boundaries": [
+    0.23,
+    0.74
+   ],
+   "released_pct": 6.55
+  },
+  {
+   "interval": 7,
+   "seed": 0,
+   "missed_total": 4,
+   "td_total": 971,
+   "periods_own": [
+    0.0,
+    1.31,
+    0.0
+   ],
+   "period_td_own": [
+    339,
+    306,
+    326
+   ],
+   "periods_14d_boundaries": [
+    0.0,
+    0.74
+   ],
+   "released_pct": 7.53
+  },
+  {
+   "interval": 7,
+   "seed": 1,
+   "missed_total": 6,
+   "td_total": 971,
+   "periods_own": [
+    0.0,
+    1.96,
+    0.0
+   ],
+   "period_td_own": [
+    339,
+    306,
+    326
+   ],
+   "periods_14d_boundaries": [
+    0.46,
+    0.74
+   ],
+   "released_pct": 7.9
+  },
+  {
+   "interval": 7,
+   "seed": 2,
+   "missed_total": 5,
+   "td_total": 971,
+   "periods_own": [
+    0.0,
+    1.63,
+    0.0
+   ],
+   "period_td_own": [
+    339,
+    306,
+    326
+   ],
+   "periods_14d_boundaries": [
+    0.23,
+    0.74
+   ],
+   "released_pct": 11.57
+  },
+  {
+   "interval": 7,
+   "seed": 3,
+   "missed_total": 3,
+   "td_total": 971,
+   "periods_own": [
+    0.59,
+    0.33,
+    0.0
+   ],
+   "period_td_own": [
+    339,
+    306,
+    326
+   ],
+   "periods_14d_boundaries": [
+    0.46,
+    0.19
+   ],
+   "released_pct": 7.18
+  },
+  {
+   "interval": 7,
+   "seed": 4,
+   "missed_total": 7,
+   "td_total": 971,
+   "periods_own": [
+    0.0,
+    2.29,
+    0.0
+   ],
+   "period_td_own": [
+    339,
+    306,
+    326
+   ],
+   "periods_14d_boundaries": [
+    0.46,
+    0.93
+   ],
+   "released_pct": 8.95
+  }
+ ],
+ "part_a_first_retraining": {
+  "BRF frozen (sqrt, leaf 5)": [
+   {
+    "seed": 0,
+    "t": 0.08162830128608882,
+    "missed": 1,
+    "td": 434,
+    "released_pct": 11.748979543121763,
+    "auroc_window": 0.6106039459095979,
+    "missed_by_component": {
+     "2": 1
+    },
+    "missed_by_day": {
+     "48": 1
+    },
+    "train_td_of_missed_components": {
+     "2": 2
+    },
+    "component_split_share": 0.1376722857868941,
+    "thr_set_lowest10": [
+     0.026473950154103375,
+     0.08162830128608882,
+     0.09639104568800214,
+     0.11853012027679036,
+     0.14077549969553543,
+     0.15089438221685414,
+     0.1810894646770916,
+     0.1810894646770916,
+     0.1832247219550886,
+     0.2034936785888531
+    ],
+    "window_td_below_rank5": 37,
+    "window_fc_below_t": 4922
+   },
+   {
+    "seed": 1,
+    "t": 0.0870173943650836,
+    "missed": 2,
+    "td": 434,
+    "released_pct": 14.147948344592175,
+    "auroc_window": 0.6205042779052756,
+    "missed_by_component": {
+     "2": 2
+    },
+    "missed_by_day": {
+     "48": 2
+    },
+    "train_td_of_missed_components": {
+     "2": 2
+    },
+    "component_split_share": 0.133214407560129,
+    "thr_set_lowest10": [
+     0.0235324173380564,
+     0.0870173943650836,
+     0.11000073967742523,
+     0.12896205001538585,
+     0.15923711046475655,
+     0.17917640653349848,
+     0.1904394914171375,
+     0.2137119033342744,
+     0.2137119033342744,
+     0.21510437522929418
+    ],
+    "window_td_below_rank5": 56,
+    "window_fc_below_t": 5927
+   },
+   {
+    "seed": 2,
+    "t": 0.0955911692135586,
+    "missed": 3,
+    "td": 434,
+    "released_pct": 15.520492683741914,
+    "auroc_window": 0.6318511302824257,
+    "missed_by_component": {
+     "2": 3
+    },
+    "missed_by_day": {
+     "48": 3
+    },
+    "train_td_of_missed_components": {
+     "2": 2
+    },
+    "component_split_share": 0.13318210662820454,
+    "thr_set_lowest10": [
+     0.039579899916528556,
+     0.0955911692135586,
+     0.12224173930685692,
+     0.12326160365067651,
+     0.12995957320458898,
+     0.17599800318327857,
+     0.17728500146497655,
+     0.20491000895575495,
+     0.20491000895575495,
+     0.24982383905955705
+    ],
+    "window_td_below_rank5": 20,
+    "window_fc_below_t": 6502
+   },
+   {
+    "seed": 3,
+    "t": 0.07545070769054664,
+    "missed": 4,
+    "td": 434,
+    "released_pct": 14.109755806459313,
+    "auroc_window": 0.6175348135655231,
+    "missed_by_component": {
+     "2": 3,
+     "12": 1
+    },
+    "missed_by_day": {
+     "41": 2,
+     "48": 2
+    },
+    "train_td_of_missed_components": {
+     "2": 2,
+     "12": 2
+    },
+    "component_split_share": 0.13907622956691915,
+    "thr_set_lowest10": [
+     0.02198616327558264,
+     0.07545070769054664,
+     0.08552105976601866,
+     0.10977918584945238,
+     0.1362385351643855,
+     0.1546229881667657,
+     0.16611972804557842,
+     0.20331491845533337,
+     0.20394615839092115,
+     0.23004417095871502
+    ],
+    "window_td_below_rank5": 36,
+    "window_fc_below_t": 5911
+   },
+   {
+    "seed": 4,
+    "t": 0.0712761641099289,
+    "missed": 1,
+    "td": 434,
+    "released_pct": 11.37421526269305,
+    "auroc_window": 0.6297186127352534,
+    "missed_by_component": {
+     "2": 1
+    },
+    "missed_by_day": {
+     "48": 1
+    },
+    "train_td_of_missed_components": {
+     "2": 2
+    },
+    "component_split_share": 0.13734921521464324,
+    "thr_set_lowest10": [
+     0.02493321847213584,
+     0.0712761641099289,
+     0.09597473118052721,
+     0.11200231130852895,
+     0.15464150250247424,
+     0.16740450931824036,
+     0.19694419185792292,
+     0.20290924453277417,
+     0.20290924453277417,
+     0.23280764774798868
+    ],
+    "window_td_below_rank5": 45,
+    "window_fc_below_t": 4765
+   }
+  ],
+  "BRF log2 (leaf 5)": [
+   {
+    "seed": 0,
+    "t": 0.21040539965196628,
+    "missed": 17,
+    "td": 434,
+    "released_pct": 21.497624901534863,
+    "auroc_window": 0.612967466711606,
+    "missed_by_component": {
+     "2": 10,
+     "8": 5,
+     "10": 1,
+     "12": 1
+    },
+    "missed_by_day": {
+     "40": 5,
+     "41": 10,
+     "48": 1,
+     "53": 1
+    },
+    "train_td_of_missed_components": {
+     "2": 2,
+     "8": 5,
+     "10": 0,
+     "12": 2
+    },
+    "component_split_share": 0.13227042765869124,
+    "thr_set_lowest10": [
+     0.06540099833602554,
+     0.21040539965196628,
+     0.21044042430341356,
+     0.21453111986504106,
+     0.22765327684886386,
+     0.23375720158897229,
+     0.2685683213774968,
+     0.2700857666599185,
+     0.27138206295621475,
+     0.3020726916365534
+    ],
+    "window_td_below_rank5": 38,
+    "window_fc_below_t": 9006
+   },
+   {
+    "seed": 1,
+    "t": 0.1873440945595221,
+    "missed": 6,
+    "td": 434,
+    "released_pct": 19.435227842360298,
+    "auroc_window": 0.5951350054522269,
+    "missed_by_component": {
+     "8": 4,
+     "10": 1,
+     "12": 1
+    },
+    "missed_by_day": {
+     "40": 4,
+     "41": 1,
+     "53": 1
+    },
+    "train_td_of_missed_components": {
+     "8": 5,
+     "10": 0,
+     "12": 2
+    },
+    "component_split_share": 0.1256554276226325,
+    "thr_set_lowest10": [
+     0.07030875836030685,
+     0.1873440945595221,
+     0.20368764502036887,
+     0.20681604277179116,
+     0.23005646264887047,
+     0.23984266805224427,
+     0.2513046584233309,
+     0.29151923087072734,
+     0.29151923087072734,
+     0.3238534027955188
+    ],
+    "window_td_below_rank5": 37,
+    "window_fc_below_t": 8142
+   },
+   {
+    "seed": 2,
+    "t": 0.1844881397354865,
+    "missed": 5,
+    "td": 434,
+    "released_pct": 18.683312247869573,
+    "auroc_window": 0.6056906441811765,
+    "missed_by_component": {
+     "8": 3,
+     "10": 1,
+     "12": 1
+    },
+    "missed_by_day": {
+     "40": 4,
+     "41": 1
+    },
+    "train_td_of_missed_components": {
+     "8": 5,
+     "10": 0,
+     "12": 2
+    },
+    "component_split_share": 0.13081538789474345,
+    "thr_set_lowest10": [
+     0.06976489957332287,
+     0.1844881397354865,
+     0.1972123259110326,
+     0.2042166664098982,
+     0.21461872351072292,
+     0.22938137309195658,
+     0.24681042272172585,
+     0.28804445369306,
+     0.28937778702639333,
+     0.3015940389376502
+    ],
+    "window_td_below_rank5": 27,
+    "window_fc_below_t": 7827
+   },
+   {
+    "seed": 3,
+    "t": 0.2130193911287821,
+    "missed": 17,
+    "td": 434,
+    "released_pct": 20.44733010288115,
+    "auroc_window": 0.6005111662023318,
+    "missed_by_component": {
+     "2": 10,
+     "8": 5,
+     "10": 1,
+     "12": 1
+    },
+    "missed_by_day": {
+     "40": 5,
+     "41": 11,
+     "53": 1
+    },
+    "train_td_of_missed_components": {
+     "2": 2,
+     "8": 5,
+     "10": 0,
+     "12": 2
+    },
+    "component_split_share": 0.14183285145660673,
+    "thr_set_lowest10": [
+     0.07015205154197818,
+     0.2130193911287821,
+     0.2154615396418727,
+     0.22296021696747015,
+     0.2262768506029844,
+     0.24265071000859081,
+     0.3095529613048136,
+     0.3155190277074916,
+     0.3164518503455122,
+     0.3198652533902456
+    ],
+    "window_td_below_rank5": 29,
+    "window_fc_below_t": 8566
+   },
+   {
+    "seed": 4,
+    "t": 0.21567129999255347,
+    "missed": 15,
+    "td": 434,
+    "released_pct": 20.41152459838159,
+    "auroc_window": 0.6100633707928944,
+    "missed_by_component": {
+     "2": 8,
+     "8": 5,
+     "10": 1,
+     "12": 1
+    },
+    "missed_by_day": {
+     "40": 5,
+     "41": 9,
+     "53": 1
+    },
+    "train_td_of_missed_components": {
+     "2": 2,
+     "8": 5,
+     "10": 0,
+     "12": 2
+    },
+    "component_split_share": 0.12089565682647067,
+    "thr_set_lowest10": [
+     0.07220067315208137,
+     0.21567129999255347,
+     0.21801351016141685,
+     0.24738941304936962,
+     0.2487704866687065,
+     0.24906363476990145,
+     0.2700916497211661,
+     0.3238472378649381,
+     0.3238472378649381,
+     0.3326675458747026
+    ],
+    "window_td_below_rank5": 49,
+    "window_fc_below_t": 8551
+   }
+  ],
+  "RF 300 trees, leaf 5": [
+   {
+    "seed": 0,
+    "t": 5.489418489735741e-05,
+    "missed": 3,
+    "td": 434,
+    "released_pct": 18.948272981166305,
+    "auroc_window": 0.7073227811779869,
+    "missed_by_component": {
+     "2": 2,
+     "10": 1
+    },
+    "missed_by_day": {
+     "40": 1,
+     "48": 2
+    },
+    "train_td_of_missed_components": {
+     "2": 2,
+     "10": 0
+    },
+    "component_split_share": 0.12842367149913603,
+    "thr_set_lowest10": [
+     0.0,
+     5.489418489735741e-05,
+     0.00048242310106716885,
+     0.0007555245137494099,
+     0.0007617023803464481,
+     0.0010368772292148267,
+     0.0020230765862352257,
+     0.0024404491956124944,
+     0.0028126788738181323,
+     0.0033062875430641576
+    ],
+    "window_td_below_rank5": 14,
+    "window_fc_below_t": 7938
+   },
+   {
+    "seed": 1,
+    "t": 7.766760283909552e-05,
+    "missed": 4,
+    "td": 434,
+    "released_pct": 20.137015730551642,
+    "auroc_window": 0.6994657554724946,
+    "missed_by_component": {
+     "2": 3,
+     "10": 1
+    },
+    "missed_by_day": {
+     "40": 1,
+     "48": 3
+    },
+    "train_td_of_missed_components": {
+     "2": 2,
+     "10": 0
+    },
+    "component_split_share": 0.13841255435385677,
+    "thr_set_lowest10": [
+     1.5105373576609191e-06,
+     7.766760283909552e-05,
+     0.0003537048714487773,
+     0.00037556279494604505,
+     0.0006396183171852309,
+     0.0017467153027150505,
+     0.0024364197873157772,
+     0.0026061331055150278,
+     0.0032053585199584788,
+     0.004695603707678864
+    ],
+    "window_td_below_rank5": 16,
+    "window_fc_below_t": 8436
+   },
+   {
+    "seed": 2,
+    "t": 4.387883941014846e-05,
+    "missed": 3,
+    "td": 434,
+    "released_pct": 16.907359224691476,
+    "auroc_window": 0.6828912444376342,
+    "missed_by_component": {
+     "10": 1,
+     "8": 1,
+     "12": 1
+    },
+    "missed_by_day": {
+     "40": 2,
+     "41": 1
+    },
+    "train_td_of_missed_components": {
+     "10": 0,
+     "8": 5,
+     "12": 2
+    },
+    "component_split_share": 0.1261873101869245,
+    "thr_set_lowest10": [
+     9.503653614528834e-07,
+     4.387883941014846e-05,
+     4.839393281236545e-05,
+     0.0005085081887328362,
+     0.0007291303017546789,
+     0.0010762575239548105,
+     0.0014595236353501144,
+     0.0017682727330802857,
+     0.001999566759457174,
+     0.002348821976679434
+    ],
+    "window_td_below_rank5": 36,
+    "window_fc_below_t": 7083
+   },
+   {
+    "seed": 3,
+    "t": 2.72107524141665e-05,
+    "missed": 0,
+    "td": 434,
+    "released_pct": 16.463370968896953,
+    "auroc_window": 0.6980223976355826,
+    "missed_by_component": {},
+    "missed_by_day": {},
+    "train_td_of_missed_components": {},
+    "component_split_share": 0.12475278770875729,
+    "thr_set_lowest10": [
+     1.6817489852928988e-06,
+     2.72107524141665e-05,
+     0.00031823530480180304,
+     0.0007493658041603248,
+     0.0009930351782644815,
+     0.0016764918724302643,
+     0.0021380204753630007,
+     0.002814773892108672,
+     0.003034817896480467,
+     0.0032962398300351754
+    ],
+    "window_td_below_rank5": 24,
+    "window_fc_below_t": 6897
+   },
+   {
+    "seed": 4,
+    "t": 0.00032793011503912605,
+    "missed": 14,
+    "td": 434,
+    "released_pct": 31.668775213042753,
+    "auroc_window": 0.7011657469253743,
+    "missed_by_component": {
+     "12": 7,
+     "2": 4,
+     "10": 1,
+     "49": 1,
+     "50": 1
+    },
+    "missed_by_day": {
+     "40": 2,
+     "41": 7,
+     "43": 1,
+     "48": 4
+    },
+    "train_td_of_missed_components": {
+     "12": 2,
+     "2": 2,
+     "10": 0,
+     "49": 0,
+     "50": 0
+    },
+    "component_split_share": 0.13548707936514842,
+    "thr_set_lowest10": [
+     6.499173676489703e-07,
+     0.00032793011503912605,
+     0.00044599877721520064,
+     0.0008148008964373552,
+     0.0014095290711617552,
+     0.0015390794025027833,
+     0.0017311370812989834,
+     0.002066570315377599,
+     0.002251755500562784,
+     0.0024419464268486566
+    ],
+    "window_td_below_rank5": 22,
+    "window_fc_below_t": 13267
+   }
+  ],
+  "XGBoost, balanced weights": [
+   {
+    "seed": 0,
+    "t": 3.6981850826123264e-06,
+    "missed": 87,
+    "td": 434,
+    "released_pct": 3.3179767502924116,
+    "auroc_window": 0.5330205402594123,
+    "missed_by_component": {
+     "2": 84,
+     "44": 3
+    },
+    "missed_by_day": {
+     "41": 87
+    },
+    "train_td_of_missed_components": {
+     "2": 2,
+     "44": 0
+    },
+    "component_split_share": 0.34599795937538147,
+    "thr_set_lowest10": [
+     1.347368311144237e-06,
+     3.6981850826123264e-06,
+     4.0224072108685505e-06,
+     4.092259132448817e-06,
+     5.2993068493378814e-06,
+     1.1806522707047407e-05,
+     1.4164768799673766e-05,
+     3.360611663083546e-05,
+     4.84553565911483e-05,
+     7.51662373659201e-05
+    ],
+    "window_td_below_rank5": 107,
+    "window_fc_below_t": 1390
+   }
+  ],
+  "train_true_defects": 278
+ },
+ "part_b_m750": [
+  {
+   "m": 750,
+   "seed": 0,
+   "missed_day68_window": 14,
+   "missed_by_component": {
+    "12": 11,
+    "10": 2,
+    "8": 1
+   },
+   "missed_by_day": {
+    "74": 3,
+    "76": 10,
+    "78": 1
+   },
+   "train_td": 704,
+   "thr_set_first_day": 39,
+   "missed_components_in_training": {
+    "12": 3,
+    "10": 0,
+    "8": 6
+   },
+   "missed_components_in_thr_set": {
+    "12": 8,
+    "10": 3,
+    "8": 19
+   },
+   "window_td_by_component": {
+    "15": 88,
+    "29": 54,
+    "10": 28,
+    "27": 25,
+    "4": 22
+   },
+   "periods_missed": [
+    0,
+    4,
+    14,
+    0
+   ]
+  },
+  {
+   "m": 750,
+   "seed": 3,
+   "missed_day68_window": 11,
+   "missed_by_component": {
+    "12": 11
+   },
+   "missed_by_day": {
+    "74": 1,
+    "76": 10
+   },
+   "train_td": 704,
+   "thr_set_first_day": 39,
+   "missed_components_in_training": {
+    "12": 3
+   },
+   "missed_components_in_thr_set": {
+    "12": 8
+   },
+   "window_td_by_component": {
+    "15": 88,
+    "29": 54,
+    "10": 28,
+    "27": 25,
+    "4": 22
+   },
+   "periods_missed": [
+    0,
+    4,
+    11,
+    0
+   ]
+  },
+  {
+   "m": 500,
+   "seed": 0,
+   "missed_day68_window": 0,
+   "missed_by_component": {},
+   "missed_by_day": {},
+   "train_td": 953,
+   "thr_set_first_day": 41,
+   "missed_components_in_training": {},
+   "missed_components_in_thr_set": {},
+   "window_td_by_component": {
+    "15": 88,
+    "29": 54,
+    "10": 28,
+    "27": 25,
+    "4": 22
+   },
+   "periods_missed": [
+    1,
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "m": 500,
+   "seed": 3,
+   "missed_day68_window": 0,
+   "missed_by_component": {},
+   "missed_by_day": {},
+   "train_td": 950,
+   "thr_set_first_day": 41,
+   "missed_components_in_training": {},
+   "missed_components_in_thr_set": {},
+   "window_td_by_component": {
+    "15": 88,
+    "29": 54,
+    "10": 28,
+    "27": 25,
+    "4": 22
+   },
+   "periods_missed": [
+    4,
+    4,
+    0,
+    0
+   ]
+  }
+ ]
+}
