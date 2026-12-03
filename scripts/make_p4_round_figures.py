@@ -115,12 +115,12 @@ def main():
 
     # rounds 3 and 4: experiments 5 and 6
     r3 = [(sys_label(s, ["interval", "window"])[1], mi, ok, rel) for s, mi, ok, rel in T["P4-5"]]
-    panels = [("Round 3 (exp. 5): interval and window, with the tuned forest", ["retraining interval", "training window"], r3,
+    panels = [("Experiment 5: interval and window, with the tuned forest", ["retraining interval", "training window"], r3,
                ("every 14 days", "all history"), 0)]
     groups = {}
     for s, mi, ok, rel in T["P4-6"]:
         d, lab = sys_label(s, ["interval", "audit"])
-        groups.setdefault(f"Round 4 (exp. 6): threshold set m = {d['m']}", []).append((lab, mi, ok, rel))
+        groups.setdefault(f"Experiment 6: threshold set m = {d['m']}", []).append((lab, mi, ok, rel))
     panels += [(g, ["retraining interval", "audit share"], r, ("every 14 days", "audit 10 %") if g.endswith("= 500") else None, 1)
                for g, r in groups.items()]
     figure("round_3_4_recheck.png", panels, ncols=2, nrows=2, height=4.6)
@@ -149,9 +149,9 @@ def main():
               (" features" if s.startswith("top") else ""), mi, ok, rel) for s, mi, ok, rel in T["P4-12"] if "overlaps" not in s]
     sched, rule, feats = ([((a,), b, c, d) for a, b, c, d in x] for x in (sched, rule, feats))
     figure("round_6_7_checks.png", [
-        ("Round 6 (exp. 8): retraining schedule", ["schedule"], sched, ("every 14 days (frozen model)",), 0),
-        ("Round 6 (exp. 8): threshold rule", ["rule"], rule, ("Neyman–Pearson (frozen model)",), 1),
-        ("Round 7 (exp. 10): feature set", ["features used"], feats, ("all 75 features (frozen model)",), 2)], ncols=3, height=2.6)
+        ("Experiment 8: retraining schedule", ["schedule"], sched, ("every 14 days (frozen model)",), 0),
+        ("Experiment 8: threshold rule", ["rule"], rule, ("Neyman–Pearson (frozen model)",), 1),
+        ("Experiment 10: feature set", ["features used"], feats, ("all 75 features (frozen model)",), 2)], ncols=3, height=2.6)
 
 
 if __name__ == "__main__":
