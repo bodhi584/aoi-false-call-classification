@@ -136,15 +136,17 @@ def main():
              "300 trees, leaf 5": "300 trees, min leaf 5", "": "library defaults", "64": "one hidden layer, 64 units",
              "128-64": "two hidden layers, 128 and 64 units", "C 0.1": "stronger regularisation (C = 0.1)"}.get(v, v)
         groups.setdefault(full[key], []).append(((v,), mi, ok, rel))
+    # slide shows three model types (3 Dec); weighted RF, logistic regression, neural network stay in table P4-9
+    groups = {g: r for g, r in groups.items() if g in ("Balanced random forest", "Random forest", "XGBoost")}
     figure("round_5_model.png", [(g, ["variant"], r, ("confidence 95 % (frozen model)",) if g.startswith("Balanced") else None, 0)
-                                 for g, r in groups.items()], ncols=3, nrows=2, height=3.4)
+                                 for g, r in groups.items()], ncols=3, nrows=1, height=1.9)
 
     # rounds 6 and 7: experiments 8 and 10
     frozen = next(r for r in T["P4-9"] if "frozen" in r[0])
     sched = [("every 14 days (frozen model)",) + frozen[1:]] + [
         (s.replace("retraining: ", "").replace(" d", " days"), mi, ok, rel) for s, mi, ok, rel in T["P4-10"] if s.startswith("retraining")]
     rule = [("Neyman–Pearson (frozen model)",) + frozen[1:]] + [
-        (s.replace("threshold: ", "").replace("0.5 cut", "classical 0.5 cut"), mi, ok, rel) for s, mi, ok, rel in T["P4-10"] if s.startswith("threshold")]
+        (s.replace("threshold: ", "").replace("0.5 cut", "classical 0.5 cut"), mi, ok, rel) for s, mi, ok, rel in T["P4-10"] if s.startswith("threshold") and "0.5 cut" not in s]
     feats = [(s.split(" by ")[0].replace(", 206 inputs (frozen)", " (frozen model)").replace("top", "top") +
               (" features" if s.startswith("top") else ""), mi, ok, rel) for s, mi, ok, rel in T["P4-12"] if "overlaps" not in s]
     sched, rule, feats = ([((a,), b, c, d) for a, b, c, d in x] for x in (sched, rule, feats))

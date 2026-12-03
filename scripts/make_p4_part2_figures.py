@@ -24,18 +24,19 @@ def summ(name, key):
 
 mod = summ("p4_dev_models.json", lambda r: r["model"])
 pro = summ("p4_dev_proof.json", lambda r: r["name"])
-left = [("BRF (ours)", mod["BRF (frozen)"]), ("weighted RF", mod["WRF, 300 trees, leaf 5"]),
-        ("random forest", mod["RF, 300 trees, leaf 5"]), ("logistic regression", mod["Logistic regression"]),
-        ("XGBoost", mod["XGBoost, balanced weights"]), ("neural network", mod["Neural network 64"])]
+# Three per side (3 Dec): the closest alternatives. Also tested and all failing (tables P4-9, P4-10):
+# weighted RF, logistic regression, neural network; classical 0.5 cut. They are named under the figure on the slide.
+left = [("BRF (ours)", mod["BRF (frozen)"]), ("random forest", mod["RF, 300 trees, leaf 5"]),
+        ("XGBoost", mod["XGBoost, balanced weights"])]
 right = [("Neyman–Pearson (ours)", mod["BRF (frozen)"]), ("[7] cross-validated", pro["threshold: [7] cross-validated"]),
-         ("plain 1 % quantile", pro["threshold: plain 1 % quantile"]), ("classical 0.5 cut", pro["threshold: 0.5 cut"])]
+         ("plain 1 % quantile", pro["threshold: plain 1 % quantile"])]
 
-fig, axes = plt.subplots(1, 2, figsize=(15, 5.6))
+fig, axes = plt.subplots(1, 2, figsize=(15, 4.4))
 for ax, rows, title in ((axes[0], left, "Same system, only the MODEL changes"),
                         (axes[1], right, "Same BRF, only the THRESHOLD RULE changes")):
     names = [n for n, _ in rows][::-1]; mm = [v[0] for _, v in rows][::-1]; rel = [v[1] for _, v in rows][::-1]
     cols = [GREEN if "ours" in n else (RED if m > 1 else NAVY) for n, m in zip(names, mm)]
-    ax.barh(names, mm, color=cols, height=0.6)
+    ax.barh(names, mm, color=cols, height=0.55)
     ax.axvline(1, color=RED, ls="--", lw=2)
     ax.set_xscale("log"); ax.set_xlim(0.3, 150)
     ax.set_xticks([0.5, 1, 2, 5, 10, 20, 50], ["0.5", "1", "2", "5", "10", "20", "50"])
