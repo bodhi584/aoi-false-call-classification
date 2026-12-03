@@ -45,7 +45,7 @@ def panel(ax, title, cols, rows, chosen, xmax):
     xs = [0.52 * j / k for j in range(k)]
     ax.set_xlim(0, 1); ax.set_ylim(-(n + 2.1), 0.9); ax.axis("off")
     ax.text(0, 0.35, title, fontsize=10.5, color=INK, va="center")
-    heads = list(zip(xs, cols, ["left"] * k)) + [(0.55, "released % (bar and value)", "left"), (1, "worst\nmissed %", "right")]
+    heads = list(zip(xs, cols, ["left"] * k)) + [(0.55, "released %", "left"), (1, "worst\nmissed %", "right")]
     for x, t, ha in heads:
         ax.text(x, -0.95, t, fontsize=7.5, color=GREY, ha=ha, va="center", linespacing=1.0)
     ax.plot([0, 1], [-1.65, -1.65], color="#CBD5E1", lw=0.6)
