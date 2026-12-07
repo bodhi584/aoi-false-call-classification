@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-RED, GREEN, GRAY = "#BF382B", "#2E7D4F", "#8A93A0"
+RED, GREEN, YELLOW = "#BF382B", "#2E7D4F", "#E3A21A"
 plt.rcParams.update({"font.size": 13, "axes.spines.top": False, "axes.spines.right": False})
 
 
@@ -48,7 +48,7 @@ for ax, (title, rows) in zip(axes.flat, panels):
     names = [n for n, _ in rows][::-1]
     mm = [v[0] for _, v in rows][::-1]
     rel = [v[1] for _, v in rows][::-1]
-    cols = [GREEN if i == len(rows) - 1 else (RED if m > 1 else GRAY) for i, m in enumerate(mm)]
+    cols = [GREEN if i == len(rows) - 1 else (RED if m > 1 else YELLOW) for i, m in enumerate(mm)]
     ax.barh(names, rel, color=cols, height=0.6)
     xmax = 50 if title == "Threshold rule" else 15
     ax.set_xlim(0, xmax)
@@ -59,6 +59,6 @@ for ax, (title, rows) in zip(axes.flat, panels):
     ax.set_xticks(range(0, xmax + 1, 10 if xmax > 20 else 5))
 fig.suptitle("Bar = false calls released (%, mean of 5 seeds); in brackets: true defects missed in the worst period\n"
              "green = frozen system · "
-             "red = misses more than 1 % in the worst period · gray = keeps 1 % but releases less", fontsize=12.5)
+             "red = misses more than 1 % in the worst period · yellow = keeps 1 % but releases less", fontsize=12.5)
 fig.tight_layout(w_pad=4)
 fig.savefig("docs/img/slides_p4/part2_model_threshold.png", dpi=160, bbox_inches="tight")
