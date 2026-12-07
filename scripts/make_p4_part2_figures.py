@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 RED, GREEN, GRAY = "#BF382B", "#2E7D4F", "#8A93A0"
-plt.rcParams.update({"font.size": 12, "axes.spines.top": False, "axes.spines.right": False})
+plt.rcParams.update({"font.size": 13, "axes.spines.top": False, "axes.spines.right": False})
 
 
 def summ(name, key):
@@ -43,21 +43,22 @@ panels = [
                      ("top 40", fea["pre-T0 40"])]),
 ]
 
-fig, axes = plt.subplots(2, 2, figsize=(15, 6.6))
+fig, axes = plt.subplots(2, 2, figsize=(14, 4.9))
 for ax, (title, rows) in zip(axes.flat, panels):
     names = [n for n, _ in rows][::-1]
     mm = [v[0] for _, v in rows][::-1]
     rel = [v[1] for _, v in rows][::-1]
     cols = [GREEN if i == len(rows) - 1 else (RED if m > 1 else GRAY) for i, m in enumerate(mm)]
     ax.barh(names, rel, color=cols, height=0.6)
-    xmax = 40 if title == "Threshold rule" else 16
+    xmax = 50 if title == "Threshold rule" else 15
     ax.set_xlim(0, xmax)
     for i, (m, r) in enumerate(zip(mm, rel)):
-        ax.text(r + xmax * 0.01, i, f"{r:.2f} % released · {m:.2f} % missed", va="center", fontsize=10.5)
+        ax.text(r + xmax * 0.01, i, f"{r:.2f} %  (missed {m:.2f} %)", va="center", fontsize=12)
     ax.set_title(f"Only the {title.upper()} changes", fontsize=13, loc="left")
-    ax.set_xlabel("false calls released (%, mean of 5 seeds)", fontsize=10.5)
-fig.suptitle("No alternative beats the frozen system (development half, 5 seeds)\n"
-             "green = frozen system · red = misses more than 1 % in the worst period · "
-             "gray = keeps 1 % but releases less", fontsize=13)
+    ax.tick_params(axis="x", labelsize=11)
+    ax.set_xticks(range(0, xmax + 1, 10 if xmax > 20 else 5))
+fig.suptitle("Bar = false calls released (%, mean of 5 seeds); in brackets: true defects missed in the worst period\n"
+             "green = frozen system · "
+             "red = misses more than 1 % in the worst period · gray = keeps 1 % but releases less", fontsize=12.5)
 fig.tight_layout(w_pad=4)
-fig.savefig("docs/img/slides_p4/part2_model_threshold.png", dpi=160)
+fig.savefig("docs/img/slides_p4/part2_model_threshold.png", dpi=160, bbox_inches="tight")
