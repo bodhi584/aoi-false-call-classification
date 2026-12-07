@@ -8,8 +8,7 @@ Data: the Siemens AOI data set (Pfab et al. 2024, CC BY-NC 3.0, Mendeley Data, D
 is downloaded by scripts/download_data.py and checked by SHA-256. It is not stored in the repository.
 
 --full runs all experiment scripts in their original order into results/ and keeps the committed files in
-results_committed/ for the comparison. It re-runs the final test with the frozen code and seeds; this reproduces
-the same evaluation, it is not a new test (nothing is tuned).
+results_committed/ for the comparison. Every experiment uses the development half (data days 1-64) only.
 """
 import json
 import shutil
@@ -31,15 +30,9 @@ EXPERIMENTS = [
     ("scripts/p4_run_confirm.py", "p4_dev_confirm.json"),   # Exp 5
     ("scripts/p4_run_system2.py", "p4_dev_system2.json"),   # Exp 6
     ("scripts/p4_feature_importance.py", "p4_feature_importance.json"),
-    ("scripts/p5_final_test.py", "p5_final_test.json"),     # final test of the frozen model
-    ("scripts/p6_run_ideas.py", "p6_dev_ideas.json"),
-    ("scripts/p6_run_ideas2.py", "p6_dev_ideas2.json"),
-    ("scripts/p6_run_spc.py", "p6_dev_spc.json"),
-    ("scripts/p6_final_test.py", "p6_final_test.json"),     # second evaluation
     ("scripts/p4_run_models.py", "p4_dev_models.json"),     # Exp 7
     ("scripts/p4_run_proof.py", "p4_dev_proof.json"),       # Exp 8
     ("scripts/p4_root_cause.py", "p4_root_cause.json"),
-    ("scripts/p7_run_component.py", "p7_dev_component.json"),
     ("scripts/p4_run_sweep.py", "p4_dev_sweep.json"),       # Exp 9
     ("scripts/p4_run_features.py", "p4_dev_features.json"), # Exp 10
     ("scripts/p4_why.py", "p4_why.json"),                   # diagnosis of the failing settings
@@ -62,7 +55,7 @@ def summary(path):
         recs = r.get("windows") or r.get("days")
         if not recs or "periods" not in r:
             continue
-        key = json.dumps({k: r[k] for k in ("idea", "model", "name", "param", "value") if k in r}
+        key = json.dumps({k: r[k] for k in ("model", "name", "param", "value") if k in r}
                          or r.get("setting", {}), sort_keys=True, default=str)
         rel = 100 * sum(w["released"] for w in recs) / sum(w["fc"] for w in recs)
         g[key].append((max(p["missed_pct"] for p in r["periods"]), rel))

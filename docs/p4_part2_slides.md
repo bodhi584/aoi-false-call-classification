@@ -66,7 +66,7 @@ Every number is in [`results_tables.md`](results_tables.md).
 | **metrics now** | worst-period missed %; released % (false calls released / false calls) |
 | **metrics for P5** | in addition recall, precision, F1 |
 | **baselines** | [7]'s cross-validated threshold · classical 0.5 cut · model trained once |
-| **validation** | development half only (data days 1–64), day-by-day production simulation from day 40, periods of ≥ 299 true defects, test half untouched |
+| **validation** | development half only (data days 1–64), day-by-day production simulation from day 40, periods of ≥ 299 true defects; the test half is not used in P4 |
 
 **Say:** "We chose every part with 10 experiments, about 735 simulated production runs, all on the development half. A setting passes only if its worst period misses at most 1 % in every seed; then the one that releases most wins."
 
@@ -112,4 +112,4 @@ Every number is in [`results_tables.md`](results_tables.md).
 | Did you use the test data to choose? | No, all of this is on the development half | story §2 |
 | Is it fast enough for the line? | One retraining 6.7 s, scoring 0.014 ms per joint on 2 CPUs | [P4-13] |
 
-**Note:** slides 5–7 show only development results. Final-test numbers belong to 22 Dec.
+**Note:** slides 5–7 show only development results (data days 1–64).

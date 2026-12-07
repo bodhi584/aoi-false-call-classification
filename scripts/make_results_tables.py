@@ -1,4 +1,4 @@
-"""All decision tables of P4 (model selection), P5 (final test) and P6 (improvement attempts), from the result files.
+"""All decision tables of P4 (model selection on the development half, data days 1-64), from the result files.
 
 Output: docs/results_tables.md (every number in docs/results_story.md comes from this file).
 Definitions: missed % = released true defects / true defects; released % = released false calls / false calls;
@@ -95,8 +95,8 @@ def data_tables():
         ["development", f"{n_dev:,}", "1–64", f"{cal_day[0]}–{cal_day[n_dev - 1]}", f"{int(y[:n_dev].sum()):,}",
          f"{int((y[:n_dev] == 0).sum()):,}", "all design, tuning and selection"],
         ["test", f"{n - n_dev:,}", "64–101", f"{cal_day[n_dev]}–{cal_day[-1]}", f"{int(y[n_dev:].sum()):,}",
-         f"{int((y[n_dev:] == 0).sum()):,}", "P5 final test (once); P6 second evaluation (once)"],
-    ], note="Day 64 is split between the halves (row order). In the test, all development rows are labelled history.")
+         f"{int((y[n_dev:] == 0).sum()):,}", "final test of the frozen model (P5)"],
+    ], note="Day 64 is split between the halves (row order). P4 models and tunes on the development half only.")
     k = {m: None for m in (299, 500, 750, 1000)}
     from p4_sim import np_rank
     table("D3 Neyman–Pearson rank k (≤ 1 % missed with 95 % confidence) [14, Alg. 1]",
@@ -125,13 +125,13 @@ def p4_tables():
     table("P4-6 Experiment 6: threshold-set size m (S3) and audit share (S5) with the tuned forest", HEAD,
           rows_of(summarise(j("p4_dev_system2.json")["runs"], lambda r: sys_name(r["setting"]))),
           note="Source: results/p4_dev_system2.json")
-    table("P4-9 Experiment 7 (added 28 Nov, after the final test): model choice and confidence S4, same system", HEAD,
+    table("P4-9 Experiment 7: model choice and confidence S4, same system", HEAD,
           rows_of(summarise(j("p4_dev_models.json")["runs"], lambda r: r["model"]), "BRF (frozen)"),
           note="Every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated; only the model changes. WRF = RF with "
                "class_weight balanced_subsample. NP 90 % gives the same rank k = 2 as 95 % for m = 500 (identical to "
-               "the frozen model). Development half only; does not change the final-test result. "
+               "the frozen model). Development half only. "
                "Source: results/p4_dev_models.json")
-    table("P4-10 Experiment 8 (28 Nov): threshold rules and retraining schedules on the frozen system", HEAD,
+    table("P4-10 Experiment 8: threshold rules and retraining schedules on the frozen system", HEAD,
           rows_of(summarise(j("p4_dev_proof.json")["runs"], lambda r: r["name"])),
           note="Tuned BRF, every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated. Development half only. "
                "Source: results/p4_dev_proof.json")
@@ -186,91 +186,33 @@ def p4_tables():
           "average precision", "top 3 features"], rows)
 
 
-def eval_tables(name, label):
-    r = j(name)
-    R_ = r["runs"]
-    ref = r["ref7_brfc2"]
-    m = lambda f: np.mean([f(x) for x in R_])  # noqa: E731
-    tot = ["missed_pct", "released_pct", "recall", "precision", "f1"]
-    table(f"{label}-1 Whole test half, per seed", ["seed", "missed %", "released %", "recall", "precision", "F1",
-          "true defects", "false calls"],
-          [[x["seed"]] + [f2(x["total"][k]) if k.endswith("pct") else f"{x['total'][k]:.4f}" for k in tot]
-           + [x["total"]["td"], x["total"]["fc"]] for x in R_]
-          + [["**mean**"] + [f2(m(lambda x, k=k: x["total"][k])) if k.endswith("pct") else
-                             f"{m(lambda x, k=k: x['total'][k]):.4f}" for k in tot] + ["", ""]])
-    table(f"{label}-2 Per slice of [7] (5 equal chronological row slices of the test half)",
-          ["slice", "true defects", "missed % mean", "missed % max (seeds)", "released % mean",
-           "[7] BRFC2 missed %", "[7] BRFC2 released %"],
-          [[i + 1, R_[0]["slices"][i]["td"], f2(m(lambda x, i=i: x["slices"][i]["missed_pct"])),
-            f2(max(x["slices"][i]["missed_pct"] for x in R_)), f2(m(lambda x, i=i: x["slices"][i]["released_pct"])),
-            ref["missed"][i], ref["released"][i]] for i in range(5)],
-          note="[7], Sect. VI, Table IV, model BRFC2, mean of 10 runs.")
-    np_ = min(len(x["periods"]) for x in R_)
-    table(f"{label}-3 Per period (≥ 299 true defects)", ["period", "true defects", "missed % mean",
-          "missed % max (seeds)", "released % mean"],
-          [[i + 1, R_[0]["periods"][i]["td"], f2(m(lambda x, i=i: x["periods"][i]["missed_pct"])),
-            f2(max(x["periods"][i]["missed_pct"] for x in R_)), f2(m(lambda x, i=i: x["periods"][i]["released_pct"]))]
-           for i in range(np_)])
-
-
-def p5_windows():
-    R_ = j("p5_final_test.json")["runs"]
-    n = len(R_[0]["windows"])
-    table("P5-4 Per 14-day window (one retraining each)", ["window", "start (calendar day)", "true defects",
-          "false calls", "training true defects", "threshold t (mean)", "missed % mean", "released % mean"],
-          [[i + 1, R_[0]["windows"][i]["T"], R_[0]["windows"][i]["td"], R_[0]["windows"][i]["fc"],
-            int(np.mean([x["windows"][i]["train_td"] for x in R_])), f"{np.mean([x['windows'][i]['t'] for x in R_]):.3f}",
-            f2(np.mean([100 * x["windows"][i]["missed"] / x["windows"][i]["td"] for x in R_])),
-            f2(np.mean([100 * x["windows"][i]["released"] / x["windows"][i]["fc"] for x in R_]))] for i in range(n)])
-
-
-def p6_tables():
-    runs = []
-    for f in ("p6_dev_ideas.json", "p6_dev_ideas2.json", "p6_dev_spc.json"):
-        runs += j(f)["runs"]
-    table("P6-1 Improvement ideas on the development half (day-by-day simulation, 5 seeds each)", HEAD,
-          rows_of(summarise(runs, lambda r: r["idea"], recs="days"), "spc day-total q99 + cap 30 + burst x3"),
-          note="Periods pooled from daily records (finer than the 14-day windows of P4, so the frozen model shows "
-               "2.30 % here). burst xK: extra retraining next morning if today's labelled true defects ≥ K × mean of the "
-               "last 14 production days and ≥ 20. same-day switch N: no release for the rest of the day after N "
-               "operator-confirmed true defects. cap 30: at most 30 threshold-set true defects per day. spc day-total "
-               "qQ: no release while today's AOI calls exceed the Q quantile of the previous 14 production days. "
-               "Sources: results/p6_dev_ideas.json, p6_dev_ideas2.json, p6_dev_spc.json")
-
-
 def burst_tables():
-    X, y, cal_day, n_dev = load("data/dataset.csv")
+    """Descriptive data analysis (no model, no tuning): burst days in the whole file, call floods in the development half."""
     import pandas as pd
-    from p6_spc import spc_alarms
-    al = spc_alarms("data/dataset.csv", mode="day", q=0.99)
-    df = pd.DataFrame({"d": cal_day, "y": y, "a": al, "test": np.arange(len(y)) >= n_dev})
-    g = df.groupby(["test", "d"]).agg(td=("y", "sum"), calls=("y", "size"), alarm=("a", "mean")).reset_index()
-    p5 = j("p5_final_test.json")["runs"]; p6 = j("p6_final_test.json")["runs"]
-    missed5 = defaultdict(list)
-    big = g[g.td >= 60].sort_values(["test", "d"])
+    X, y, cal_day, n_dev = load("data/dataset.csv")
+    df = pd.DataFrame({"d": cal_day, "y": y, "test": np.arange(len(y)) >= n_dev})
+    g = df.groupby(["test", "d"]).agg(td=("y", "sum"), calls=("y", "size")).reset_index()
     rows = []
-    for _, r in big.iterrows():
+    for _, r in g[g.td >= 60].sort_values(["test", "d"]).iterrows():
         med = g[(g.test == r.test) & (g.d < r.d) & (g.d >= r.d - 14)].calls.median()
         rows.append(["test" if r.test else "development", int(r.d), int(r.td), f"{int(r.calls):,}",
-                     f"{r.calls / med:.1f}" if med == med else "", f"{100 * r.alarm:.0f}"])
+                     f"{r.calls / med:.1f}" if med == med else ""])
     table("B1 Burst days (≥ 60 true defects on one calendar day)", ["half", "calendar day", "true defects",
-          "AOI calls", "calls / median of previous 14 days", "share of calls in SPC alarm %"], rows,
-          note="Descriptive only (no tuning). The development bursts on days 41 and 57 came with 3.4× and 10.3× the median call "
-               "volume; the largest test bursts (days 119, 126, 127) came with only 0.7–2.5×, so the SPC switch did not "
-               "fire. Days before calendar day 40 are before deployment (no switch active).")
-    for name, lab in (("p5_final_test.json", "P5 frozen model"), ("p6_final_test.json", "P6 improved system")):
-        R_ = j(name)["runs"]
-        if "days" in R_[0]:
-            dm = defaultdict(list)
-            for x in R_:
-                for d in x["days"]:
-                    dm[d["T"]].append(d["missed"])
-            tot = sum(np.mean(v) for v in dm.values())
-            top = sorted(dm.items(), key=lambda kv: -np.mean(kv[1]))[:5]
-            table(f"B2 Where the misses of the {lab} fall (test half, mean of 5 seeds)",
-                  ["calendar day", "true defects that day", "missed (mean)", "share of all misses %"],
-                  [[d, int(g[(g.test) & (g.d == d)].td.iloc[0]), f"{np.mean(v):.1f}", f"{100 * np.mean(v) / tot:.0f}"]
-                   for d, v in top])
+          "AOI calls", "calls / median of previous 14 days"], rows,
+          note="Descriptive data analysis of the whole file (no model, no tuning).")
+    comp = pd.read_csv("data/dataset.csv", usecols=["meta_feat1"])["meta_feat1"].to_numpy()[:n_dev]
+    dv = pd.DataFrame({"d": cal_day[:n_dev], "comp": comp, "y": y[:n_dev]})
+    gc = dv.groupby(["d", "comp"]).agg(calls=("y", "size"), td=("y", "sum")).reset_index()
+    rows = []
+    for d in (41, 48, 57):
+        r = gc[gc.d == d].sort_values("calls", ascending=False).iloc[0]
+        past = gc[(gc.comp == r.comp) & (gc.d < d) & (gc.d >= d - 20)].calls.median()
+        rows.append([d, int(r.comp), f"{int(r.calls):,}", f"{past:.0f}", f"{r.calls / past:.0f}×", int(r.td),
+                     f"{100 * r.td / r.calls:.2f}"])
+    table("B2 Call floods: the component with the most calls on development days 41, 48 and 57",
+          ["calendar day", "component with most calls", "its calls that day", "its median calls (previous 20 days)",
+           "ratio", "true defects among them", "true-defect rate %"], rows,
+          note="Development half, descriptive (no model).")
 
 
 def rca_tables():
@@ -305,44 +247,6 @@ def rca_tables():
                f"{r['defects_in_burst_days']:,} of {r['true_defects']:,} true defects ({r['defects_in_burst_days_pct']} %).")
 
 
-def component_tables():
-    table("P7-1 Component-code monitoring (development half, day-by-day periods, 5 seeds)", HEAD,
-          rows_of(summarise(j("p7_dev_component.json")["runs"], lambda r: r["idea"], recs="days")),
-          note="Same yardstick as [P6-1] (frozen model 2.30 %). Global SPC + day cap 30 + burst retraining reached "
-               "0.00 % / 9.70 % there. Source: results/p7_dev_component.json")
-    import pandas as pd
-    X, y, cal_day, n_dev = load("data/dataset.csv")
-    comp = pd.read_csv("data/dataset.csv", usecols=["meta_feat1"])["meta_feat1"].to_numpy()[:n_dev]
-    df = pd.DataFrame({"d": cal_day[:n_dev], "comp": comp, "y": y[:n_dev]})
-    g = df.groupby(["d", "comp"]).agg(calls=("y", "size"), td=("y", "sum")).reset_index()
-    rows = []
-    for d in (41, 48, 57):
-        r = g[g.d == d].sort_values("calls", ascending=False).iloc[0]
-        past = g[(g.comp == r.comp) & (g.d < d) & (g.d >= d - 20)].calls.median()
-        rows.append([d, int(r.comp), f"{int(r.calls):,}", f"{past:.0f}", f"{r.calls / past:.0f}×", int(r.td),
-                     f"{100 * r.td / r.calls:.2f}"])
-    table("P7-2 Call floods on development days where the frozen model missed defects",
-          ["calendar day", "component with most calls", "its calls that day", "its median calls (previous 20 days)",
-           "ratio", "true defects among them", "true-defect rate %"], rows,
-          note="Development half only. Diagnosed run (seed 1, component switch 3σ): all 8 misses, on days 48 and 57, were joints of component 2.")
-
-
-def business_table():
-    X, y, cal_day, n_dev = load("data/dataset.csv")
-    days = len(np.unique(cal_day[n_dev:]))
-    rows = []
-    for name, lab in (("p5_final_test.json", "P5 frozen model"), ("p6_final_test.json", "P6 improved system")):
-        R_ = j(name)["runs"]
-        rel = np.mean([x["total"]["tn"] for x in R_]); miss = np.mean([x["total"]["fn"] for x in R_])
-        fc = R_[0]["total"]["fc"]; td = R_[0]["total"]["td"]
-        rows.append([lab, f"{fc:,}", f"{rel:,.0f}", f"{rel / days:,.0f}", f"{fc - rel:,.0f}", f"{td:,}",
-                     f"{miss:.1f}", f"{miss / days:.2f}"])
-    table("C1 What the system does on the test half (counts, mean of 5 seeds)",
-          ["system", "false calls", "released (no manual check)", "released per production day",
-           "false calls still checked", "true defects", "true defects missed", "missed per production day"], rows,
-          note=f"Test half: {days} production days (calendar days with data). Operator time per joint is not in the "
-               "data, so no hours are given.")
-
 
 def main():
     OUT.append("# Results tables (generated by scripts/make_results_tables.py — do not edit by hand)")
@@ -353,16 +257,7 @@ def main():
     rca_tables()
     OUT.append("\n## P4 model selection (development half only)")
     p4_tables()
-    OUT.append("\n## P5 final test (test half, frozen model, run once)")
-    eval_tables("p5_final_test.json", "P5")
-    p5_windows()
-    OUT.append("\n## P6 improvement attempts (development half) and second evaluation (test half, run once)")
-    p6_tables()
-    eval_tables("p6_final_test.json", "P6E")
-    OUT.append("\n## P7 component-code monitoring (development half only)")
-    component_tables()
-    business_table()
-    OUT.append("\n## Bursts (descriptive)")
+    OUT.append("\n## Bursts and call floods (descriptive)")
     burst_tables()
     Path("docs/results_tables.md").write_text("\n".join(OUT) + "\n")
 

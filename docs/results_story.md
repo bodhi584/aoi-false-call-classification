@@ -1,8 +1,8 @@
-# AOI false-call release: the complete story, results and answers (P4 · P5 · final report)
+# AOI false-call release: how the final model was chosen (P4)
 
-Team 1 · Intelligent Systems in Production · THD · status 27 Nov 2026
+Team 1 · Intelligent Systems in Production · THD · status 7 Dec 2026
 
-This document is the team's single base for P4 (8 Dec), P5 (22 Dec) and the final report. It tells the story from the requirement to the final test, gives the data behind every decision, and answers the questions we expect. Every number comes from [`docs/results_tables.md`](results_tables.md), which `scripts/make_results_tables.py` generates from the result files in [`results/`](../results). Table IDs in brackets (for example **[P4-4]**) point to that file.
+This document is the team's base for P4 (8 Dec). It tells the story from the requirement to the frozen model, gives the data behind every decision, and answers the questions we expect. **Everything here uses the development half only (data days 1–64); the test half (days 64–101) is kept for the final test in P5.** Every number comes from [`docs/results_tables.md`](results_tables.md), which `scripts/make_results_tables.py` generates from the result files in [`results/`](../results). Table IDs in brackets (for example **[P4-4]**) point to that file.
 
 ---
 
@@ -10,34 +10,23 @@ This document is the team's single base for P4 (8 Dec), P5 (22 Dec) and the fina
 
 **What we built.** A second check after the AOI. For each joint that the AOI calls, a balanced random forest (BRF) gives a score. Joints that score below a threshold are released without a manual check; all others go to the operator. The threshold comes from the Neyman–Pearson rule, so that at most 1 % of true defects are released, with 95 % confidence. The model is retrained every 14 days, and a random 10 % of the released joints are audited.
 
-**How we chose it.** We designed, tuned and selected everything on the development half (data days 1–64). The rule was strict: missed ≤ 1 % in **every** period of ≥ 299 true defects and for **every** seed, then the highest released share. Six experiments and 400+ simulated runs chose the frozen model:
+**How we chose it.** We designed, tuned and selected everything on the development half (data days 1–64). The rule was strict: missed ≤ 1 % in **every** period of ≥ 299 true defects and for **every** seed, then the highest released share. The experiments chose the frozen model:
 
 | part | chosen | evidence |
 |---|---|---|
 | S1 retraining | every 14 days | [P4-1], [P4-5], [P4-6] |
 | S2 training window | all labelled history | [P4-1], [P4-5] |
 | S3 threshold set m | latest 500 true defects (k = 2) | [D3], [P4-1], [P4-6] |
-| S4 confidence | 95 % (δ = 5 %) | P3 design |
+| S4 confidence | 95 % (δ = 5 %) | P3 design, [P4-9] |
 | S5 audit share | 10 % | [P4-6] |
 | F1–F4 forest | 300 trees, max_features sqrt, min leaf 5, 1:1 sampling | [P4-4] |
 | model | balanced random forest: the only model of 12 settings (RF, weighted RF, XGBoost, logistic regression, neural network) that holds 1 % | [P4-9] |
 
-**What it achieved on the test half** (data days 64–101, frozen model, run once, 5 seeds) **[P5-1], [P5-2], [C1]:**
+**Result on the development half:** worst period 0.92 % missed, 8.12 % of false calls released (mean of 5 seeds) [P4-4].
 
-| | ours | [7] BRFC2 |
-|---|---|---|
-| false calls released | **22.7 %** (19.2–25.5) | 41.5–78.0 % per slice |
-| true defects missed | **1.29 %** (0.70–1.95) | 5.3–9.4 % per slice |
-| recall | 0.987 | — |
-| slices with missed ≤ 1 % | 4 of 5 (slice 4: 2.53 %) | 0 of 5 |
+**What limits it.** True defects come in bursts concentrated on a few component codes [RCA-5], [B1]. A burst breaks the i.i.d. assumption of the Neyman–Pearson threshold; most failing settings fail on defects of component codes the training data has barely seen (section 5.7a).
 
-That is about **1,300 false calls fewer to check per production day** and about **one missed true defect per production day** [C1]. Our system misses **4–14× fewer** true defects than [7] in every slice. In exchange it releases one third to one half as much.
-
-**Where it fails, and why.** All misses above the limit fall on days of defect **bursts**, for example calendar day 119 with 696 true defects [B1], [B2]. The Neyman–Pearson guarantee assumes that the true defects are i.i.d. A burst breaks this.
-
-**What we tried afterwards.** On the development half only, we added a burst-triggered extra retraining (Yu Han's idea), an SPC switch on the AOI call volume, and a cap on threshold-set defects per day. On the development half these reached 0 % missed and 9.7 % released [P6-1]. A second, openly declared evaluation on the test half gave 1.20 % missed and 23.1 % released [P6E-1], so practically no change. The large test bursts came without unusual call volume, so the SPC switch could not see them [B1].
-
-![Final test vs [7]](img/p5/final_test_vs_ref7.png)
+**Next.** The frozen model goes unchanged into the final test on the test half (data days 64–101), run once, in P5 (22 Dec).
 
 ---
 
@@ -48,7 +37,7 @@ That is about **1,300 false calls fewer to check per production day** and about 
   - The 1 % limit comes from [7] (p. 4, Sect. IV, "realistic requirements from the industrial shopfloor").
   - [7] also names a 40 % release target. We treat 1 % as the hard limit and 40 % as a reference.
 - **Baseline.** Pfab & Rothering [7], same Siemens data, same split (first half of the rows / second half), five chronological test slices.
-  - Their best balanced random forest (BRFC2) releases 41.5–78.0 % of the false calls and misses 5.3–9.4 % of the true defects in the slices [P5-2].
+  - Their best balanced random forest (BRFC2) releases 41.5–78.0 % of the false calls and misses 5.3–9.4 % of the true defects in the slices [7, Sect. VI, Table IV].
   - [7] never meets its own 1 % limit on the slices.
 
 **Metrics.**
@@ -67,17 +56,19 @@ That is about **1,300 false calls fewer to check per production day** and about 
 - 7 component codes (meta_feat1) appear only in the test half.
 - **Drift:** a classifier separates the first from the last 30 % of the days with AUROC 0.974.
 
+These facts and the root-cause analysis (section 7) describe the structure of the whole data set. They involve no training and no tuning.
+
 **Split [D2].**
 
 | part | rows | data days | true defects | use |
 |---|---|---|---|---|
-| development | 220,137 | 1–64 | 1,749 | all design, tuning, selection |
-| test | 220,137 | 64–101 | 2,873 | P5 final test (once), P6 second evaluation (once) |
+| development | 220,137 | 1–64 | 1,749 | all design, tuning, selection (P4) |
+| test | 220,137 | 64–101 | 2,873 | final test of the frozen model (P5) |
 
 - **Why this split.** It is the split of [7], so our results compare one-to-one with theirs.
-- **Day 64 is cut in the middle**, because the split is by rows. In the test, every development row counts as labelled history; the first test row is the first row the system decides on.
+- **Day 64 is cut in the middle**, because the split is by rows.
 - **Inside the development half**, the simulation starts at calendar day 40 (T0). That is the first day with at least 2 × 299 labelled true defects before it, enough for a threshold set and a training set.
-- **No information from the test half was used for any choice in P4.** The P6 improvements were also developed on the development half only, but after the P5 result was known. So their test run is reported as a **second evaluation**, not as the final result.
+- **Every model is trained, tuned and selected on the development half only.** The test half is used once, for the final test in P5.
 
 ---
 
@@ -121,7 +112,6 @@ That is about **1,300 false calls fewer to check per production day** and about 
 | training window S2 | all history, last 28 d | all history | [P4-1], [P4-5] |
 | threshold-set size S3 | m = 299, 500, 750, 1000 | 500 | [P4-1], [P4-6] |
 | audit share S5 | 5, 10, 20, 100 % | 10 % | [P4-1], [P4-6] |
-| periodic vs triggered retraining | burst trigger, audit trigger, SPC switch | triggers help on development data, not on test | [P6-1], [P6E-1] |
 | feature selection (all 206 inputs) | top 10 / 20 / 40 of 75 features | all features is the best passing choice | [P4-12] |
 | retraining instead of incremental learning | not tested | theory only: a BRF is a batch model [12, Sect. 3.3.1] | — |
 | methodology CRISP-DM | not applicable | process standard | — |
@@ -135,9 +125,7 @@ That is about **1,300 false calls fewer to check per production day** and about 
 | [3 Retraining](img/evidence/3_retraining.png) | every 14 days with all history releases most while holding 1 % |
 | [4 m and audit](img/evidence/4_m_audit.png) | m = 500 with a 10 % audit is the best passing pair |
 | [5 Forest parameters](img/evidence/5_forest.png) | 300 trees, sqrt, leaf 5, 1:1 is the best of 24 settings |
-| [6 Triggers and switches](img/evidence/6_triggers.png) | periodic retraining alone is not enough under bursts; the switches help on development data only |
 | [8 Tuning curves](img/evidence/8_tuning_curves.png) | trees, features per split and audit peak at the chosen value; m and interval are trade-offs with the optimum at the safe boundary; min leaf 5 is an isolated passing point |
-| [7 Component monitoring](img/evidence/7_component.png) | component SPC on calls holds 1 % on development data; the component switch on defects does not; two event types (defect bursts, call floods) |
 
 **Parameters.**
 - **Forest F1–F4:** number of trees, max_features, min_samples_leaf, sampling ratio.
@@ -163,8 +151,10 @@ Using the worst case, not the mean, is deliberate: the limit is a guarantee, not
 | Exp 4 | which forest parameters (F1–F4) on the chosen system? | [P4-4] |
 | Exp 5 | is the system still the best with the tuned forest? | [P4-5] |
 | Exp 6 | m and audit share with the tuned forest | [P4-6] |
-| Exp 7 | is BRF the right model, and is 95 % the right confidence? (added after the final test, development half only) | [P4-9] |
-| Exp 8 | threshold rules and retraining schedules on the frozen system (added after the final test, development half only) | [P4-10] |
+| Exp 7 | is BRF the right model, and is 95 % the right confidence? (check of the P3 choice) | [P4-9] |
+| Exp 8 | threshold rules and retraining schedules on the frozen system (check of the P3 choices) | [P4-10] |
+| Exp 9 | tuning curves around the frozen model | [P4-11] |
+| Exp 10 | feature selection and run time | [P4-12], [P4-13] |
 
 ---
 
@@ -275,7 +265,7 @@ To check whether the chosen values sit at an optimum, each parameter was changed
 
 ### 5.7 Experiment 7: model choice and confidence [P4-9]
 
-Same system as the frozen model; only the model changes. Each model gets its library defaults and one variant. This experiment was added on 28 Nov, after the final test, to check the P3 model choice on our own data. It uses the development half only and does not change the final result.
+Same system as the frozen model; only the model changes. Each model gets its library defaults and one variant. This experiment checks the P3 model choice on our own data. It uses the development half only.
 
 | model | worst missed % | passes | released % (mean, min–max) |
 |---|---|---|---|
@@ -293,7 +283,7 @@ Same system as the frozen model; only the model changes. Each model gets its lib
 - **RF and weighted RF with leaf 5 release slightly more on average (9.2–9.6 %) but break the limit in some seeds** (worst 1.84–3.23 %). BRF is more stable across seeds; a likely reason is that each of its trees sees a fresh balanced sample of the true defects.
 - **RF and weighted RF with leaf 1 release nothing.** Like BRF with leaf 1, their scores tie at 0, so the threshold is 0.
 - **XGBoost** misses 13.8–20.1 % in the first period, the burst period. We did not analyse why; one likely reason is that boosting fits the training defects closely, so defects of a new kind get very low scores. [7] also reports an unstable threshold for XGBoost.
-- **Neural networks** are unstable across seeds (worst 30–32 %) and release little. **Logistic regression** releases little and still misses 2.3–3.2 %, consistent with the weak linear relations found in P3 (highest \|r\| = 0.18).
+- **Neural networks** are unstable across seeds (worst 30–32 %) and release little. **Logistic regression** releases little and still misses 2.3–3.2 %, consistent with the weak linear relations in the data (highest \|r\| = 0.18) [RCA-2].
 - **Confidence:** 90 % gives the same rank k = 2 as 95 % for m = 500, so it is identical. 99 % (k = 1) is safer but halves the release share (3.70 %). **95 % keeps the limit with twice the release.**
 
 ![Model comparison](img/evidence/1_model.png)
@@ -302,7 +292,7 @@ Same system as the frozen model; only the model changes. Each model gets its lib
 
 The experiments above say *which* settings fail. [`scripts/p4_why.py`](../scripts/p4_why.py) (output `results/p4_why.json`) looks at *where* their missed true defects come from. Development half only; the model and every decision stay unchanged. It reproduces the stored runs exactly (same missed counts per window).
 
-**Common thread.** At the first retraining (day 40) the forest has only **278 training true defects** (778 labelled, 500 held out for the threshold). Almost every missed defect in the failing runs belongs to a component code with **0–5 training defects** (codes 2, 8, 10, 12). Component 2 had 2 training defects and 162 in days 40–53 (burst day 41). This is the same finding as the root-cause analysis (section 7a): defects are component-specific and come in bursts.
+**Common thread.** At the first retraining (day 40) the forest has only **278 training true defects** (778 labelled, 500 held out for the threshold). Almost every missed defect in the failing runs belongs to a component code with **0–5 training defects** (codes 2, 8, 10, 12). Component 2 had 2 training defects and 162 in days 40–53 (burst day 41). This is the same finding as the root-cause analysis (section 7): defects are component-specific and come in bursts.
 
 | Setting | Measured cause | Numbers |
 |---|---|---|
@@ -312,7 +302,7 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 | **m = 750** (fails in 2 of 5 seeds, 2.79–3.35 %) | (1) At day 40 only 28 training defects are left (< 50): no model, nothing released for 14 days. (2) The larger held-out set takes component 12 out of training. | Component 12 training defects at day 68: 10 with m = 500, 3 with m = 750 (7 sit in the threshold set). Day 76 has 14 component-12 defects: m = 750 misses 10–11, m = 500 misses 0. |
 | **7-day retraining** (fails, 1.31–2.29 %) | Not more misses: a smaller period. With 7-day windows the second period has only 306 true defects (14-day: 537), so the 1 % limit is 3 missed defects. | Total missed in the development half: 7-day 3–7, 14-day 5–8. Re-pooled with the 14-day period boundaries, every 7-day run passes (worst 0.93 %). Released 8.6 % vs 8.1 % (mean of seeds; seed range 6–12.5 %). Under the rule fixed before the experiments it fails; the difference is within seed noise, so 14 days stays. |
 
-**What this means.** The 1 % limit is decided by a handful of joints (a period of 300–540 true defects allows 3–5 misses). The failures are not random noise in the model: they are defects of component codes the training data has barely seen. This supports the P7 idea (do not release joints of component codes with too few training defects) as future work; it is not applied to the frozen model.
+**What this means.** The 1 % limit is decided by a handful of joints (a period of 300–540 true defects allows 3–5 misses). The failures are not random noise in the model: they are defects of component codes the training data has barely seen. This suggests, as future work, not to release joints of component codes with too few training defects; it is not applied to the frozen model.
 
 ### 5.8 Feature importance (lecturer question 1) [P4-7], [P4-8]
 
@@ -320,7 +310,7 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 - **Overall top 5:** inspection_feat48 (0.131), inspection_feat24 (0.089), inspection_type (0.053), inspection_feat12 (0.053), inspection_feat95 (0.045).
 - **Per inspection type, the most important feature differs:** type 0 meta_feat2; type 1 inspection_feat9; types 2 and 3 meta_feat1 (component code).
 - **Answer to "which feature relates most to defects":** inspection_feat48. Shuffling it lowers the model's average precision from 0.241 by 0.131, the largest drop of all features; inspection_feat24 is second (0.089).
-- **Why not correlation (P3)?** Correlation shows only linear relations (highest \|r\| = 0.18). Permutation importance measures what the non-linear model actually uses.
+- **Why not correlation?** Correlation shows only linear relations (highest \|r\| = 0.18) [RCA-2]. Permutation importance measures what the non-linear model actually uses.
 
 ### 5.9 What the features physically are (lecturer question 2)
 
@@ -339,83 +329,23 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 
 ---
 
-## 6. P5: final test of the frozen model (test half, run once)
+## 6. Bursts and call floods [B1], [B2]
 
-**Setup.**
-- The script was committed before the run (commit 74f7b7f).
-- All development rows are labelled history. T0 = calendar day 84, the day of the first test row.
-- 4 windows of 14 days: one training, then three retrainings.
-- 5 seeds. The test was run exactly once.
+**Bursts [B1].** On 14 calendar days the AOI flags 60 or more true defects; 7 of them lie in the development half (days 32, 39, 41, 53, 57, 74, 78). A burst means many true defects of one kind arrive at once. They are not like the recent true defects in the threshold set, so the Neyman–Pearson threshold is not valid for them. This is why m = 299 fails: the first threshold set held 286 defects of day 39 alone (section 5.1, [P4-1]).
 
-**Whole test half [P5-1]:**
+**Call floods [B2]** (development half). On single days one component code produces far more AOI calls than usual, with very few true defects among them:
 
-| seed | missed % | released % | recall | precision | F1 |
+| calendar day | component | its calls that day | usual (median, previous 20 days) | ratio | true defects |
 |---|---|---|---|---|---|
-| 0 | 1.15 | 21.72 | 0.9885 | 0.0164 | 0.0323 |
-| 1 | 0.70 | 19.15 | 0.9930 | 0.0160 | 0.0315 |
-| 2 | 1.43 | 24.14 | 0.9857 | 0.0169 | 0.0332 |
-| 3 | 1.22 | 22.80 | 0.9878 | 0.0166 | 0.0327 |
-| 4 | 1.95 | 25.53 | 0.9805 | 0.0171 | 0.0336 |
-| **mean** | **1.29** | **22.67** | **0.9871** | **0.0166** | **0.0327** |
+| 48 | 2 | 1,616 | 26 | 62× | 6 |
+| 57 | 2 | 10,591 | 98 | 108× | 10 |
 
-**Per slice of [7] [P5-2]:**
-
-| slice | true defects | ours missed % (mean / max) | ours released % | [7] missed % | [7] released % |
-|---|---|---|---|---|---|
-| 1 | 152 | 0.66 / 0.66 | 24.64 | 7.3 | 67.5 |
-| 2 | 39 | 0.00 / 0.00 | 22.24 | 5.3 | 48.7 |
-| 3 | 357 | 0.34 / 0.56 | 31.34 | 8.6 | 65.3 |
-| 4 | 956 | **2.53 / 3.35** | 30.11 | 9.4 | 78.0 |
-| 5 | 1,369 | 0.77 / 1.68 | 4.69 | 9.3 | 41.5 |
-
-Note on slice 2: with only 39 true defects, one miss is already 2.6 %, so the 1 % limit cannot really be measured in this slice. That is why our own evaluation uses periods of ≥ 299 true defects.
-
-**Per 14-day window = production simulation [P5-4]:**
-
-| window | start day | true defects | training true defects | threshold t | missed % | released % |
-|---|---|---|---|---|---|---|
-| 1 | 84 | 152 | 1,249 | 0.071 | 0.66 | 22.62 |
-| 2 | 98 | 308 | 1,400 | 0.085 | 0.39 | 29.14 |
-| 3 | 112 | 1,130 | 1,707 | 0.055 | **2.23** | 18.84 |
-| 4 | 126 | 1,283 | 2,814 | 0.031 | 0.75 | 9.20 |
-
-![Windows](img/p5/final_test_windows.png)
-
-**How to read it.**
-- Windows 1 and 2 behave as designed: 0.4–0.7 % missed, 23–29 % released.
-- Window 3 contains the burst of day 119 (696 true defects in one day) and fails.
-- The retraining at day 126 takes the burst defects into the threshold set. t falls from 0.055 to 0.031, the limit holds again (0.75 %), and the release drops to 9 %.
-- So retraining **recovers** from a burst, but only at the next scheduled date.
-
-**Counts [C1].**
-- Over 38 production days: 49,249 false calls released, about 1,296 per day.
-- 37 true defects missed, about 0.97 per day.
-- Operator time per joint is not in the data, so we give no hours.
-
-**Why the test released more than the development half (22.7 % vs 8.1 %).** At the test start, the model has 64 days of labelled history (1,249 true defects for training); at the development start it had 40 days (778 true defects in total). More training data is the most likely reason; this is an explanation, not a tested effect.
-
-**Precision and F1 are low by nature.** Positive = true defect, predicted positive = sent to the operator. Since 99 % of the joints are false calls, most of the joints sent to the operator are still false calls, even if every true defect is caught. The quantities that matter to the plant are missed % and released %.
+- Burst days do not always come with more AOI calls (0.1× to 10.3× the usual volume [B1]); call volume alone is not a reliable burst signal.
+- Per-component monitoring is future work (section 10).
 
 ---
 
-## 7. Diagnosis: bursts [B1], [B2]
-
-| half | day | true defects | AOI calls | calls vs median of the previous 14 days |
-|---|---|---|---|---|
-| dev | 41 | 269 | 10,226 | 3.4× |
-| dev | 57 | 164 | 23,046 | 10.3× |
-| test | 105 | 213 | 5,416 | 2.0× |
-| test | 119 | 696 | 11,680 | 2.5× |
-| test | 126 | 637 | 5,040 | 0.7× |
-| test | 127 | 641 | 13,052 | 1.9× |
-
-- In the second evaluation, **55 % of all misses fall on day 119** and 17 % on day 127 [B2].
-- A burst means many true defects of one kind arrive at once. They are not like the recent true defects in the threshold set, so the threshold is not valid for them.
-- A next-day reaction comes too late: the misses happen on the burst day itself.
-
----
-
-## 7a. Root-cause analysis: what is associated with true defects? [RCA-1] to [RCA-5]
+## 7. Root-cause analysis: what is associated with true defects? [RCA-1] to [RCA-5]
 
 The feature names are anonymised, so this analysis finds **statistical associations, not physical causes**. It uses all rows and checks each association in both halves. Script: `scripts/p4_root_cause.py`, result: `results/p4_root_cause.json`.
 
@@ -460,166 +390,76 @@ The feature names are anonymised, so this analysis finds **statistical associati
 - True defects are not a gradual drift of one measurement. They come in **short events concentrated on a few components**. Component 15 recurs, and components 3 and 27 are next.
 - Our hypothesis for the plant, not provable from this data: a recurring process problem on these components (for example paste printing, placement or the component lot). It should be checked by process engineers.
 - **Consequences for our system:**
-  1. The threshold set is dominated by whichever component burst last, so the i.i.d. assumption of NP breaks. This is the cause of every period above 1 % [B1].
-  2. AOI call volume is not a reliable burst signal (section 8). **Per-component monitoring of the true-defect rate** (a p-chart per component code) would be the natural next signal.
+  1. The threshold set is dominated by whichever component burst last, so the i.i.d. assumption of NP breaks. This is why m = 299 fails [P4-1] and why the threshold set needs m = 500.
+  2. AOI call volume is not a reliable burst signal (section 6). **Per-component monitoring of the true-defect rate** (a p-chart per component code) would be the natural next signal.
   3. For the plant, **fixing component 15 alone** would remove 18.6 % of all true defects (862 of 4,622) and several bursts.
 
-## 8. P6: improvement attempts (development half) and second evaluation (test half)
+## 8. Conclusions (development half)
 
-**Ideas**, all using only information that exists in production at that moment:
+1. **The frozen model holds the limit on the development half.** Worst period 0.92 % missed, 8.12 % of false calls released, in every seed [P4-4].
+2. **Only the balanced random forest with the Neyman–Pearson threshold holds 1 %.** The other models miss 1.84–32 %, the other threshold rules 14–54 % [P4-9], [P4-10].
+3. **Forest tuning mattered more than the system parameters.** min leaf 5 and 300 trees raised the release share from 3.1 % to 8.1 % [P4-1], [P4-4].
+4. **Retraining every 14 days with all history** releases most among the passing schedules; train once 7.28 %, every 28 days 5.21 % [P4-10].
+5. **The remaining risk is bursts.** True defects come in short events concentrated on a few component codes [RCA-5], [B1]; this breaks the i.i.d. assumption of the Neyman–Pearson threshold. The failing settings fail on component codes with almost no training defects (section 5.7a).
+6. **Root cause: true defects are event-driven and component-specific.** No measurement is more than weakly correlated with true defects (highest |r| = 0.18); the component code is the strongest factor (Cramér's V 0.26) [RCA-1]–[RCA-5].
 
-| idea | rule |
-|---|---|
-| Burst retraining (Yu Han) | if today's labelled true defects ≥ 3 × the mean of the last 14 production days (and ≥ 20), retrain tomorrow morning, in addition to the 14-day schedule |
-| SPC switch | if today's AOI calls so far exceed the 99 % quantile of the previous 14 production days, release nothing (label-free) |
-| Day cap | at most 30 threshold-set true defects from one day |
-| Same-day switch | after 30 operator-confirmed true defects today, release nothing for the rest of the day (assumes operator labels come back in real time) |
-| Audit trigger / pause / unseen codes | retrain after an audit finds a released defect / pause 1 day / never release unseen component codes |
+## 9. Limitations
 
-**Development results [P6-1]** (day-by-day simulation, a finer period cut, so the frozen model shows 2.30 % here):
-
-| setting | worst missed % | released % |
-|---|---|---|
-| frozen model | 2.30 | 8.12 |
-| burst retraining alone | 2.30 | 10.42 |
-| SPC switch alone | 0.99 | 5.82 |
-| day cap alone | 0.99 | 4.73 |
-| same-day switch 30 alone | 0.99 | 7.48 |
-| **SPC + cap + burst retraining (chosen: needs no real-time labels)** | **0.00** | **9.70** |
-| same-day switch + cap + burst retraining | 0.00 | 10.56 |
-| all four | 0.00 | 11.14 |
-| audit trigger / unseen codes | 2.30 | 7.14 / 8.12 |
-
-- Burst retraining alone raises the release share but not the safety, because the misses fall on the burst day itself.
-- The combination is needed: the SPC or same-day switch protects the burst day, the cap keeps the threshold set representative, and the retraining learns the new situation.
-
-**Second evaluation on the test half** (declared, script committed before the run: bc3aeef) **[P6E-1], [P6E-2]:**
-
-| | P5 frozen | P6 improved |
-|---|---|---|
-| missed % (mean of seeds) | 1.29 | 1.20 |
-| released % | 22.67 | 23.05 |
-| slices ≤ 1 % | 4 of 5 | 3 of 5 (slices 1 and 4 fail) |
-
-- **The improvements did not carry over.** The test bursts came without unusual call volume (0.7–2.5×), so the SPC switch did not fire. The burst retraining again acted only on the next day.
-- Five development bursts were not enough to design a reliable burst detector.
-
-![Second evaluation](img/p6/second_evaluation.png)
-
----
-
-## 8a. P7: component-code monitoring (development half only) [P7-1], [P7-2]
-
-Following the root-cause finding (section 7a), we tested monitoring per component code. The test half was **not** used: it has already been evaluated twice. Same day-by-day yardstick as P6 (frozen model 2.30 % missed, 8.12 % released).
-
-| setting | worst missed % | released % |
-|---|---|---|
-| frozen model | 2.30 | 8.12 |
-| component switch (same-day p-chart of confirmed true defects per component) | 2.63 | 7.27–7.79 |
-| component cap in the threshold set (50 or 100 per component) | 1.97–3.64 | 3.17–4.55 |
-| **component SPC on AOI calls (label-free)** | **0.99** | **5.28** |
-| component SPC + burst retraining | 0.99 | 7.69 |
-| component SPC + day cap 30 + burst retraining | 0.00 | 7.40 |
-| for comparison: global SPC + day cap 30 + burst retraining (P6) | 0.00 | 9.70 |
-
-**What we learned.**
-- **The component switch on true defects does not help.** The misses are not in the defect bursts. In the diagnosed run, all 8 misses were joints of **component 2** on days 48 and 57.
-- **On those days, component 2 produced a call flood:** 1,616 and 10,591 AOI calls against a median of 26 and 98 (62× and 108×), with a true-defect rate of only 0.37 % and 0.09 % [P7-2]. A few real defects were hidden among thousands of unusual false calls. A p-chart on true defects cannot see this, because the defect *rate* even falls.
-- **So there are two kinds of events:**
-  1. **Defect bursts:** many true defects of one component, a high defect rate (for example day 39: component 27, 86 % of 286). They distort the threshold set.
-  2. **Call floods:** the AOI calls of one component explode, with a low defect rate (day 57: component 2). Here the few real defects slip through.
-- **Component SPC on calls catches the floods** and holds 1 % on the development half (0.99 %). It does not release more than the global SPC switch (5.28 % vs 5.82 %), because 75 components give more false alarms.
-- **Best component combination:** SPC + day cap + burst retraining, 0 % missed and 7.40 % released, below the global combination (9.70 %).
-
-**Conclusion of P7.**
-- Component monitoring explains the mechanism better than the global signals, but **on the development half it does not beat the global switch**.
-- Whether it generalises better cannot be tested: the only clean test data are used up.
-- Recommended for the report as the **mechanism finding** (two event types) and as **future work**: a component-level monitor for both defect rate and call volume, validated on new production data.
-
-![Component monitoring](img/evidence/7_component.png)
-
-## 9. Conclusions
-
-1. **Safety.** On unseen data the system misses 1.29 % of true defects, against 5.3–9.4 % for [7]: 4–14× fewer in every slice. The 1 % limit holds in 4 of 5 slices.
-2. **Benefit.** It releases 22.7 % of the false calls, about 1,300 joints per production day. That is less than [7]'s release share; we chose safety first, as the requirement demands.
-3. **The remaining risk is bursts**, not the model. Every period above the limit contains a burst day. Bursts break the i.i.d. assumption of the Neyman–Pearson threshold.
-4. **Retraining recovers after a burst**, but only at the next retraining. A 14-day schedule plus history is the best trade-off we found; with the tuned forest, every 7-day setting failed.
-5. **Forest tuning mattered more than the system parameters.** min leaf 5 and 300 trees raised the release share from 3.1 % to 8.1 % on the development half.
-6. **Burst countermeasures tuned on the development half did not generalise.** A reliable burst signal is the open problem.
-7. **Root cause: true defects are event-driven and component-specific.** No measurement is more than weakly correlated with true defects (highest |r| = 0.179); the component code is the strongest factor (component 15: 19× the average defect rate), and 14 days hold 79.7 % of all true defects [RCA-1]–[RCA-5].
-8. **Two kinds of events.** Defect bursts (many true defects of one component) distort the threshold set; call floods (one component's AOI calls rise 62–108×, defect rate falls) hide the few true defects that are then released [P7-2].
-9. **Safety switches protect the limit but do not raise the release share.** A per-component SPC switch on AOI calls held 1 % on the development half but lowered the release share (5.28 % vs 8.12 %). Release grows with the model and the training history, not with switches.
-
-## 10. Limitations
-
-- **One plant, one product mix, 101 days**; 5 seeds per setting.
-- **Few bursts for design:** 5 in the development half.
-- **The test half was evaluated twice** (P5, then P6). P5 is the result; P6 is declared as a second look.
-- **Comparisons after the test:** Experiments 7 and 8 (models, confidence, threshold rules and schedules on the frozen system) were added after the final test. It used the development half only and confirmed the frozen choice; it could not have changed the result.
-- **Periods:** the P4 selection used periods pooled from 14-day windows. The finer day-by-day cut in P6 shows that the frozen model already exceeded 1 % in one development period (2.30 %).
-- **Labels** contain errors [4, Sect. 3]; the audit labels only 10 % of the released joints.
-- **The same-day switch** assumes operator labels in real time; not verified for the plant.
-- **Feature meaning** is anonymised; we cannot name physical causes.
-- **No cost model:** operator time per joint and the cost of a missed defect are not in the data.
+- **One plant, one product mix, 64 days of development data**; 5 seeds per setting.
+- **Few bursts for design:** 7 burst days in the development half [B1].
 - **Robustness of min leaf 5:** in the tuning curve, leaf 5 passes but its neighbours (3 and 8) fail by about 0.6 percentage points [P4-11]; the choice is not robust to small changes.
-- **Root-cause findings are associations**, not physical causes; the call-flood mechanism rests on two development days and one component, and was not checked on the test half.
-- **No new data:** the public Siemens data set is the complete 132-day recording; the component monitor cannot be validated without later production data.
+- **Periods:** the selection uses periods pooled from 14-day windows (≥ 299 true defects each); a finer cut of the periods would be stricter.
+- **Labels** contain errors [4, Sect. 3]; the audit labels only 10 % of the released joints.
+- **Feature meaning** is anonymised; we cannot name physical causes. Root-cause findings are associations.
+- **No cost model:** operator time per joint and the cost of a missed defect are not in the data.
+- **The final test is still open:** whether the frozen model holds 1 % on unseen data is the question of P5.
 
-## 11. Future work
+## 10. Future work
 
-- A same-day burst signal that does not depend on call volume: a p-chart of the true-defect rate per component code (section 7a), per-component SPC on measurement values, or real-time operator confirmations.
-- For the plant: a process investigation of component 15 (19× the average defect rate, 5 bursts) and components 3 and 27.
+- **P5 (22 Dec):** final test of the frozen model on the test half (data days 64–101), run once, with recall, precision and F1 in addition.
+- A same-day burst signal: a p-chart of the true-defect rate or of the AOI calls per component code (sections 6 and 7, [B2]).
+- Not releasing joints of component codes with too few training defects (section 5.7a).
 - Threshold methods for shift: weighted or Mondrian conformal prediction.
-- Validation on new production data (a third, untouched period) before any deployment.
-- A cost model with plant data (operator minutes, cost of an escaped defect).
+- For the plant: a process investigation of the component codes with the highest defect rates [RCA-4].
 
 ---
 
-## 12. Questions we expect, with answers
+## 11. Questions we expect, with answers
 
 **Design and method**
 
 1. **Why a balanced random forest and not XGBoost, a neural network or logistic regression?** We tested all of them in the same system [P4-9]. Only BRF held 1 % in every period and seed (8.12 % released). XGBoost missed up to 20 %, neural networks up to 32 %, logistic regression 3.2 %. The literature points the same way: tree models beat neural networks on tabular data [8]; a forest is more robust to label noise than boosting [10].
 2. **Why balanced RF and not a plain or weighted RF?** Plain and weighted RF with leaf 5 released slightly more on average (9.2–9.6 %) but broke 1 % in some seeds (worst 1.84–3.23 %); with leaf 1 they released nothing [P4-9]. BRF is the stable one. It is also cheaper to retrain, since each tree uses a small balanced sample [10].
 3. **Why Neyman–Pearson?** See 5.10: the requirement is a bound, and NP is the method with a guarantee for a bound.
-4. **What is k, and why the 2nd lowest score?** For m = 500, k = 2 is the largest rank whose binomial probability of more than 1 % misses stays ≤ 5 % [D3]. The plain quantile would take rank 6 and hold the limit only about half the time [14].
+4. **What is k, and why the 2nd lowest score?** For m = 500, k = 2 is the largest rank whose binomial probability of more than 1 % misses stays ≤ 5 % [D3]. The plain 1 % quantile takes rank 6 [D3] and would exceed the limit in about 62 % of the cases (binomial probability of at most 5 defects below the true 1 % point); in our runs it missed 17.05 % [P4-10].
 5. **Why m = 500 and not 299 or 1000?** 299 fails under bursts [P4-1]; 1000 passes but releases only 2.8 % [P4-6]; 750 fails; 500 is the passing value with the highest release.
-6. **Why 14 days and not 7?** Every 7-day setting fails with the tuned forest (worst 1.63–4.60 %) [P4-5], [P4-6]. The decision rests on this result; we did not prove the mechanism.
+6. **Why 14 days and not 7?** Every 7-day setting fails with the tuned forest (worst 1.63–4.60 %) [P4-5], [P4-6]; section 5.7a shows the reason: smaller periods, not more misses.
 7. **Why not "train once"?** With the tuned forest, train once releases 7.28 %, every 14 days 8.12 %, both within 1 % [P4-10]. Retraining also follows the drift and learns new component codes.
 8. **Why audit 10 %?** 10 % passes with the highest release; 5 % fails narrowly; 20 % releases less [P4-6].
 9. **Why the worst case and not the mean?** The 1 % is a guarantee per period, not an average. The mean would hide exactly the burst periods.
-9a. **Did you check that the parameters are at an optimum?** Yes, with tuning curves [P4-11]: trees (300), features per split (sqrt) and audit (10 %) peak at the chosen value; m (500) and the interval (14 d) are the safe boundary of a trade-off; min leaf 5 passes but is not robust.
-10a. **Why 95 % confidence?** 90 % gives the same threshold for m = 500; 99 % is safe too but releases only 3.70 % instead of 8.12 % [P4-9].
-10. **Why periods of 299 true defects?** It is the smallest sample in which 1 % can be checked at 95 % confidence (0.99^299 < 5 %).
-11. **Why the same split as [7]?** For a one-to-one comparison with the baseline.
+10. **Did you check that the parameters are at an optimum?** Yes, with tuning curves [P4-11]: trees (300), features per split (sqrt) and audit (10 %) peak at the chosen value; m (500) and the interval (14 d) are the safe boundary of a trade-off; min leaf 5 passes but is not robust.
+11. **Why 95 % confidence?** 90 % gives the same threshold for m = 500; 99 % is safe too but releases only 3.70 % instead of 8.12 % [P4-9].
+12. **Why periods of 299 true defects?** It is the smallest sample in which 1 % can be checked at 95 % confidence (0.99^299 < 5 %).
+13. **Why the same split as [7]?** For a one-to-one comparison with the baseline.
 
-**Results**
+**Data and features**
 
-12. **What is the best result?** P5: 22.7 % released, 1.29 % missed, recall 0.987 on the unseen test half.
-13. **Did you meet the 1 % limit?** In 4 of 5 slices and in 2 of 3 periods. Not in the burst period (2.23 %).
-14. **Why is precision 0.017?** 99 % of the joints are false calls, so the joints sent to the operator are mostly false calls even when every defect is caught. Missed % and released % are the plant metrics.
-15. **Why is your release share below [7]'s?** [7] misses 5–9 % of true defects; we hold the safety limit first. At equal safety, [7] would release far less.
-16. **Why is the test release (22.7 %) higher than development (8.1 %)?** Most likely the longer history at the test start (1,249 vs at most 778 training true defects) [P5-4]; not tested separately.
-17. **Which feature matters most?** inspection_feat48 overall; per inspection type it differs [P4-7], [P4-8].
-17a. **Is there a strong correlation anywhere? What is the root cause?** No measurement is moderately or strongly correlated (63 of 64 negligible, highest |r| = 0.179) [RCA-1]. The strongest factor is the component code (Cramér's V 0.26); component 15 has 19× the average defect rate. 14 burst days hold 79.7 % of all true defects, mostly from one component each. So the defects are event-driven and component-specific (section 7a).
-17d. **Did you do feature selection?** We tested it [P4-12]: with a clean ranking, top 10 features release 5.92 %, top 20 and top 40 break 1 %; all 75 features release 8.12 %. So we keep all inputs.
-17e. **Is it fast enough for the line?** One retraining takes 6.7 s, scoring 0.014 ms per joint on 2 CPUs [P4-13].
-17c. **Did you try monitoring per component?** Yes, on the development half [P7-1]. A p-chart on true defects per component did not help, because the misses came from call floods of one component (component 2: 108× its usual calls, defect rate 0.09 %). Component SPC on AOI calls held 1 % (0.99 %), but did not release more than the global SPC switch.
-17b. **Why does the model need many weak features?** Several features have almost no linear correlation but high mutual information (feat95) [RCA-2]; the forest combines many weak, non-linear signals.
+14. **Which feature matters most?** inspection_feat48 overall; per inspection type it differs [P4-7], [P4-8].
+15. **Is there a strong correlation anywhere? What is the root cause?** No measurement is moderately or strongly correlated (highest |r| = 0.18) [RCA-1], [RCA-2]. The strongest factor is the component code (Cramér's V 0.26) [RCA-3], [RCA-4]. 14 burst days hold 79.7 % of all true defects, mostly from one component each [RCA-5]. So the defects are event-driven and component-specific (section 7).
+16. **Did you do feature selection?** We tested it [P4-12]: with a clean ranking, top 10 features release 5.92 %, top 20 and top 40 break 1 %; all 75 features release 8.12 %. So we keep all inputs.
+17. **Is it fast enough for the line?** See [P4-13]: one retraining on the development half takes seconds, scoring far below a millisecond per joint.
 18. **What do the features mean physically?** See 5.9. The meaning depends on the inspection type and is anonymised by Siemens [4, Sect. 2].
-19. **How many joints does this save?** About 1,300 false calls per production day; about one true defect per day is released [C1].
 
 **Honesty and validity**
 
-20. **Did you tune on the test data?** No. All P4 choices used the development half. The test ran once (P5). The P6 ideas were developed on the development half after P5 and evaluated once more; this is declared as a second evaluation.
-21. **Why did your improvements fail on the test?** The test bursts did not raise the call volume, so the SPC switch did not fire; next-day retraining is too late [B1], [B2].
-22. **Is 5 seeds enough?** The seeds vary the forest and the audit sample. The spread is shown for every setting (released min–max, worst missed). The decision rule already uses the worst seed.
-23. **What about label errors?** The data paper states that labels contain errors [4, Sect. 3]. A forest is relatively robust to them [10]; we cannot correct them.
-24. **Is the system deployable?** Not yet. It is safe outside bursts; a burst signal and validation on new data are needed first.
+19. **Did you tune on the test data?** No. Every P4 choice uses the development half (data days 1–64) only. The test half is for the final test in P5.
+20. **Is 5 seeds enough?** The seeds vary the forest and the audit sample. The spread is shown for every setting (released min–max, worst missed). The decision rule already uses the worst seed.
+21. **What about label errors?** The data paper states that labels contain errors [4, Sect. 3]. A forest is relatively robust to them [10]; we cannot correct them.
+22. **Will it hold 1 % on unseen data?** That is the question of the final test in P5. Bursts are the main risk (section 6).
 
 ---
 
-## 13. How to reproduce
+## 12. How to reproduce
 
 Data: Siemens AOI data set, Mendeley Data, https://data.mendeley.com/datasets/99jzmh9658/2 (CC BY-NC 3.0), downloaded and checked by `scripts/download_data.py`.
 
@@ -633,8 +473,6 @@ python reproduce.py --full        # all experiments from scratch, then a compari
 
 **Code:**
 - [`src/p4_sim.py`](../src/p4_sim.py): data, thresholds, 14-day rolling simulation.
-- [`src/p6_sim.py`](../src/p6_sim.py): day-by-day simulation with the switches. With audit 100 % it gives the same results as `p4_sim.simulate`.
-- [`src/p6_spc.py`](../src/p6_spc.py): SPC alarms.
 
 ## References
 

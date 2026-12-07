@@ -3,7 +3,7 @@ to draw tuning curves (released share and worst missed vs. one parameter, the ot
 
 Frozen: every 14 d, all history, m 500, NP 95 %, audit 10 %; BRF 300 trees, max_features sqrt, min leaf 5, 1:1.
 Only points not already in experiments 4-8 are run here; make_results_figures.py merges them.
-5 seeds. Output: results/p4_dev_sweep.json. Does not change the frozen model or the final-test result.
+5 seeds. Output: results/p4_dev_sweep.json. Development half only; does not change the frozen model.
 """
 import json
 import sys

@@ -1,9 +1,8 @@
-"""Figures for the P4 model selection, the P5 final test and the P6 improvement attempts.
+"""Figures for the P4 model selection (development half, data days 1-64, only).
 
-Inputs:  results/p4_dev_forest.json, p4_dev_system2.json, p5_final_test.json,
-         p6_dev_ideas.json, p6_dev_ideas2.json, p6_dev_spc.json, p6_final_test.json
-Outputs: docs/img/p4/forest_tuning.png, docs/img/p4/system_m_audit.png,
-         docs/img/p5/final_test_windows.png, docs/img/p6/dev_ideas.png, docs/img/p6/second_evaluation.png
+Inputs:  results/p4_dev_*.json
+Outputs: docs/img/p4/forest_tuning.png, docs/img/p4/system_m_audit.png, docs/img/evidence/1_model.png ... 5_forest.png,
+         docs/img/evidence/8_tuning_curves.png, results/p4_tuning_curves.json
 Missed = released true defects / true defects; released = released false calls / false calls.
 """
 import json
@@ -134,18 +133,6 @@ def evidence_figures():
     fo = {fn(k) + (" (chosen)" if fn(k) == "300 trees, sqrt, leaf 5, 1:1" else ""): v for k, v in fo.items()}
     proof_bars(fo, "300 trees, sqrt, leaf 5, 1:1 (chosen)", "5  Forest parameters (24 settings): 300 trees, sqrt, leaf 5, 1:1",
                P + "5_forest.png", note="Every 14 d, all history, m 500, NP 95 %, audit 10 %.")
-    # 6 periodic vs triggered retraining (day-by-day simulation)
-    ideas = {}
-    for f in ("p6_dev_ideas.json", "p6_dev_ideas2.json", "p6_dev_spc.json"):
-        ideas |= by_setting(load(f)["runs"], lambda r: r["idea"], recs="days")
-    keep = {"frozen": "periodic only (frozen model)", "burst x3": "+ burst-triggered retraining",
-            "audit trigger": "+ audit-triggered retraining", "spc day-total q99": "+ SPC switch",
-            "threshold-set cap 30/day": "+ day cap 30", "same-day switch 30": "+ same-day switch",
-            "spc day-total q99 + cap 30 + burst x3": "+ SPC + cap + burst retraining",
-            "cap 30 + switch 30 + burst x3": "+ same-day switch + cap + burst retraining"}
-    proof_bars({v: ideas[k] for k, v in keep.items()}, None,
-               "6  Periodic vs triggered retraining and switches (development half, day-by-day periods)",
-               P + "6_triggers.png", note="Finer day-by-day periods. The combinations reach 0 % here but did not hold on the test half (second evaluation: 1.20 % missed).")
 
 
 def system_m_audit():
@@ -164,77 +151,6 @@ def system_m_audit():
     limit(ax, 5)
     ax.set_title("Threshold-set size m and audit share (tuned forest), development half")
     save(fig, "docs/img/p4/system_m_audit.png")
-
-
-def final_test_windows():
-    r = load("p5_final_test.json")["runs"]
-    n = len(r[0]["windows"])
-    miss = [np.mean([100 * x["windows"][i]["missed"] / x["windows"][i]["td"] for x in r]) for i in range(n)]
-    rel = [np.mean([100 * x["windows"][i]["released"] / x["windows"][i]["fc"] for x in r]) for i in range(n)]
-    td = [r[0]["windows"][i]["td"] for i in range(n)]
-    labels = [f"window {i + 1}\n{td[i]} true defects" for i in range(n)]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.8))
-    a1.bar(labels, rel, color=BLUE, width=0.55)
-    a1.set_ylabel("False calls released (%)"); a1.set_title("Released per 14-day window")
-    a2.bar(labels, miss, color=[RED if m > 1 else NAVY for m in miss], width=0.55)
-    a2.axhline(1, color=RED, ls="--", lw=1.5)
-    a2.set_ylabel("True defects missed (%)"); a2.set_title("Missed per 14-day window (limit 1 %)")
-    for ax, v in ((a1, rel), (a2, miss)):
-        for i, x in enumerate(v):
-            ax.text(i, x, f"{x:.1f}" if ax is a1 else f"{x:.2f}", ha="center", va="bottom")
-        ax.tick_params(axis="x", labelsize=10)
-    fig.suptitle("Final test (data days 64–101): frozen model, retrained every 14 days, mean of 5 seeds")
-    save(fig, "docs/img/p5/final_test_windows.png")
-
-
-def dev_ideas():
-    res = {}
-    for f in ("p6_dev_ideas.json", "p6_dev_ideas2.json", "p6_dev_spc.json"):
-        res |= by_setting(load(f)["runs"], lambda r: r["idea"], recs="days")
-    show = {"frozen": "frozen model", "burst x3": "burst retrain", "threshold-set cap 30/day": "cap 30/day",
-            "same-day switch 30": "same-day switch 30", "spc day-total q99": "SPC switch",
-            "spc day-total q99 + cap 30 + burst x3": "SPC + cap + burst retrain (tested)",
-            "cap 30 + switch 30 + burst x3": "switch + cap + burst retrain",
-            "spc day-total q99 + cap 30 + switch 30 + burst x3": "all four"}
-    fig, ax = plt.subplots(figsize=(9.5, 5.8))
-    for k, lab in show.items():
-        mm, rel = res[k]
-        c = GREEN if "tested" in lab else (NAVY if k == "frozen" else (BLUE if mm <= 1 else GRAY))
-        ax.scatter(mm, rel, s=80, color=c, zorder=3)
-        ax.annotate(lab, (mm, rel), xytext=(7, 3), textcoords="offset points", color=c, fontsize=10)
-    ax.set_ylim(0, 13)
-    limit(ax, 3)
-    ax.set_title("Improvement ideas, day-by-day simulation, development half only")
-    save(fig, "docs/img/p6/dev_ideas.png")
-
-
-def second_evaluation():
-    p5, p6 = load("p5_final_test.json")["runs"], load("p6_final_test.json")["runs"]
-    m5 = [np.mean([x["slices"][i]["missed_pct"] for x in p5]) for i in range(5)]
-    m6 = [np.mean([x["slices"][i]["missed_pct"] for x in p6]) for i in range(5)]
-    x = np.arange(5); w = 0.36
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.bar(x - w / 2, m5, w, color=NAVY, label="P5 frozen model (first evaluation)")
-    ax.bar(x + w / 2, m6, w, color=GOLD, label="SPC + cap + burst retrain (second evaluation)")
-    ax.axhline(1, color=RED, ls="--", lw=1.5)
-    ax.set_xticks(x, [f"slice {i + 1}" for i in range(5)])
-    ax.set_ylabel("True defects missed (%)"); ax.legend(frameon=False)
-    ax.set_title("Test half per slice of [7]: the improvements did not carry over")
-    save(fig, "docs/img/p6/second_evaluation.png")
-
-
-def component_figure():
-    res = by_setting(load("p7_dev_component.json")["runs"], lambda r: r["idea"], recs="days")
-    g = {}
-    for f in ("p6_dev_ideas.json", "p6_dev_spc.json"):
-        g |= by_setting(load(f)["runs"], lambda r: r["idea"], recs="days")
-    res["global SPC on calls (P6)"] = g["spc day-total q99"]
-    res["global SPC + day cap 30 + burst retraining (P6)"] = g["spc day-total q99 + cap 30 + burst x3"]
-    res["frozen model"] = res.pop("frozen")
-    proof_bars(res, None, "7  Component-code monitoring (development half, day-by-day periods)",
-               "docs/img/evidence/7_component.png",
-               note="Component switch = same-day p-chart of confirmed true defects per component; component SPC = AOI calls of one "
-                    "component today vs its 99 % quantile; cap = per component in the threshold set.")
 
 
 FROZEN = {"interval": 14, "window": None, "m": 500, "rule": "np", "audit": 0.1,
@@ -308,4 +224,4 @@ def tuning_curves():
 
 
 if __name__ == "__main__":
-    forest_tuning(); evidence_figures(); component_figure(); tuning_curves(); system_m_audit(); final_test_windows(); dev_ideas(); second_evaluation()
+    forest_tuning(); evidence_figures(); tuning_curves(); system_m_audit()

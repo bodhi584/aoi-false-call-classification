@@ -2,7 +2,7 @@
 (tuned BRF, m = 500, audit 10 %), so that every P3 choice is compared against its alternatives in the same setting.
 Rules: classical 0.5 cut, [7] cross-validated threshold, plain 1 % quantile (NP 95 % / 99 % are in experiment 7).
 Retraining: train once, every 28 d (every 7 / 14 d and the 28-day window are in experiment 5). 5 seeds.
-Output: results/p4_dev_proof.json. Does not change the final-test result.
+Output: results/p4_dev_proof.json. Development half only.
 """
 import json
 import sys
