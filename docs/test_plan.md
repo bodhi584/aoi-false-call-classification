@@ -37,7 +37,7 @@ The baseline is our reimplementation of [7] (`scripts/replicate_pfab2025.py`): t
 - **Data checks** run on the real data after `scripts/download_data.py`.
 - **Reproduction check:** `scripts/replicate_pfab2025.py` on the real data writes `results/replication_pfab2025.json`; its baseline is compared with the run logs of [7].
 
-Status: **exists** = the test is in the repository. Unit tests run on every push on Windows, macOS and Linux with Python 3.11 and 3.12 ([CI](../.github/workflows/ci.yml)); the data checks D1–D3 run where the real data are downloaded and are skipped in CI.
+Status: **exists** = the test is in the repository. Unit tests run on every push on Windows, macOS and Linux with Python 3.12 and 3.13 ([CI](../.github/workflows/ci.yml)); the data checks D1–D3 run where the real data are downloaded and are skipped in CI.
 
 ## 4. Code tests
 

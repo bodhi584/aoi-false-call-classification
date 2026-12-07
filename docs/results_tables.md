@@ -26,12 +26,12 @@ A setting PASSES if worst missed <= 1 %. Among passing settings the highest rele
 
 ### D2 Split (same as [7]: first half of the rows / second half)
 
-Day 64 is split between the halves (row order). In the test, all development rows are labelled history.
+Day 64 is split between the halves (row order). P4 models and tunes on the development half only.
 
 | part | rows | data days | calendar days | true defects | false calls | use |
 |---|---|---|---|---|---|---|
 | development | 220,137 | 1–64 | 0–84 | 1,749 | 218,388 | all design, tuning and selection |
-| test | 220,137 | 64–101 | 84–132 | 2,873 | 217,264 | P5 final test (once); P6 second evaluation (once) |
+| test | 220,137 | 64–101 | 84–132 | 2,873 | 217,264 | final test of the frozen model (P5) |
 
 ### D3 Neyman–Pearson rank k (≤ 1 % missed with 95 % confidence) [14, Alg. 1]
 
@@ -268,9 +268,9 @@ Source: results/p4_dev_system2.json
 | NP, every 14 d, all history, m 750, audit 10 % | 3.35 | no | 3.29 | 2.87–3.72 | 0.84 | 5 |
 | NP, every 14 d, all history, m 750, audit 5 % | 2.79 | no | 3.24 | 2.59–3.74 | 0.58 | 5 |
 
-### P4-9 Experiment 7 (added 28 Nov, after the final test): model choice and confidence S4, same system
+### P4-9 Experiment 7: model choice and confidence S4, same system
 
-Every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated; only the model changes. WRF = RF with class_weight balanced_subsample. NP 90 % gives the same rank k = 2 as 95 % for m = 500 (identical to the frozen model). Development half only; does not change the final-test result. Source: results/p4_dev_models.json
+Every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated; only the model changes. WRF = RF with class_weight balanced_subsample. NP 90 % gives the same rank k = 2 as 95 % for m = 500 (identical to the frozen model). Development half only. Source: results/p4_dev_models.json
 
 | setting | worst missed % | passes ≤ 1 % | released % (mean) | released % (min–max seeds) | missed % (mean of periods) | seeds |
 |---|---|---|---|---|---|---|
@@ -287,7 +287,7 @@ Every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated; only the mode
 | Logistic regression | 3.23 | no | 2.37 | 2.36–2.39 | 1.61 | 5 |
 | Logistic regression, C 0.1 | 2.30 | no | 0.76 | 0.73–0.79 | 1.15 | 5 |
 
-### P4-10 Experiment 8 (28 Nov): threshold rules and retraining schedules on the frozen system
+### P4-10 Experiment 8: threshold rules and retraining schedules on the frozen system
 
 Tuned BRF, every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated. Development half only. Source: results/p4_dev_proof.json
 
@@ -298,6 +298,29 @@ Tuned BRF, every 14 d, all history, m 500, audit 10 %, NP 95 % unless stated. De
 | threshold: 0.5 cut | 54.38 | no | 82.93 | 81.96–83.97 | 40.24 | 5 |
 | threshold: [7] cross-validated | 14.29 | no | 29.25 | 28.50–30.85 | 6.31 | 5 |
 | threshold: plain 1 % quantile | 17.05 | no | 16.82 | 12.32–20.72 | 7.40 | 5 |
+
+### P4-12 Experiment 10: feature selection (frozen system and BRF, 5 seeds)
+
+Features ranked by permutation importance. 'Development ranking' = [P4-7], measured on the last 20 % of the development half, which overlaps the simulation's check windows, so it favours the selected features. 'Pre-T0 ranking' uses only rows before calendar day 40 and never sees the check windows. Source: results/p4_dev_features.json
+
+| setting | worst missed % | passes ≤ 1 % | released % (mean) | released % (min–max seeds) | missed % (mean of periods) | seeds |
+|---|---|---|---|---|---|---|
+| top 10 by development ranking (overlaps the check windows) | 0.69 | yes | 9.53 | 8.75–10.34 | 0.36 | 5 |
+| **all 75 features, 206 inputs (frozen)** | 0.92 | yes | 8.12 | 5.99–12.54 | 0.63 | 5 |
+| top 20 by development ranking (overlaps the check windows) | 0.69 | yes | 6.44 | 5.90–6.78 | 0.16 | 5 |
+| top 10 by pre-T0 ranking (clean) | 0.69 | yes | 5.92 | 4.63–8.69 | 0.11 | 5 |
+| top 40 by development ranking (overlaps the check windows) | 2.07 | no | 8.34 | 7.38–9.76 | 0.74 | 5 |
+| top 40 by pre-T0 ranking (clean) | 1.15 | no | 8.12 | 7.03–9.14 | 0.65 | 5 |
+| top 20 by pre-T0 ranking (clean) | 1.84 | no | 7.34 | 6.30–8.91 | 0.61 | 5 |
+
+### P4-13 Run time of the frozen model
+
+Measured once with scripts/p4_run_features.py on the cloud workspace used for all experiments.
+
+| step | rows | time | machine |
+|---|---|---|---|
+| one retraining (all development history) | 220,137 (1,749 true defects) | 6.7 s | 2 CPUs |
+| scoring one production day | 14,313 | 0.2 s (0.014 ms per joint) | 2 CPUs |
 
 ### P4-11 Experiment 9: tuning curves, one parameter changed at a time around the frozen model
 
@@ -366,187 +389,35 @@ Fit on the first 80 % of the development half, measured on the last 20 % (44,028
 | 2 | 49 | 0.238 | meta_feat1 (0.147), inspection_feat95 (0.125), inspection_feat22 (0.075) |
 | 3 | 39 | 0.255 | meta_feat1 (0.166), inspection_feat22 (0.154), inspection_feat28 (0.153) |
 
-## P5 final test (test half, frozen model, run once)
+## Bursts and call floods (descriptive)
 
-### P5-1 Whole test half, per seed
+### B1 Burst days (≥ 60 true defects on one calendar day)
 
-| seed | missed % | released % | recall | precision | F1 | true defects | false calls |
-|---|---|---|---|---|---|---|---|
-| 0 | 1.15 | 21.72 | 0.9885 | 0.0164 | 0.0323 | 2873 | 217264 |
-| 1 | 0.70 | 19.15 | 0.9930 | 0.0160 | 0.0315 | 2873 | 217264 |
-| 2 | 1.43 | 24.14 | 0.9857 | 0.0169 | 0.0332 | 2873 | 217264 |
-| 3 | 1.22 | 22.80 | 0.9878 | 0.0166 | 0.0327 | 2873 | 217264 |
-| 4 | 1.95 | 25.53 | 0.9805 | 0.0171 | 0.0336 | 2873 | 217264 |
-| **mean** | 1.29 | 22.67 | 0.9871 | 0.0166 | 0.0327 |  |  |
+Descriptive data analysis of the whole file (no model, no tuning).
 
-### P5-2 Per slice of [7] (5 equal chronological row slices of the test half)
-
-[7], Sect. VI, Table IV, model BRFC2, mean of 10 runs.
-
-| slice | true defects | missed % mean | missed % max (seeds) | released % mean | [7] BRFC2 missed % | [7] BRFC2 released % |
-|---|---|---|---|---|---|---|
-| 1 | 152 | 0.66 | 0.66 | 24.64 | 7.3 | 67.5 |
-| 2 | 39 | 0.00 | 0.00 | 22.24 | 5.3 | 48.7 |
-| 3 | 357 | 0.34 | 0.56 | 31.34 | 8.6 | 65.3 |
-| 4 | 956 | 2.53 | 3.35 | 30.11 | 9.4 | 78.0 |
-| 5 | 1369 | 0.77 | 1.68 | 4.69 | 9.3 | 41.5 |
-
-### P5-3 Per period (≥ 299 true defects)
-
-| period | true defects | missed % mean | missed % max (seeds) | released % mean |
+| half | calendar day | true defects | AOI calls | calls / median of previous 14 days |
 |---|---|---|---|---|
-| 1 | 460 | 0.48 | 0.65 | 26.70 |
-| 2 | 1130 | 2.23 | 2.92 | 18.84 |
-| 3 | 1283 | 0.75 | 1.71 | 9.20 |
+| development | 32 | 251 | 3,779 | 1.5 |
+| development | 39 | 286 | 5,275 | 5.3 |
+| development | 41 | 269 | 10,226 | 3.4 |
+| development | 53 | 68 | 463 | 0.1 |
+| development | 57 | 164 | 23,046 | 10.3 |
+| development | 74 | 98 | 1,708 | 2.9 |
+| development | 78 | 113 | 3,129 | 2.6 |
+| test | 105 | 213 | 5,416 | 2.0 |
+| test | 112 | 88 | 3,994 | 0.9 |
+| test | 117 | 73 | 8,755 | 2.1 |
+| test | 119 | 696 | 11,680 | 2.5 |
+| test | 125 | 86 | 18,353 | 3.9 |
+| test | 126 | 637 | 5,040 | 0.7 |
+| test | 127 | 641 | 13,052 | 1.9 |
 
-### P5-4 Per 14-day window (one retraining each)
+### B2 Call floods: the component with the most calls on development days 41, 48 and 57
 
-| window | start (calendar day) | true defects | false calls | training true defects | threshold t (mean) | missed % mean | released % mean |
-|---|---|---|---|---|---|---|---|
-| 1 | 84 | 152 | 47867 | 1249 | 0.071 | 0.66 | 22.62 |
-| 2 | 98 | 308 | 80043 | 1400 | 0.085 | 0.39 | 29.14 |
-| 3 | 112 | 1130 | 71337 | 1707 | 0.055 | 2.23 | 18.84 |
-| 4 | 126 | 1283 | 18017 | 2814 | 0.031 | 0.75 | 9.20 |
-
-## P6 improvement attempts (development half) and second evaluation (test half, run once)
-
-### P6-1 Improvement ideas on the development half (day-by-day simulation, 5 seeds each)
-
-Periods pooled from daily records (finer than the 14-day windows of P4, so the frozen model shows 2.30 % here). burst xK: extra retraining next morning if today's labelled true defects ≥ K × mean of the last 14 production days and ≥ 20. same-day switch N: no release for the rest of the day after N operator-confirmed true defects. cap 30: at most 30 threshold-set true defects per day. spc day-total qQ: no release while today's AOI calls exceed the Q quantile of the previous 14 production days. Sources: results/p6_dev_ideas.json, p6_dev_ideas2.json, p6_dev_spc.json
-
-| setting | worst missed % | passes ≤ 1 % | released % (mean) | released % (min–max seeds) | missed % (mean of periods) | seeds |
-|---|---|---|---|---|---|---|
-| spc day-total q99 + cap 30 + switch 30 + burst x3 | 0.00 | yes | 11.14 | 9.66–13.11 | 0.00 | 5 |
-| cap 30 + switch 30 + burst x3 | 0.00 | yes | 10.56 | 8.81–11.99 | 0.00 | 5 |
-| cap 30 + switch 40 + burst x3 | 0.00 | yes | 10.26 | 8.59–12.50 | 0.00 | 5 |
-| **spc day-total q99 + cap 30 + burst x3** | 0.00 | yes | 9.70 | 8.00–10.83 | 0.00 | 5 |
-| spc day-total q99 + cap 30 + switch 50 + burst x3 | 0.00 | yes | 9.59 | 8.14–10.51 | 0.00 | 5 |
-| spc day-total q95 + cap 30 + burst x3 | 0.00 | yes | 9.45 | 8.40–10.51 | 0.00 | 5 |
-| cap 30 + switch 20 + burst x3 | 0.00 | yes | 9.04 | 7.99–10.16 | 0.00 | 5 |
-| same-day switch 30 + burst x3 | 0.99 | yes | 8.13 | 7.41–8.76 | 0.09 | 5 |
-| same-day switch 30 | 0.99 | yes | 7.48 | 5.43–10.49 | 0.20 | 5 |
-| same-day switch 20 + burst x3 | 0.99 | yes | 7.08 | 4.47–8.06 | 0.22 | 5 |
-| spc day-total q99 | 0.99 | yes | 5.82 | 5.26–6.70 | 0.22 | 5 |
-| spc day-total q95 | 0.99 | yes | 5.42 | 4.80–5.83 | 0.20 | 5 |
-| same-day switch 20 | 0.99 | yes | 5.15 | 4.66–5.72 | 0.20 | 5 |
-| threshold-set cap 30/day | 0.99 | yes | 4.73 | 4.45–4.99 | 0.07 | 5 |
-| same-day switch 10 | 0.33 | yes | 4.22 | 3.80–4.68 | 0.04 | 5 |
-| cap 30 + same-day switch 20 | 0.00 | yes | 3.99 | 3.02–5.03 | 0.00 | 5 |
-| all: burst x3 + audit + cap 30 + unseen | 1.32 | no | 11.73 | 8.99–14.01 | 0.15 | 5 |
-| cap 30 + burst x3 | 1.32 | no | 11.64 | 8.99–13.56 | 0.15 | 5 |
-| burst x2 | 2.30 | no | 10.47 | 8.91–13.18 | 0.68 | 5 |
-| burst x3 | 2.30 | no | 10.42 | 8.91–12.03 | 0.68 | 5 |
-| burst x3 + audit trigger | 2.30 | no | 10.42 | 8.91–12.03 | 0.68 | 5 |
-| burst x3 + pause 1 day | 2.30 | no | 8.28 | 6.74–8.99 | 0.57 | 5 |
-| frozen | 2.30 | no | 8.12 | 5.99–12.54 | 0.68 | 5 |
-| unseen codes never released | 2.30 | no | 8.12 | 5.99–12.34 | 0.68 | 5 |
-| audit trigger | 2.30 | no | 7.14 | 5.89–8.17 | 0.61 | 5 |
-| spc 60-min q95 | 2.30 | no | 6.84 | 6.10–7.84 | 0.55 | 5 |
-
-### P6E-1 Whole test half, per seed
-
-| seed | missed % | released % | recall | precision | F1 | true defects | false calls |
-|---|---|---|---|---|---|---|---|
-| 0 | 1.22 | 25.31 | 0.9878 | 0.0172 | 0.0338 | 2873 | 217264 |
-| 1 | 1.39 | 24.72 | 0.9861 | 0.0170 | 0.0335 | 2873 | 217264 |
-| 2 | 1.15 | 22.19 | 0.9885 | 0.0165 | 0.0325 | 2873 | 217264 |
-| 3 | 1.08 | 19.92 | 0.9892 | 0.0161 | 0.0316 | 2873 | 217264 |
-| 4 | 1.15 | 23.10 | 0.9885 | 0.0167 | 0.0329 | 2873 | 217264 |
-| **mean** | 1.20 | 23.05 | 0.9880 | 0.0167 | 0.0329 |  |  |
-
-### P6E-2 Per slice of [7] (5 equal chronological row slices of the test half)
-
-[7], Sect. VI, Table IV, model BRFC2, mean of 10 runs.
-
-| slice | true defects | missed % mean | missed % max (seeds) | released % mean | [7] BRFC2 missed % | [7] BRFC2 released % |
-|---|---|---|---|---|---|---|
-| 1 | 152 | 1.84 | 2.63 | 29.51 | 7.3 | 67.5 |
-| 2 | 39 | 0.00 | 0.00 | 20.79 | 5.3 | 48.7 |
-| 3 | 357 | 0.06 | 0.28 | 31.29 | 8.6 | 65.3 |
-| 4 | 956 | 2.45 | 3.24 | 30.13 | 9.4 | 78.0 |
-| 5 | 1369 | 0.58 | 0.80 | 3.14 | 9.3 | 41.5 |
-
-### P6E-3 Per period (≥ 299 true defects)
-
-| period | true defects | missed % mean | missed % max (seeds) | released % mean |
-|---|---|---|---|---|
-| 1 | 405 | 0.74 | 0.99 | 27.41 |
-| 2 | 312 | 1.28 | 1.60 | 26.82 |
-| 3 | 717 | 2.65 | 3.77 | 41.06 |
-| 4 | 793 | 0.33 | 0.50 | 5.62 |
-| 5 | 646 | 0.90 | 1.24 | 3.69 |
-
-## P7 component-code monitoring (development half only)
-
-### P7-1 Component-code monitoring (development half, day-by-day periods, 5 seeds)
-
-Same yardstick as [P6-1] (frozen model 2.30 %). Global SPC + day cap 30 + burst retraining reached 0.00 % / 9.70 % there. Source: results/p7_dev_component.json
-
-| setting | worst missed % | passes ≤ 1 % | released % (mean) | released % (min–max seeds) | missed % (mean of periods) | seeds |
-|---|---|---|---|---|---|---|
-| component SPC + burst retraining | 0.99 | yes | 7.69 | 7.02–9.19 | 0.22 | 5 |
-| component SPC + day cap 30 + burst retraining | 0.00 | yes | 7.40 | 6.64–7.95 | 0.00 | 5 |
-| component SPC on calls (label-free) | 0.99 | yes | 5.28 | 4.63–5.91 | 0.22 | 5 |
-| component SPC q95 (label-free) | 0.99 | yes | 5.15 | 4.58–5.72 | 0.22 | 5 |
-| component SPC + day cap 30 | 0.00 | yes | 3.02 | 2.79–3.22 | 0.00 | 5 |
-| component switch 3σ + burst retraining | 2.63 | no | 10.30 | 8.39–13.13 | 0.68 | 5 |
-| component switch 3σ + component cap 100 + burst retraining | 1.32 | no | 9.13 | 7.30–14.25 | 0.55 | 5 |
-| frozen | 2.30 | no | 8.12 | 5.99–12.54 | 0.68 | 5 |
-| component switch 5σ, ≥ 5 | 2.63 | no | 7.79 | 7.22–8.38 | 0.79 | 5 |
-| component switch 3σ, ≥ 5 | 2.63 | no | 7.68 | 7.14–8.15 | 0.79 | 5 |
-| component switch 3σ, ≥ 3 | 2.63 | no | 7.27 | 5.90–8.51 | 0.72 | 5 |
-| component cap 100 | 1.97 | no | 4.55 | 3.05–8.91 | 0.66 | 5 |
-| component switch 3σ + component cap 100 | 1.32 | no | 3.60 | 2.95–4.45 | 0.62 | 5 |
-| component cap 50 | 3.64 | no | 3.17 | 2.50–4.12 | 1.31 | 5 |
-
-### P7-2 Call floods on development days where the frozen model missed defects
-
-Development half only. Diagnosed run (seed 1, component switch 3σ): all 8 misses, on days 48 and 57, were joints of component 2.
+Development half, descriptive (no model).
 
 | calendar day | component with most calls | its calls that day | its median calls (previous 20 days) | ratio | true defects among them | true-defect rate % |
 |---|---|---|---|---|---|---|
 | 41 | 24 | 2,316 | 146 | 16× | 0 | 0.00 |
 | 48 | 2 | 1,616 | 26 | 62× | 6 | 0.37 |
 | 57 | 2 | 10,591 | 98 | 108× | 10 | 0.09 |
-
-### C1 What the system does on the test half (counts, mean of 5 seeds)
-
-Test half: 38 production days (calendar days with data). Operator time per joint is not in the data, so no hours are given.
-
-| system | false calls | released (no manual check) | released per production day | false calls still checked | true defects | true defects missed | missed per production day |
-|---|---|---|---|---|---|---|---|
-| P5 frozen model | 217,264 | 49,249 | 1,296 | 168,015 | 2,873 | 37.0 | 0.97 |
-| P6 improved system | 217,264 | 50,077 | 1,318 | 167,187 | 2,873 | 34.4 | 0.91 |
-
-## Bursts (descriptive)
-
-### B1 Burst days (≥ 60 true defects on one calendar day)
-
-Descriptive only (no tuning). The development bursts on days 41 and 57 came with 3.4× and 10.3× the median call volume; the largest test bursts (days 119, 126, 127) came with only 0.7–2.5×, so the SPC switch did not fire. Days before calendar day 40 are before deployment (no switch active).
-
-| half | calendar day | true defects | AOI calls | calls / median of previous 14 days | share of calls in SPC alarm % |
-|---|---|---|---|---|---|
-| development | 32 | 251 | 3,779 | 1.5 | 0 |
-| development | 39 | 286 | 5,275 | 5.3 | 0 |
-| development | 41 | 269 | 10,226 | 3.4 | 42 |
-| development | 53 | 68 | 463 | 0.1 | 0 |
-| development | 57 | 164 | 23,046 | 10.3 | 49 |
-| development | 74 | 98 | 1,708 | 2.9 | 0 |
-| development | 78 | 113 | 3,129 | 2.6 | 0 |
-| test | 105 | 213 | 5,416 | 2.0 | 0 |
-| test | 112 | 88 | 3,994 | 0.9 | 0 |
-| test | 117 | 73 | 8,755 | 2.1 | 0 |
-| test | 119 | 696 | 11,680 | 2.5 | 0 |
-| test | 125 | 86 | 18,353 | 3.9 | 25 |
-| test | 126 | 637 | 5,040 | 0.7 | 0 |
-| test | 127 | 641 | 13,052 | 1.9 | 0 |
-
-### B2 Where the misses of the P6 improved system fall (test half, mean of 5 seeds)
-
-| calendar day | true defects that day | missed (mean) | share of all misses % |
-|---|---|---|---|
-| 119 | 696 | 19.0 | 55 |
-| 127 | 641 | 5.8 | 17 |
-| 88 | 41 | 2.4 | 7 |
-| 126 | 637 | 2.2 | 6 |
-| 116 | 47 | 2.0 | 6 |

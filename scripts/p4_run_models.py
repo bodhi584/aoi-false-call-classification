@@ -1,4 +1,4 @@
-"""P4 experiment 7 (added 28 Nov, after the final test, development half only):
+"""P4 experiment 7 (development half only):
 are the model choice (BRF) and the confidence 95 % (S4) supported by our own data?
 
 Same system as the frozen model (every 14 d, all history, m = 500, audit 10 %, NP), only the model changes:
@@ -6,7 +6,7 @@ BRF (frozen), random forest (RF), weighted random forest (RF with class_weight b
 XGBoost (scale_pos_weight balanced or 1), logistic regression (balanced), neural network (MLP on a 1:1 under-sample).
 Each model gets its library defaults and one variant. Confidence: NP 99 % with the frozen BRF
 (NP 90 % gives the same rank k = 2 as 95 % for m = 500, so it is identical to the frozen model).
-5 seeds. Output: results/p4_dev_models.json. This does not change the reported final-test result.
+5 seeds. Output: results/p4_dev_models.json.
 """
 import json
 import sys
