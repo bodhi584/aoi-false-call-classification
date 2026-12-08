@@ -89,6 +89,7 @@ python scripts/replicate_pfab2025.py runs.csv   # runs.csv: run log of [7], src/
 python scripts/p3_drift_evidence.py             # P3 data facts: drift per week
 python scripts/p3_feature_relevance.py          # P3 data facts: correlation with the class
 python -m pytest -q                             # unit tests
+python scripts/demo.py                          # live demo: one day of alarms -> frozen system -> decisions
 ```
 
 ## Which script made which table (P4)
