@@ -91,4 +91,26 @@ python scripts/p3_feature_relevance.py          # P3 data facts: correlation wit
 python -m pytest -q                             # unit tests
 ```
 
+## Which script made which table (P4)
+
+Every table in [`docs/results_tables.md`](docs/results_tables.md) is made in two steps: an experiment script writes `results/*.json`, then [`scripts/make_results_tables.py`](scripts/make_results_tables.py) turns these files into the tables (do not edit `results_tables.md` by hand). The rolling simulation used by all experiments is [`src/p4_sim.py`](src/p4_sim.py).
+
+| Table | Experiment script | Output |
+|---|---|---|
+| RCA-1 to RCA-5 | [`scripts/p4_root_cause.py`](scripts/p4_root_cause.py) | `results/p4_root_cause.json` |
+| P4-1 (experiment 1) | [`scripts/p4_run_dev.py`](scripts/p4_run_dev.py) | `results/p4_dev_runs.json` |
+| P4-2 (experiment 2) | [`scripts/p4_run_rules.py`](scripts/p4_run_rules.py) | `results/p4_dev_rules.json` |
+| P4-3 (experiment 3) | [`scripts/p4_run_cap.py`](scripts/p4_run_cap.py) | `results/p4_dev_cap.json` |
+| P4-4 (experiment 4) | [`scripts/p4_run_forest.py`](scripts/p4_run_forest.py) | `results/p4_dev_forest.json` |
+| P4-5 (experiment 5) | [`scripts/p4_run_confirm.py`](scripts/p4_run_confirm.py) | `results/p4_dev_confirm.json` |
+| P4-6 (experiment 6) | [`scripts/p4_run_system2.py`](scripts/p4_run_system2.py) | `results/p4_dev_system2.json` |
+| P4-7, P4-8 | [`scripts/p4_feature_importance.py`](scripts/p4_feature_importance.py) | `results/p4_feature_importance.json` |
+| P4-9 (experiment 7) | [`scripts/p4_run_models.py`](scripts/p4_run_models.py) | `results/p4_dev_models.json` |
+| P4-10 (experiment 8) | [`scripts/p4_run_proof.py`](scripts/p4_run_proof.py) | `results/p4_dev_proof.json` |
+| P4-11 (experiment 9) | [`scripts/p4_run_sweep.py`](scripts/p4_run_sweep.py) for the new points; summed up by [`scripts/make_results_figures.py`](scripts/make_results_figures.py) | `results/p4_dev_sweep.json`, `results/p4_tuning_curves.json` |
+| P4-12 (experiment 10), P4-13 (run time) | [`scripts/p4_run_features.py`](scripts/p4_run_features.py) | `results/p4_dev_features.json` |
+
+- P4-11 reuses the points of experiments 4 to 8; only the new points come from `p4_run_sweep.py`.
+- The "measured" explanations on the slides (why a setting fails) come from [`scripts/p4_why.py`](scripts/p4_why.py) (`results/p4_why.json`); they belong to no numbered table.
+
 Code: MIT licence.
