@@ -90,6 +90,7 @@ python scripts/p3_drift_evidence.py             # P3 data facts: drift per week
 python scripts/p3_feature_relevance.py          # P3 data facts: correlation with the class
 python -m pytest -q                             # unit tests
 python scripts/demo.py                          # live demo: one day of alarms -> frozen system -> decisions
+python scripts/demo.py --alarm 207931           # live demo, ONE solder joint: measurements, score, threshold, decision
 ```
 
 ## Which script made which table (P4)

@@ -259,7 +259,7 @@ def main():
     p4_tables()
     OUT.append("\n## Bursts and call floods (descriptive)")
     burst_tables()
-    Path("docs/results_tables.md").write_text("\n".join(OUT) + "\n")
+    Path("docs/results_tables.md").write_text("\n".join(OUT) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

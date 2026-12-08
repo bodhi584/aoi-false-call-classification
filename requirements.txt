@@ -7,3 +7,4 @@ matplotlib>=3.8
 shap
 seaborn
 xgboost==3.4.1
+pytest  # reproduce.py runs the unit tests first

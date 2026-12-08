@@ -17,7 +17,7 @@ GREEN, LIGHT, RED, INK, GREY = "#15803D", "#A7DDBF", "#F4B4B4", "#0F172A", "#647
 
 def read_tables():
     out, cur, hdr = {}, None, None
-    for line in (ROOT / "docs/results_tables.md").read_text().split("\n"):
+    for line in (ROOT / "docs/results_tables.md").read_text(encoding="utf-8").split("\n"):
         m = re.match(r"### (\S+) ", line)
         if m:
             cur, hdr = m.group(1), None

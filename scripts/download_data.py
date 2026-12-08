@@ -4,10 +4,12 @@ The data are licensed CC BY-NC 3.0 and owned by Siemens AG, so they are not stor
 Usage: python scripts/download_data.py   ->  data/dataset.csv, data/mapping.json
 """
 import hashlib
+import shutil
 import sys
 import urllib.request
 from pathlib import Path
 
+UA = "aoi-false-call-classification/1.0 (scripts/download_data.py)"
 BASE = "https://data.mendeley.com/public-files/datasets/99jzmh9658/files/{}/file_downloaded"
 FILES = {
     "dataset.csv": ("3bcbede5-358b-489a-b4b8-9ac3a06e89b9", "53e8568743216d556856ed69b388f6750fbfa0b8c59ad31f970515ac9eb10e62"),
@@ -30,7 +32,10 @@ def main(out: str = "data") -> None:
         p = out_dir / name
         if not p.exists() or sha256(p) != digest:
             print(f"downloading {name} ...", flush=True)
-            urllib.request.urlretrieve(BASE.format(fid), p)
+            # Mendeley answers 403 to urllib's default "Python-urllib/x.y" user agent: name the client
+            req = urllib.request.Request(BASE.format(fid), headers={"User-Agent": UA})
+            with urllib.request.urlopen(req) as r, p.open("wb") as f:
+                shutil.copyfileobj(r, f)
         if sha256(p) != digest:
             sys.exit(f"checksum mismatch for {name}")
         print(f"{name}: ok")
