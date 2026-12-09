@@ -8,7 +8,9 @@ Data: the Siemens AOI data set (Pfab et al. 2024, CC BY-NC 3.0, Mendeley Data, D
 is downloaded by scripts/download_data.py and checked by SHA-256. It is not stored in the repository.
 
 --full runs all experiment scripts in their original order into results/ and keeps the committed files in
-results_committed/ for the comparison. Every experiment uses the development half (data days 1-64) only.
+results_committed/ for the comparison. The P4 experiments use the development half (data days 1-64) only. The P5
+scripts re-run the final test with the frozen code and seeds; this reproduces the same evaluation, it is not a new
+test (nothing is tuned).
 """
 import json
 import shutil
@@ -36,8 +38,11 @@ EXPERIMENTS = [
     ("scripts/p4_run_sweep.py", "p4_dev_sweep.json"),       # Exp 9
     ("scripts/p4_run_features.py", "p4_dev_features.json"), # Exp 10
     ("scripts/p4_why.py", "p4_why.json"),                   # diagnosis of the failing settings
+    ("scripts/p5_final_test.py", "p5_final_test.json"),     # P5: final test of the frozen model (test half)
+    ("scripts/p5_analysis.py", "p5_analysis.json"),         # P5: threshold sets, misses, baselines (after the test)
+    ("scripts/p5_daily.py", "p5_daily.json"),               # P5: release and miss per production day
 ]
-REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py"]
+REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py", "scripts/make_p5_figures.py"]
 
 
 def run(args):

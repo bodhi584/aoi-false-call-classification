@@ -1,4 +1,5 @@
-"""All decision tables of P4 (model selection on the development half, data days 1-64), from the result files.
+"""All tables of P4 (model selection on the development half, data days 1-64) and P5 (final test on the test half,
+data days 64-101, and its analysis), from the result files.
 
 Output: docs/results_tables.md (every number in docs/results_story.md comes from this file).
 Definitions: missed % = released true defects / true defects; released % = released false calls / false calls;
@@ -248,6 +249,116 @@ def rca_tables():
 
 
 
+# ---------------------------------------------------------------- P5: final test and its analysis
+def p5_eval_tables():
+    r = j("p5_final_test.json")
+    R_ = r["runs"]
+    ref = r["ref7_brfc2"]
+    m = lambda f: np.mean([f(x) for x in R_])  # noqa: E731
+    tot = ["missed_pct", "released_pct", "recall", "precision", "f1"]
+    table("P5-1 Whole test half, per seed", ["seed", "missed %", "released %", "recall", "precision", "F1",
+          "true defects", "false calls"],
+          [[x["seed"]] + [f2(x["total"][k]) if k.endswith("pct") else f"{x['total'][k]:.4f}" for k in tot]
+           + [x["total"]["td"], x["total"]["fc"]] for x in R_]
+          + [["**mean**"] + [f2(m(lambda x, k=k: x["total"][k])) if k.endswith("pct") else
+                             f"{m(lambda x, k=k: x['total'][k]):.4f}" for k in tot] + ["", ""]],
+          note="Frozen model of P4, run once on the test half (script committed before the run). Positive = true defect; "
+               "predicted positive = sent to the operator. Precision and F1 are low by nature: 99 % of the AOI calls are false calls.")
+    table("P5-2 Per slice of [7] (5 equal chronological row slices of the test half)",
+          ["slice", "true defects", "missed % mean", "missed % max (seeds)", "released % mean",
+           "[7] BRFC2 missed %", "[7] BRFC2 released %"],
+          [[i + 1, R_[0]["slices"][i]["td"], f2(m(lambda x, i=i: x["slices"][i]["missed_pct"])),
+            f2(max(x["slices"][i]["missed_pct"] for x in R_)), f2(m(lambda x, i=i: x["slices"][i]["released_pct"])),
+            ref["missed"][i], ref["released"][i]] for i in range(5)],
+          note="[7], Sect. VI, Table IV, model BRFC2, mean of 10 runs. Slice 2 holds only 39 true defects: one miss is 2.6 %.")
+    np_ = min(len(x["periods"]) for x in R_)
+    table("P5-3 Per period (≥ 299 true defects)", ["period", "true defects", "missed % mean",
+          "missed % max (seeds)", "seeds above 1 %", "released % mean"],
+          [[i + 1, R_[0]["periods"][i]["td"], f2(m(lambda x, i=i: x["periods"][i]["missed_pct"])),
+            f2(max(x["periods"][i]["missed_pct"] for x in R_)),
+            sum(x["periods"][i]["missed_pct"] > 1 for x in R_),
+            f2(m(lambda x, i=i: x["periods"][i]["released_pct"]))] for i in range(np_)],
+          note="If the true defects were i.i.d., the Neyman-Pearson rule would let at most 5 % of the periods exceed 1 % "
+               "(about 0.75 of these 15 seed-periods). Measured: 6 of 15, five of them in period 2 (burst day 119).")
+    n = len(R_[0]["windows"])
+    table("P5-4 Per 14-day window (one retraining each)", ["window", "start (calendar day)", "true defects",
+          "false calls", "training true defects", "threshold t (mean)", "t min–max (seeds)", "missed % mean", "released % mean"],
+          [[i + 1, R_[0]["windows"][i]["T"], R_[0]["windows"][i]["td"], R_[0]["windows"][i]["fc"],
+            int(np.mean([x["windows"][i]["train_td"] for x in R_])), f"{np.mean([x['windows'][i]['t'] for x in R_]):.3f}",
+            f"{min(x['windows'][i]['t'] for x in R_):.3f}–{max(x['windows'][i]['t'] for x in R_):.3f}",
+            f2(np.mean([100 * x["windows"][i]["missed"] / x["windows"][i]["td"] for x in R_])),
+            f2(np.mean([100 * x["windows"][i]["released"] / x["windows"][i]["fc"] for x in R_]))] for i in range(n)])
+
+
+def p5_analysis_tables():
+    import pandas as pd
+    a = j("p5_analysis.json")
+    # P5-5 threshold sets
+    rows = []
+    for half in ("dev", "test"):
+        runs = a["frozen"][half]
+        for i, th in enumerate(runs[0]["thresholds"]):
+            ts = [r["thresholds"][i]["t"] for r in runs]
+            rows.append([half, th["T"], th["m"], th["k"], f"{np.mean(ts):.3f}",
+                         f"{np.mean([r['thresholds'][i]['quantiles']['0.5'] for r in runs]):.2f}",
+                         ", ".join(f"{c} ({n})" for c, n in th["top_components"][:3]), th["days"]])
+    table("P5-5 What the threshold is computed from, at every retraining (frozen model)",
+          ["half", "retraining day T", "threshold-set size m", "rank k", "t = k-th lowest score (mean of seeds)",
+           "median score of the set", "largest component codes in the set (seed 0)", "most defects from one day"], rows,
+          note="Fixed: the rule (latest m = 500 labelled true defects, never trained on; t = their 2nd-lowest score). "
+               "Changing at every retraining: which defects are in the set, the forest, their scores, and so t. "
+               "Source: results/p5_analysis.json (re-run of the frozen model; window records identical to the stored runs).")
+    # P5-6 baselines
+    rows = []
+    fr = j("p5_final_test.json")["runs"]
+    rows.append(["**frozen model** (14 d, NP 95 %)", f2(max(p["missed_pct"] for x in fr for p in x["periods"])),
+                 f2(np.mean([x["total"]["missed_pct"] for x in fr])), f2(np.mean([x["total"]["released_pct"] for x in fr]))])
+    for name, runs in a["baselines"].items():
+        rows.append([name, f2(max(p["missed_pct"] for x in runs for p in x["periods"])),
+                     f2(np.mean([x["missed_pct"] for x in runs])), f2(np.mean([x["released_pct"] for x in runs]))])
+    table("P5-6 Baselines on the test half (declared comparison after the final test, 5 seeds each)",
+          ["system", "worst period missed %", "missed % (whole test half, mean)", "released % (mean)"], rows,
+          note="Same frozen forest and data; only the retraining or the threshold rule changes. Run after the final test "
+               "to compare, not to select: the frozen model stays as it is. Train once reports 7-day windows, pooled to "
+               "periods of ≥ 299 true defects like the others.")
+    # P5-7 misses by component
+    df = pd.read_csv("data/dataset.csv", usecols=["timestamp", "meta_feat1", "class"])
+    day = (pd.to_datetime(df["timestamp"]).dt.normalize() - pd.to_datetime(df["timestamp"]).dt.normalize().iloc[0]).dt.days
+    td = pd.DataFrame({"day": day, "c": df["meta_feat1"].astype(str), "y": df["class"]})
+    td = td[td.y == 1]
+    runs = a["frozen"]["test"]
+    cnt = defaultdict(float); days_of = defaultdict(set)
+    for r in runs:
+        for mi in r["missed"]:
+            cnt[mi["component"]] += 1 / len(runs); days_of[mi["component"]].add(mi["day"])
+    total = sum(cnt.values())
+    rows = []
+    for c, v in sorted(cnt.items(), key=lambda kv: -kv[1])[:8]:
+        first = min(days_of[c]); T = max(t for t in (84, 98, 112, 126) if t <= first)
+        rows.append([c, f"{v:.1f}", f"{100 * v / total:.0f}", ", ".join(str(d) for d in sorted(days_of[c])),
+                     int(((td.c == c) & (td.day >= 84)).sum()), int(((td.c == c) & (td.day < T)).sum()), T])
+    table("P5-7 Where the misses come from: component codes (test half, mean of 5 seeds)",
+          ["component code", "missed (mean)", "share of all misses %", "days with misses",
+           "its true defects in the test half", "its true defects before the retraining", "retraining day"], rows,
+          note="Defects before the retraining = all true defects of that code before T (an upper bound of the training "
+               "defects). The burst of day 119 was mostly component 3 (497 of 696); its defects were caught. The misses "
+               "fall on codes with few earlier defects, as on the development half (results_story section 5.7a).")
+
+
+def p5_counts_table():
+    X, y, cal_day, n_dev = load("data/dataset.csv")
+    days = len(np.unique(cal_day[n_dev:]))
+    R_ = j("p5_final_test.json")["runs"]
+    rel = np.mean([x["total"]["tn"] for x in R_]); miss = np.mean([x["total"]["fn"] for x in R_])
+    fc = R_[0]["total"]["fc"]; tdn = R_[0]["total"]["td"]
+    table("C1 What the frozen model does on the test half (counts, mean of 5 seeds)",
+          ["false calls", "released (no manual check)", "released per production day",
+           "false calls still checked", "true defects", "true defects missed", "missed per production day"],
+          [[f"{fc:,}", f"{rel:,.0f}", f"{rel / days:,.0f}", f"{fc - rel:,.0f}", f"{tdn:,}", f"{miss:.1f}", f"{miss / days:.2f}"]],
+          note=f"Test half: {days} production days (calendar days with data). Operator time per joint is not in the "
+               "data, so no hours are given.")
+
+
 def main():
     OUT.append("# Results tables (generated by scripts/make_results_tables.py — do not edit by hand)")
     OUT.append(__doc__.split("\n", 2)[2])
@@ -257,6 +368,10 @@ def main():
     rca_tables()
     OUT.append("\n## P4 model selection (development half only)")
     p4_tables()
+    OUT.append("\n## P5 final test (test half, frozen model, run once) and its analysis")
+    p5_eval_tables()
+    p5_analysis_tables()
+    p5_counts_table()
     OUT.append("\n## Bursts and call floods (descriptive)")
     burst_tables()
     Path("docs/results_tables.md").write_text("\n".join(OUT) + "\n", encoding="utf-8")

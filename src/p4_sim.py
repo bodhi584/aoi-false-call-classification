@@ -161,7 +161,7 @@ def group_thresholds(model, X, y_idx_td, groups, cal_day, m, cap, rule):
 
 
 def simulate(X, y, cal_day, n_dev, *, start_day, interval, window, m, rule, audit, seed, cap=None,
-             groups=None, n_end=None, forest=None, first_row=0, out_rel=None):
+             groups=None, n_end=None, forest=None, first_row=0, out_rel=None, out_score=None, out_thr=None):
     """Rolling run on the development half. Returns one record per check window.
 
     start_day: calendar day of T0 (first deployment day)
@@ -175,6 +175,9 @@ def simulate(X, y, cal_day, n_dev, *, start_day, interval, window, m, rule, audi
     forest:    forest parameters F1-F4 that differ from the defaults (dict)
     first_row: rows before it are labelled history and are never checked (final test: first_row = n_dev)
     out_rel:   optional bool array (one entry per row) that receives the release decision of every checked row
+    out_score: optional float array (one entry per row) that receives the score s(x) of every checked row
+    out_thr:   optional list; at each retraining one entry is appended: T, the threshold-set rows and their
+               scores (P5 analysis only; does not change the run)
     audit:     share of released joints that the operator still labels (random audit)
     """
     rng = np.random.default_rng(seed)
@@ -210,7 +213,10 @@ def simulate(X, y, cal_day, n_dev, *, start_day, interval, window, m, rule, audi
             elif groups is not None:
                 t = group_thresholds(model, X, td, groups, cal_day, m, cap, rule)
             elif (rule.startswith("np") or rule == "plain"):
-                t = threshold(model.predict_proba(X[thr_set])[:, 1], rule)
+                thr_scores = model.predict_proba(X[thr_set])[:, 1]
+                t = threshold(thr_scores, rule)
+                if out_thr is not None:
+                    out_thr.append({"T": int(T), "rows": thr_set.copy(), "scores": thr_scores, "t": float(t)})
             elif rule == "cv":
                 t = cv_threshold(X[train], y[train], seed, forest=forest)
             else:
@@ -226,6 +232,8 @@ def simulate(X, y, cal_day, n_dev, *, start_day, interval, window, m, rule, audi
             yc = y[chk]
             if out_rel is not None:
                 out_rel[chk] = rel
+            if out_score is not None and model is not None:
+                out_score[chk] = sc
             records.append({"T": int(T), "td": int(yc.sum()), "fc": int((yc == 0).sum()),
                             "missed": int((rel & (yc == 1)).sum()), "released": int((rel & (yc == 0)).sum()),
                             "t": ({str(k): float(v) for k, v in t.items()} if isinstance(t, dict) else float(t)), "train_td": n_train_td, "kept_old_model": bool(skipped)})
