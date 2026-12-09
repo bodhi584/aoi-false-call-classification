@@ -10,6 +10,7 @@ Outputs: docs/img/p5/*.png
   6_baselines.png              frozen model vs baselines on the test half (declared comparison after the test)
   7_misses_by_component.png    which component codes the missed true defects belong to
   8_confusion.png              confusion counts on the whole test half
+  9_hourly_critical_days.png   true defects and misses per hour on the days with the most misses
 """
 import json
 from collections import defaultdict
@@ -299,6 +300,34 @@ def confusion():
     save(fig, "8_confusion.png")
 
 
+
+# ---------------------------------------------------------------- 9
+def hourly(days=(116, 119, 126, 127)):
+    d = j("p5_daily.json"); H = d["hours"]
+    h = lambda k: np.array([r["hourly"][k] for r in d["runs"]], float)  # noqa: E731
+    td, mi, fc, re = h("td"), h("missed"), h("fc"), h("released")
+    fig, ax = plt.subplots(len(days), 1, figsize=(11, 2.3 * len(days)), sharex=True, gridspec_kw={"hspace": 0.55})
+    for a_, D in zip(ax, days):
+        idx = [i for i, (dd, _) in enumerate(H) if dd == D]
+        hr = np.array([H[i][1] for i in idx])
+        t_, m_ = td[0, idx], mi[:, idx].mean(0)
+        a_.bar(hr - 0.2, t_, 0.4, color=LIGHT, label="true defects")
+        a_.bar(hr + 0.2, m_, 0.4, color=RED, label="missed (mean of seeds)")
+        a_.set_yscale("symlog", linthresh=10); a_.set_ylim(0, 2000); grid(a_)
+        for x, v, n in zip(hr, m_, t_):
+            if v >= 1:
+                a_.text(x + 0.2, v * 1.25 + 0.3, f"{v:.1f} of {int(n)}", ha="center", fontsize=8, color=RED)
+        a_.set_title(f"day {D}: {int(td[0, idx].sum())} true defects, {mi[:, idx].mean(0).sum():.1f} missed (mean of seeds), "
+                     f"{100 * re[:, idx].mean(0).sum() / fc[0, idx].sum():.0f} % of false calls released",
+                     loc="left", fontsize=9.5, color=INK)
+    ax[0].legend(frameon=False, fontsize=8.5, loc="upper right", ncol=2)
+    ax[-1].set_xticks(range(24)); ax[-1].set_xlabel("hour of the day")
+    title(fig, "Inside the critical days: the misses come in single hours")
+    fig.subplots_adjust(top=0.9)
+    save(fig, "9_hourly_critical_days.png")
+
+
+
 if __name__ == "__main__":
     fixed_vs_changing(); threshold_over_time(); threshold_set_scores(); daily(); vs_ref7(); misses_by_component(); confusion()
-    baselines()
+    baselines(); hourly()

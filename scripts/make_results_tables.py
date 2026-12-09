@@ -345,6 +345,38 @@ def p5_analysis_tables():
                "fall on codes with few earlier defects, as on the development half (results_story section 5.7a).")
 
 
+def p5_daily_tables():
+    d = j("p5_daily.json"); days = d["days"]
+    A = lambda k: np.array([r[k] for r in d["runs"]], float)  # noqa: E731
+    td, mi, fc, re = A("td"), A("missed"), A("fc"), A("released")
+    rel = 100 * re / np.maximum(fc, 1)
+    rows = []
+    for i, day in enumerate(days):
+        rows.append([day, f"{int(fc[0, i] + td[0, i]):,}", int(td[0, i]), f"{rel[:, i].mean():.1f}",
+                     f"{rel[:, i].min():.1f}–{rel[:, i].max():.1f}", f"{re[:, i].mean():,.0f}", f"{mi[:, i].mean():.1f}",
+                     "–" if td[0, i] == 0 else f"{100 * mi[:, i].mean() / td[0, i]:.1f}"])
+    zero = int((mi.max(0) == 0).sum())
+    table("P5-8 Every production day of the test half (frozen model, 5 seeds)",
+          ["calendar day", "AOI calls", "true defects", "released % (mean)", "released % (seed range)",
+           "false calls released (mean)", "missed (mean)", "missed % of the day's true defects"], rows,
+          note=f"{len(days)} production days. {zero} days have no miss in any seed; {len(days) - zero} days have at least one. "
+               f"The released share per day has median {np.median(rel.mean(0)):.1f} % (quartiles "
+               f"{np.percentile(rel.mean(0), 25):.1f}–{np.percentile(rel.mean(0), 75):.1f} %). A day with few true defects "
+               "cannot show 1 %: one miss among 41 is already 2.4 %.")
+    H = d["hours"]
+    h = lambda k: np.array([r["hourly"][k] for r in d["runs"]], float)  # noqa: E731
+    htd, hmi, hfc, hre = h("td"), h("missed"), h("fc"), h("released")
+    tot = hmi.mean(0).sum()
+    order = np.argsort(-hmi.mean(0))[:8]
+    table("P5-9 The production hours with the most misses (test half, mean of 5 seeds)",
+          ["calendar day", "hour", "true defects in the hour", "missed (mean)", "share of all misses %",
+           "cumulative share %", "false calls released in the hour %"],
+          [[H[i][0], f"{H[i][1]:02d}:00", int(htd[0, i]), f"{hmi[:, i].mean():.1f}", f"{100 * hmi[:, i].mean() / tot:.0f}",
+            f"{100 * hmi[:, order[:k + 1]].mean(0).sum() / tot:.0f}", f"{100 * hre[:, i].mean() / max(hfc[0, i], 1):.0f}"]
+           for k, i in enumerate(order)],
+          note=f"{len(H)} production hours in the test half. The hour of the anonymised timestamp is kept by the data set.")
+
+
 def p5_counts_table():
     X, y, cal_day, n_dev = load("data/dataset.csv")
     days = len(np.unique(cal_day[n_dev:]))
@@ -369,6 +401,7 @@ def main():
     OUT.append("\n## P4 model selection (development half only)")
     p4_tables()
     OUT.append("\n## P5 final test (test half, frozen model, run once) and its analysis")
+    p5_daily_tables()
     p5_eval_tables()
     p5_analysis_tables()
     p5_counts_table()

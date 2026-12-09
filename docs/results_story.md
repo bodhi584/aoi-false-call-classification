@@ -26,7 +26,12 @@ This document is the team's base for P4 (8 Dec) and P5 (22 Dec). It tells the st
 
 **What limits it.** True defects come in bursts concentrated on a few component codes [RCA-5], [B1]. A burst breaks the i.i.d. assumption of the Neyman–Pearson threshold; most failing settings fail on defects of component codes the training data has barely seen (section 5.7a).
 
-**Final test (P5, test half, data days 64–101, run once, 5 seeds)** [P5-1], [P5-2], [P5-3]:
+**Final test (P5, test half, data days 64–101, run once, 5 seeds), day by day first** [P5-8], [P5-9]:
+
+- On **29 of 38 production days** no true defect was released in any seed. The released share per day ranges from 0 to 68 % (median 14 %).
+- The misses sit in a few hours: **one hour (day 119, 18:00) holds 45 % of them**, when 29 defects of two rarely seen component codes (1 and 52) appeared. The large burst of that day (component 3, 03:00) was caught.
+
+**Over periods and the whole test half** [P5-1], [P5-2], [P5-3]:
 
 | | ours (frozen model) | [7] BRFC2 |
 |---|---|---|
@@ -349,13 +354,37 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 - **How.** [`scripts/p5_final_test.py`](../scripts/p5_final_test.py) was committed before the run and run once. All development rows are labelled history. T0 = calendar day 84, the day of the first test row. 4 windows of 14 days (retraining on days 84, 98, 112, 126). 5 seeds, as in development.
 - **Reproducibility check (9 Dec).** [`scripts/p5_analysis.py`](../scripts/p5_analysis.py) and [`scripts/p5_daily.py`](../scripts/p5_daily.py) ran the frozen model again with more records (threshold-set scores, misses per day and component). Every window record of every seed is identical to the stored runs of P4 and P5; the scripts stop otherwise.
 
-### P5.2 Results
+### P5.2 Day by day [P5-8]
 
-**Whole test half [P5-1], [C1].** Missed **1.29 %** (0.70–1.95 over seeds), released **22.7 %** (19.2–25.5), recall 0.987, precision 0.017, F1 0.033. In counts (mean of seeds): 49,249 of 217,264 false calls released (about 1,300 per production day); 37 of 2,873 true defects missed (about one per day).
+Production is run and decided day by day, so the results start from the single days, not from the average.
 
-![Confusion counts](img/p5/8_confusion.png)
+- **38 production days.** On **29 days no true defect was released in any seed.** On 9 days at least one was.
+- **The work saved varies strongly from day to day.** Released false calls per day: median 14 % (quartiles 3.5–36 %), from 0 % to 68 %; in joints from 0 to about 6,300 a day. The share depends on how the day's false calls score against the current threshold t.
+- **The misses cluster in two weeks.** Before day 116 only days 88 and 105 have misses (about one each). Days 116–127 hold about 35 of the 37 misses (mean of seeds).
+- **A single day rarely shows 1 %.** Most days have fewer than 50 true defects, where one miss is already more than 2 %. The 1 % limit is therefore checked on periods of ≥ 299 true defects (P5.4).
 
-**Precision and F1 are low by nature.** Positive = true defect, predicted positive = sent to the operator. 99 % of the AOI calls are false calls, so most joints sent to the operator are still false calls even if every true defect is caught. The quantities that matter to the plant are missed % and released %.
+![Daily release and miss](img/p5/4_daily_release_miss.png)
+
+| day | true defects | released % | missed (mean of seeds) | what happened |
+|---|---|---|---|---|
+| 116 | 47 | 42.2 | 3.4 (7.2 %) | few defects, high release; misses of codes 8 and 12 |
+| 117 | 73 | 14.2 | 2.2 (3.0 %) | code 12 |
+| 119 | 696 | 41.8 | 17.8 (2.6 %) | burst of component 3 caught; misses at 18:00 (below) |
+| 126 | 637 | 15.4 | 2.2 (0.3 %) | after retraining: burst handled |
+| 127 | 641 | 7.5 | 7.4 (1.2 %) | mixed burst (codes 15, 1, 2, 8) at 10:00 |
+
+### P5.3 Inside the critical days: hour by hour [P5-9]
+
+- **Day 119, 03:00:** 540 true defects in one hour, 481 of them component 3. **1.2 missed.** The burst itself was caught.
+- **Day 119, 18:00:** 38 true defects, 15 of component 52 and 14 of component 1, codes with 1 and 9 true defects before day 112. **16.6 missed, 45 % of all misses of the test half, in one hour.** In the same hour 46 % of the false calls were released.
+- **Day 127, 10:00:** 447 true defects of several codes (15, 1, 2, 8): 5.8 missed (16 %).
+- The 8 worst hours (of 436 production hours) hold 82 % of all misses.
+
+![Hourly view](img/p5/9_hourly_critical_days.png)
+
+**What this means for operation.** The risk is not spread over the days; it sits in a few hours when defects of rarely seen component codes appear. A daily or hourly rule that stops releasing a component code with few training defects, or a whole hour once confirmed defects of such a code appear, would target exactly these hours (future work; not tested on this data, the test half is used).
+
+### P5.4 Periods and the whole test half [P5-1], [P5-2], [P5-3], [C1]
 
 **Per period of ≥ 299 true defects [P5-3].**
 
@@ -365,15 +394,17 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 | 2 (days 112–125) | 1,130 | **2.23 (2.92)** | **5 of 5** | 18.8 |
 | 3 (days 126–132) | 1,283 | 0.75 (1.71) | 1 of 5 | 9.2 |
 
+**Whole test half.** Missed **1.29 %** (0.70–1.95 over seeds), released **22.7 %** (19.2–25.5), recall 0.987, precision 0.017, F1 0.033. In counts (mean of seeds): 49,249 of 217,264 false calls released (about 1,300 per production day); 37 of 2,873 true defects missed (about one per day, but in fact concentrated in a few hours, P5.3).
+
+![Confusion counts](img/p5/8_confusion.png)
+
+**Precision and F1 are low by nature.** Positive = true defect, predicted positive = sent to the operator. 99 % of the AOI calls are false calls, so most joints sent to the operator are still false calls even if every true defect is caught. The quantities that matter to the plant are missed % and released %.
+
 **Per slice of [7] [P5-2]:** ours 0.0–2.5 % missed against 5.3–9.4 % for [7]; released 4.7–31.3 % against 41.5–78.0 %. Slice 2 holds only 39 true defects, where one miss is already 2.6 %.
 
 ![Final test vs [7]](img/p5/5_vs_ref7.png)
 
-**Per production day.** The released share varies strongly from day to day (0–68 %). Before day 116 only days 88 and 105 have a miss (about one each). The misses concentrate on days 116–127.
-
-![Daily release and miss](img/p5/4_daily_release_miss.png)
-
-### P5.3 The threshold: fixed rule, changing number (lecturer question, 8 Dec)
+### P5.5 The threshold: fixed rule, changing number (lecturer question, 8 Dec)
 
 - **Fixed (chosen once in P4, never changed):** the model and forest parameters, the 14-day schedule, the rule "latest m = 500 labelled true defects, never trained on; t = their k-th lowest score with k = 2".
 - **Changing at every retraining (automatic):** the training data (+14 days of labels), the forest, which 500 true defects form the threshold set, their scores, and therefore t and the released share [P5-4], [P5-5].
@@ -399,7 +430,7 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 - t follows the lowest scores of the set. On day 126 the set holds 212 defects of the day-119 burst (component 3); the new forest scores some true defects very low, t falls to 0.031, the limit holds again and the release drops to 9 %.
 - So retraining **recovers** from a burst, at the next scheduled date.
 
-### P5.4 Why period 2 failed [P5-7]
+### P5.6 Why period 2 failed [P5-7]
 
 - **The burst itself was caught.** Day 119 had 696 true defects, 497 of component 3. The misses of that day were defects of **component 1 (about 10 per seed) and component 52 (about 6)**.
 - **The missed codes had few earlier defects.** Before day 112: component 1 had 9 true defects and component 52 had 1, against 125 for component 3 and 433 for component 15. Components 12 and 8 (38 and 41 before day 112) give misses on several days. Together, codes 1, 12, 52 and 8 hold 85 % of all misses.
@@ -408,7 +439,7 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 
 ![Misses by component](img/p5/7_misses_by_component.png)
 
-### P5.5 Comparison with baselines on the test half [P5-6]
+### P5.7 Comparison with baselines on the test half [P5-6]
 
 Declared comparison after the final test: the same forest and data, only the retraining or the threshold rule changes. Nothing is re-selected; the frozen model stays as it is.
 
@@ -426,11 +457,11 @@ Declared comparison after the final test: the same forest and data, only the ret
 
 ![Baselines](img/p5/6_baselines.png)
 
-### P5.6 Why the test released more than the development half (22.7 % vs 8.1 %)
+### P5.8 Why the test released more than the development half (22.7 % vs 8.1 %)
 
 At the test start the forest trains on 64 days of history (1,249 true defects); at the development start it had 278. More training defects give the forest sharper scores, so more false calls fall below t. This is our explanation, not a tested effect.
 
-### P5.7 Run time [P4-13]
+### P5.9 Run time [P4-13]
 
 One retraining on the development half takes 6.7 s on 2 CPUs; scoring one production day takes 0.2 s (0.014 ms per joint). Retraining every 14 days and scoring in real time are no computational problem.
 
