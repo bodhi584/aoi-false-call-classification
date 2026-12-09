@@ -13,7 +13,7 @@ Outputs: docs/img/p5/*.png
   8_confusion.png              confusion counts on the whole test half
   9_hourly_critical_days.png   true defects and misses per hour on the days with the most misses
   10_hourly_overview.png       every production hour: operator workload, release share, true defects and misses
-  11_spc_per_board.png         SPC chart with one point per inspected board (test half, seed 0), zoom on day 119
+  11_spc_per_board.png         c chart, one point per inspected board (test half, seed 0): day 119, zoom, ordinary period
   12_spc_variants.png          missed / worst period / released: model alone, 10-minute SPC, board rule, per-board SPC
 """
 import json
@@ -367,30 +367,49 @@ def hourly_overview():
 
 # ---------------------------------------------------------------- 11
 def spc_per_board():
+    """c chart in the usual shop-floor form: samples in order, points joined, CL / UCL / LCL from Phase I."""
     d = j("p5_spc_sample_test.json"); ch = d["settings"][1]["runs"][0]["chart"]; ph = d["phase1"]
-    pos, cnt, day = np.array(ch["board_pos"]), np.array(ch["count"]), np.array(ch["day"])
-    al = set(ch["alarm_pos"]); ucl, c = ph["c-chart"], ph["centre"]
-    fig, ax = plt.subplots(2, 1, figsize=(13, 7.4), gridspec_kw={"hspace": 0.42})
-    for a_, sel, ttl in [(ax[0], np.ones(len(pos), bool),
-                          f"Test half: {ch['boards']:,} boards, {ch['boards'] - len(pos):,} with no confirmed defect (= 0, not drawn)"),
-                         (ax[1], day == 119, "Zoom: day 119, the burst day (every confirmed defect lies above the UCL, so each such board alarms)")]:
-        p_, c_ = pos[sel], cnt[sel]; red = np.array([q in al for q in p_])
-        if (~red).any():
-            a_.scatter(p_[~red], c_[~red], s=14, color=BLUE, zorder=3, label="board below UCL")
-        a_.scatter(p_[red], c_[red], s=18, color=RED, zorder=3, label="board above UCL: alarm, whole board to the operator")
-        a_.axhline(ucl, color=RED, lw=1.2, ls="--"); a_.axhline(c, color=INK2, lw=1, ls=":")
-        a_.text(1.0, ucl, f"  UCL = c + 3\u221ac = {ucl:.2f}", transform=a_.get_yaxis_transform(), va="center", fontsize=8.5, color=RED)
-        a_.text(1.0, c, f"  c = {c:.3f}", transform=a_.get_yaxis_transform(), va="center", fontsize=8.5, color=INK2)
-        a_.set_yscale("symlog", linthresh=1); a_.set_ylim(0, 300); grid(a_)
-        a_.set_ylabel("confirmed true defects\non the board"); a_.set_title(ttl, loc="left", fontsize=10.5, fontweight="bold", color=INK)
-    if (day == 119).any():
-        i = np.argmax(np.where(day == 119, cnt, -1))
-        ax[1].annotate(f"{cnt[i]} true defects confirmed on one board:\nalarm, its released joints go back to the operator",
-                       (pos[i], cnt[i]), xytext=(40, -8), textcoords="offset points", fontsize=8.5, color=RED,
-                       arrowprops=dict(arrowstyle="-", color=RED, lw=0.8))
-    ax[0].legend(frameon=False, fontsize=8.5, loc="upper left", ncol=2)
-    ax[1].set_xlabel("board number in inspection order (one point per inspected board)")
-    title(fig, "SPC with one point per sample: every inspected board is checked against the UCL from Phase I")
+    full = np.zeros(ch["boards"]); full[ch["board_pos"]] = ch["count"]
+    day = np.array(ch["day"]); bp = np.array(ch["board_pos"])
+    c, ucl = ph["centre"], ph["c-chart"]; lcl = max(0.0, c - 3 * np.sqrt(c))
+    d119 = bp[day == 119]
+    wins = [("A  Day 119 (burst day), all inspected boards of the day", d119.min() - 20, d119.max() + 20),
+            ("B  Zoom: 120 consecutive boards at the start of the burst", d119.min() + 20, d119.min() + 140),
+            ("C  For comparison: 120 consecutive boards of an ordinary period", 6000, 6120)]
+    fig, ax = plt.subplots(3, 1, figsize=(13, 10.5), gridspec_kw={"hspace": 0.5})
+    CAP = 10                                   # y axis cut at 10 so that CL / UCL / LCL stay readable
+    for a_, (ttl, lo, hi) in zip(ax, wins):
+        x = np.arange(lo, hi); v_true = full[lo:hi]; out = v_true > ucl
+        big = v_true > CAP; v = np.minimum(v_true, CAP + 0.6)
+        a_.plot(x, v, color=BLUE, lw=0.9, zorder=2)
+        a_.scatter(x[~out], v[~out], s=10 if hi - lo > 300 else 18, color=BLUE, zorder=3)
+        a_.scatter(x[out & ~big], v[out & ~big], s=22 if hi - lo > 300 else 34, color=RED, zorder=4, marker="o",
+                   label="out of control (rule 1: point above UCL) \u2192 whole board to the operator")
+        if big.any():
+            a_.scatter(x[big], v[big], s=40, color=RED, zorder=4, marker="^", label=f"off scale (> {CAP}), value written")
+            last = -1e9
+            for xx, vv in zip(x[big], v_true[big]):
+                if xx - last >= (hi - lo) / 60:
+                    a_.text(xx, CAP + 1.1, f"{vv:.0f}", ha="center", fontsize=7.5, color=RED); last = xx
+        for yv, lab, col, ls, va in [(ucl, f"UCL = {ucl:.2f}", RED, "--", "center"),
+                                     (c, f"CL = c\u0304 = {c:.3f}", "#2e7d32", "-", "bottom"),
+                                     (lcl, f"LCL = {lcl:.0f}", RED, "--", "top")]:
+            a_.axhline(yv, color=col, lw=1.2, ls=ls, zorder=1)
+            a_.text(1.005, yv, lab, transform=a_.get_yaxis_transform(), va=va, fontsize=8.5, color=col)
+        top = CAP + 2 if big.any() else max(v.max(), 2) * 1.15
+        a_.set_ylim(-0.04 * top, top); a_.set_xlim(lo - 0.5, hi - 0.5)
+        a_.set_ylabel("c = confirmed true\ndefects per board"); grid(a_)
+        n_out = int(out.sum())
+        a_.set_title(f"{ttl}: {hi - lo} samples, {n_out} out of control, largest {v_true.max():.0f}", loc="left", fontsize=10.5,
+                     fontweight="bold", color=INK)
+    ax[0].legend(frameon=False, fontsize=8.5, loc="upper left", bbox_to_anchor=(0.36, 1.0))
+    ax[-1].set_xlabel("sample number (one sample = one inspected board, in inspection order; test half = Phase II)")
+    title(fig, "c chart, Phase II (test half, seed 0): confirmed true defects per inspected board")
+    fig.text(0.06, 0.005, f"Phase I = development days before 40: {ph['boards']:,} boards, c\u0304 = {c:.3f}; "
+             "UCL = c\u0304 + 3\u221ac\u0304, LCL = max(0, c\u0304 \u2212 3\u221ac\u0304). Limits frozen before Phase II. "
+             "Reaction plan: on an out-of-control point the whole board goes to the operator (containment).",
+             fontsize=8.5, color=INK2)
+    fig.subplots_adjust(top=0.92, bottom=0.07)
     save(fig, "11_spc_per_board.png")
 
 
