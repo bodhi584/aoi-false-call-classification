@@ -98,6 +98,10 @@ def main(half, path="data/dataset.csv"):
                    "manual_share_pct": 100 * len(off) / len(rows),
                    "missed_pct": 100 * (rt & (yt == 1)).sum() / (yt == 1).sum(),
                    "released_pct": 100 * (rt & (yt == 0)).sum() / (yt == 0).sum()}
+            dd = pd.DataFrame({"day": cal_day[rows], "td": yt == 1, "missed": rt & (yt == 1), "released": rt & (yt == 0),
+                               "fc": yt == 0}).groupby("day").sum()      # per production day (record only)
+            run["days"] = {k: dd[k].astype(int).tolist() for k in ("td", "missed", "released", "fc")}
+            run["days"]["day"] = dd.index.astype(int).tolist()
             if seed == 0:   # chart points for the figure (record only): non-zero boards, their day and time order
                 nz = pts[pts > 0]
                 first = pd.Series(rows).groupby(board[rows]).first()

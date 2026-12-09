@@ -433,6 +433,25 @@ def p5_spc_tables():
                "The board rule is the per-board SPC chart with a fixed limit k - 1. Script: p5_board.py.")
 
 
+def p5_spc_daily_table():
+    d = j("p5_spc_sample_test.json"); base, spc = d["settings"][0], d["settings"][1]
+    day = base["runs"][0]["days"]["day"]; td = np.array(base["runs"][0]["days"]["td"])
+    M = lambda st: np.array([r["days"]["missed"] for r in st["runs"]])  # noqa: E731
+    m0, m1 = M(base), M(spc)
+    p0, p1 = 100 * m0 / np.maximum(td, 1), 100 * m1 / np.maximum(td, 1)
+    rows = [[day[i], int(td[i]), f"{m0[:, i].min()}–{m0[:, i].max()}", f"{p0[:, i].max():.1f}",
+             f"{m1[:, i].min()}–{m1[:, i].max()}", f"{p1[:, i].max():.1f}"]
+            for i in range(len(day)) if m0[:, i].max() > 0 or m1[:, i].max() > 0]
+    table("P5-13 Production requirement per day (no day above 1 % missed): model alone vs model + SPC (test half, 5 seeds)",
+          ["calendar day", "true defects", "missed, model alone (seed range)", "worst seed %, model alone",
+           "missed, model + SPC (seed range)", "worst seed %, model + SPC"], rows,
+          note=f"Only days with a miss in any seed are listed. Days above 1 % (any seed): model alone "
+               f"{int((p0 > 1).any(0).sum())} of {len(day)}, model + SPC {int((p1 > 1).any(0).sum())} of {len(day)}. "
+               f"Days without any miss in any seed: {int((m0.max(0) == 0).sum())} and {int((m1.max(0) == 0).sum())}. "
+               "A day with fewer than 100 true defects exceeds 1 % with a single miss. SPC = per-board c chart, "
+               "application simulation layer (not part of the model).")
+
+
 def p5_counts_table():
     X, y, cal_day, n_dev = load("data/dataset.csv")
     days = len(np.unique(cal_day[n_dev:]))
@@ -462,6 +481,7 @@ def main():
     p5_analysis_tables()
     p5_counts_table()
     p5_spc_tables()
+    p5_spc_daily_table()
     OUT.append("\n## Bursts and call floods (descriptive)")
     burst_tables()
     Path("docs/results_tables.md").write_text("\n".join(OUT) + "\n", encoding="utf-8")

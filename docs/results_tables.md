@@ -604,6 +604,22 @@ k chosen on the development half by the P4 rule (k in 1, 2, 3), frozen, run once
 | test | frozen model alone | 2.92 | 1.29 | 22.67 | 0 | 0.0 |
 | test | k = 3 | 0.71 | 0.24 | 22.59 | 67 | 30.2 |
 
+### P5-13 Production requirement per day (no day above 1 % missed): model alone vs model + SPC (test half, 5 seeds)
+
+Only days with a miss in any seed are listed. Days above 1 % (any seed): model alone 7 of 38, model + SPC 3 of 38. Days without any miss in any seed: 29 and 35. A day with fewer than 100 true defects exceeds 1 % with a single miss. SPC = per-board c chart, application simulation layer (not part of the model).
+
+| calendar day | true defects | missed, model alone (seed range) | worst seed %, model alone | missed, model + SPC (seed range) | worst seed %, model + SPC |
+|---|---|---|---|---|---|
+| 88 | 41 | 1–1 | 2.4 | 0–0 | 0.0 |
+| 105 | 213 | 0–2 | 0.9 | 0–0 | 0.0 |
+| 116 | 47 | 2–5 | 10.6 | 2–5 | 10.6 |
+| 117 | 73 | 2–3 | 4.1 | 2–3 | 4.1 |
+| 119 | 696 | 10–24 | 3.4 | 0–0 | 0.0 |
+| 124 | 30 | 0–1 | 3.3 | 0–1 | 3.3 |
+| 125 | 86 | 1–1 | 1.2 | 0–0 | 0.0 |
+| 126 | 637 | 1–3 | 0.5 | 0–0 | 0.0 |
+| 127 | 641 | 3–19 | 3.0 | 0–0 | 0.0 |
+
 ## Bursts and call floods (descriptive)
 
 ### B1 Burst days (≥ 60 true defects on one calendar day)
