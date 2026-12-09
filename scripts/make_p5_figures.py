@@ -1,6 +1,7 @@
 """P5 figures: final test of the frozen model, how the threshold changes, where the misses come from, baselines.
 
-Inputs:  results/p5_final_test.json, results/p5_analysis.json, results/p5_daily.json, data/dataset.csv (P5-7 counts)
+Inputs:  results/p5_final_test.json, results/p5_analysis.json, results/p5_daily.json, results/p5_spc_*.json,
+         results/p5_board_test.json, data/dataset.csv (P5-7 counts)
 Outputs: docs/img/p5/*.png
   1_fixed_vs_changing.png      what P4 fixed for good, what changes at every retraining
   2_threshold_over_time.png    t, released % and missed % at every retraining (development + test half)
@@ -12,6 +13,8 @@ Outputs: docs/img/p5/*.png
   8_confusion.png              confusion counts on the whole test half
   9_hourly_critical_days.png   true defects and misses per hour on the days with the most misses
   10_hourly_overview.png       every production hour: operator workload, release share, true defects and misses
+  11_spc_per_board.png         SPC chart with one point per inspected board (test half, seed 0), zoom on day 119
+  12_spc_variants.png          missed / worst period / released: model alone, 10-minute SPC, board rule, per-board SPC
 """
 import json
 from collections import defaultdict
@@ -362,6 +365,57 @@ def hourly_overview():
     save(fig, "10_hourly_overview.png")
 
 
+# ---------------------------------------------------------------- 11
+def spc_per_board():
+    d = j("p5_spc_sample_test.json"); ch = d["settings"][1]["runs"][0]["chart"]; ph = d["phase1"]
+    pos, cnt, day = np.array(ch["board_pos"]), np.array(ch["count"]), np.array(ch["day"])
+    al = set(ch["alarm_pos"]); ucl, c = ph["c-chart"], ph["centre"]
+    fig, ax = plt.subplots(2, 1, figsize=(13, 7.4), gridspec_kw={"hspace": 0.42})
+    for a_, sel, ttl in [(ax[0], np.ones(len(pos), bool),
+                          f"Test half: {ch['boards']:,} boards, {ch['boards'] - len(pos):,} with no confirmed defect (= 0, not drawn)"),
+                         (ax[1], day == 119, "Zoom: day 119, the burst day (every confirmed defect lies above the UCL, so each such board alarms)")]:
+        p_, c_ = pos[sel], cnt[sel]; red = np.array([q in al for q in p_])
+        if (~red).any():
+            a_.scatter(p_[~red], c_[~red], s=14, color=BLUE, zorder=3, label="board below UCL")
+        a_.scatter(p_[red], c_[red], s=18, color=RED, zorder=3, label="board above UCL: alarm, whole board to the operator")
+        a_.axhline(ucl, color=RED, lw=1.2, ls="--"); a_.axhline(c, color=INK2, lw=1, ls=":")
+        a_.text(1.0, ucl, f"  UCL = c + 3\u221ac = {ucl:.2f}", transform=a_.get_yaxis_transform(), va="center", fontsize=8.5, color=RED)
+        a_.text(1.0, c, f"  c = {c:.3f}", transform=a_.get_yaxis_transform(), va="center", fontsize=8.5, color=INK2)
+        a_.set_yscale("symlog", linthresh=1); a_.set_ylim(0, 300); grid(a_)
+        a_.set_ylabel("confirmed true defects\non the board"); a_.set_title(ttl, loc="left", fontsize=10.5, fontweight="bold", color=INK)
+    if (day == 119).any():
+        i = np.argmax(np.where(day == 119, cnt, -1))
+        ax[1].annotate(f"{cnt[i]} true defects confirmed on one board:\nalarm, its released joints go back to the operator",
+                       (pos[i], cnt[i]), xytext=(40, -8), textcoords="offset points", fontsize=8.5, color=RED,
+                       arrowprops=dict(arrowstyle="-", color=RED, lw=0.8))
+    ax[0].legend(frameon=False, fontsize=8.5, loc="upper left", ncol=2)
+    ax[1].set_xlabel("board number in inspection order (one point per inspected board)")
+    title(fig, "SPC with one point per sample: every inspected board is checked against the UCL from Phase I")
+    save(fig, "11_spc_per_board.png")
+
+
+# ---------------------------------------------------------------- 12
+def spc_variants():
+    t10, bo, sp = j("p5_spc_test.json"), j("p5_board_test.json"), j("p5_spc_sample_test.json")
+    rows = [("frozen model alone", t10["settings"][0]), ("SPC, one point per 10 min", t10["settings"][1]),
+            ("board rule, k = 3", bo["settings"][1]), ("SPC, one point per board", sp["settings"][1])]
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.6), gridspec_kw={"wspace": 0.6})
+    for a_, key, lab in [(ax[0], "missed", "true defects missed, % (whole test half)"),
+                         (ax[1], "worst_missed", "worst period, missed % (target \u2264 1 %)"),
+                         (ax[2], "released", "false calls released, %")]:
+        v = [r[1][key] for r in rows]; y_ = np.arange(len(rows))[::-1]
+        a_.barh(y_, v, color=[GREY, LIGHT, BLUE, BLUE], height=0.6)
+        for yy, vv in zip(y_, v):
+            a_.text(vv, yy, f" {vv:.2f}", va="center", fontsize=9, color=INK)
+        a_.set_yticks(y_); a_.set_yticklabels([r[0] for r in rows] if a_ is ax[0] else [])
+        if key == "worst_missed":
+            a_.axvline(1, color=RED, lw=1, ls="--")
+        a_.set_title(lab, loc="left", fontsize=9.5, color=INK); a_.set_xlim(0, max(v) * 1.3); a_.grid(axis="x", color="#eeeeee"); a_.set_axisbelow(True)
+    title(fig, "Test half, each rule fixed on the development half and run once (mean / worst of 5 seeds)")
+    fig.subplots_adjust(top=0.78)
+    save(fig, "12_spc_variants.png")
+
+
 if __name__ == "__main__":
     fixed_vs_changing(); threshold_over_time(); threshold_set_scores(); daily(); vs_ref7(); misses_by_component(); confusion()
-    baselines(); hourly(); hourly_overview()
+    baselines(); hourly(); hourly_overview(); spc_per_board(); spc_variants()

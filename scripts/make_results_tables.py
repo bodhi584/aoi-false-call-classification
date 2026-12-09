@@ -390,6 +390,49 @@ def p5_daily_tables():
           note=f"{len(H)} production hours in the test half. The hour of the anonymised timestamp is kept by the data set.")
 
 
+def p5_spc_tables():
+    t10d, t10, bd, bt = j("p5_spc_dev.json"), j("p5_spc_test.json"), j("p5_board_dev.json"), j("p5_board_test.json")
+    sd, st = j("p5_spc_sample_dev.json"), j("p5_spc_sample_test.json")
+    f = lambda v: f"{v:.2f}"  # noqa: E731
+    rows = []
+    for half, src, name in [("dev", t10d, "10-min"), ("dev", sd, "board"), ("test", t10, "10-min"), ("test", st, "board")]:
+        for s in src["settings"]:
+            label = ("frozen model alone" if s["rule"] == "none" else
+                     f"{s['rule']}, hold {s['hold']} min" if name == "10-min" else
+                     f"{s['limit']}, {s['rule']}, hold {s['hold']} boards")
+            if s["rule"] == "none" and (name == "board"):
+                continue
+            ch = src.get("chosen", {}) if half == "dev" else {}
+            mark = " **(chosen)**" if ch and s["rule"] == ch["rule"] and s["hold"] == ch["hold"] and \
+                s.get("limit", ch.get("limit")) == ch.get("limit") else ""
+            alarms = np.mean([r["alarms"] for r in s["runs"]])
+            manual = np.mean([r["manual_share_pct"] for r in s["runs"]])
+            rows.append([half, "per 10 min" if name == "10-min" else "per board", label + mark, f(s["worst_missed"]),
+                         f(s["missed"]), f(s["released"]), f"{alarms:.0f}", f"{manual:.2f}"])
+    table("P5-11 SPC switch to manual: rule fixed on the development half, run once on the test half (5 seeds)",
+          ["half", "one chart point", "setting", "worst period missed %", "missed %", "released %", "alarms (mean)",
+           "joints sent to manual by the chart %"], rows,
+          note="Point = operator-confirmed true defects (10-min version: of rare component codes) per 10-minute bucket or "
+               f"per inspected board. Phase I = days before 40. Per-board c-chart: c = {sd['phase1']['centre']:.3f}, "
+               f"UCL = {sd['phase1']['c-chart']:.2f}; empirical 99.73 % limit = {sd['phase1']['empirical']:.0f}. "
+               "10-min version chosen by the P4 rule; per-board version chosen safety first (lowest worst period, then "
+               f"release) because the model alone already passes on the development half; the P4 rule would have picked "
+               f"{sd['chosen']['p4_rule_would_pick']['limit']}, {sd['chosen']['p4_rule_would_pick']['rule']}. "
+               "No training is involved. Scripts: p5_spc.py, p5_spc_sample.py.")
+    rows = []
+    for half, src in [("dev", bd), ("test", bt)]:
+        for s in src["settings"]:
+            mark = " **(chosen)**" if half == "dev" and s["k"] == bd["chosen"]["k"] else ""
+            rows.append([half, ("frozen model alone" if s["k"] is None else f"k = {s['k']}") + mark, f(s["worst_missed"]),
+                         f(s["missed"]), f(s["released"]), f"{s['boards_hit']:.0f}",
+                         f"{np.mean([len(r['misses_caught']) for r in s['runs']]):.1f}"])
+    table("P5-12 Board rule: whole board to the operator once k true defects are confirmed on it (5 seeds)",
+          ["half", "setting", "worst period missed %", "missed %", "released %", "boards sent back (mean)",
+           "misses caught (mean)"], rows,
+          note="k chosen on the development half by the P4 rule (k in 1, 2, 3), frozen, run once on the test half. "
+               "The board rule is the per-board SPC chart with a fixed limit k - 1. Script: p5_board.py.")
+
+
 def p5_counts_table():
     X, y, cal_day, n_dev = load("data/dataset.csv")
     days = len(np.unique(cal_day[n_dev:]))
@@ -418,6 +461,7 @@ def main():
     p5_eval_tables()
     p5_analysis_tables()
     p5_counts_table()
+    p5_spc_tables()
     OUT.append("\n## Bursts and call floods (descriptive)")
     burst_tables()
     Path("docs/results_tables.md").write_text("\n".join(OUT) + "\n", encoding="utf-8")

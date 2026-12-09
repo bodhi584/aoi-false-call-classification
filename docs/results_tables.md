@@ -562,6 +562,48 @@ Test half: 38 production days (calendar days with data). Operator time per joint
 |---|---|---|---|---|---|---|
 | 217,264 | 49,249 | 1,296 | 168,015 | 2,873 | 37.0 | 0.97 |
 
+### P5-11 SPC switch to manual: rule fixed on the development half, run once on the test half (5 seeds)
+
+Point = operator-confirmed true defects (10-min version: of rare component codes) per 10-minute bucket or per inspected board. Phase I = days before 40. Per-board c-chart: c = 0.078, UCL = 0.92; empirical 99.73 % limit = 3. 10-min version chosen by the P4 rule; per-board version chosen safety first (lowest worst period, then release) because the model alone already passes on the development half; the P4 rule would have picked empirical, 2 of 3 above UCL. No training is involved. Scripts: p5_spc.py, p5_spc_sample.py.
+
+| half | one chart point | setting | worst period missed % | missed % | released % | alarms (mean) | joints sent to manual by the chart % |
+|---|---|---|---|---|---|---|---|
+| dev | per 10 min | frozen model alone | 0.92 | 0.64 | 8.12 | 0 | 0.00 |
+| dev | per 10 min | 1 above UCL, hold 30 min | 0.74 | 0.62 | 7.86 | 41 | 4.82 |
+| dev | per 10 min | 1 above UCL, hold 60 min | 0.74 | 0.62 | 7.75 | 41 | 7.59 |
+| dev | per 10 min | 1 above UCL, hold 120 min | 0.74 | 0.62 | 7.55 | 41 | 12.61 |
+| dev | per 10 min | 2 of 3 above UCL, hold 30 min **(chosen)** | 0.74 | 0.62 | 8.10 | 15 | 1.75 |
+| dev | per 10 min | 2 of 3 above UCL, hold 60 min | 0.74 | 0.62 | 8.08 | 15 | 2.53 |
+| dev | per 10 min | 2 of 3 above UCL, hold 120 min | 0.74 | 0.62 | 8.03 | 15 | 3.95 |
+| dev | per board | c-chart, 1 above UCL, hold 0 boards **(chosen)** | 0.00 | 0.00 | 8.01 | 171 | 2.34 |
+| dev | per board | c-chart, 1 above UCL, hold 10 boards | 0.00 | 0.00 | 7.32 | 171 | 10.69 |
+| dev | per board | c-chart, 1 above UCL, hold 50 boards | 0.00 | 0.00 | 5.36 | 171 | 35.95 |
+| dev | per board | c-chart, 2 of 3 above UCL, hold 0 boards | 0.92 | 0.64 | 8.09 | 42 | 0.75 |
+| dev | per board | c-chart, 2 of 3 above UCL, hold 10 boards | 0.92 | 0.23 | 7.94 | 42 | 3.21 |
+| dev | per board | c-chart, 2 of 3 above UCL, hold 50 boards | 0.69 | 0.21 | 7.71 | 42 | 9.87 |
+| dev | per board | empirical, 1 above UCL, hold 0 boards | 0.69 | 0.06 | 8.07 | 62 | 1.25 |
+| dev | per board | empirical, 1 above UCL, hold 10 boards | 0.69 | 0.06 | 7.78 | 62 | 4.84 |
+| dev | per board | empirical, 1 above UCL, hold 50 boards | 0.00 | 0.00 | 7.18 | 62 | 13.67 |
+| dev | per board | empirical, 2 of 3 above UCL, hold 0 boards | 0.92 | 0.64 | 8.11 | 11 | 0.15 |
+| dev | per board | empirical, 2 of 3 above UCL, hold 10 boards | 0.92 | 0.23 | 8.07 | 11 | 0.76 |
+| dev | per board | empirical, 2 of 3 above UCL, hold 50 boards | 0.92 | 0.23 | 8.04 | 11 | 1.57 |
+| test | per 10 min | frozen model alone | 2.92 | 1.29 | 22.67 | 0 | 0.00 |
+| test | per 10 min | 2 of 3 above UCL, hold 30 min | 2.92 | 1.25 | 22.34 | 13 | 1.19 |
+| test | per board | c-chart, 1 above UCL, hold 0 boards | 0.71 | 0.22 | 22.17 | 597 | 3.45 |
+
+### P5-12 Board rule: whole board to the operator once k true defects are confirmed on it (5 seeds)
+
+k chosen on the development half by the P4 rule (k in 1, 2, 3), frozen, run once on the test half. The board rule is the per-board SPC chart with a fixed limit k - 1. Script: p5_board.py.
+
+| half | setting | worst period missed % | missed % | released % | boards sent back (mean) | misses caught (mean) |
+|---|---|---|---|---|---|---|
+| dev | frozen model alone | 0.92 | 0.64 | 8.12 | 0 | 0.0 |
+| dev | k = 1 | 0.00 | 0.00 | 8.01 | 48 | 6.2 |
+| dev | k = 2 | 0.00 | 0.00 | 8.05 | 26 | 6.2 |
+| dev | k = 3 **(chosen)** | 0.00 | 0.00 | 8.07 | 20 | 6.2 |
+| test | frozen model alone | 2.92 | 1.29 | 22.67 | 0 | 0.0 |
+| test | k = 3 | 0.71 | 0.24 | 22.59 | 67 | 30.2 |
+
 ## Bursts and call floods (descriptive)
 
 ### B1 Burst days (≥ 60 true defects on one calendar day)

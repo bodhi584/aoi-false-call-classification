@@ -16,7 +16,7 @@ Yu Han · Meron Hagos · Alejandro Rivas
 | **P2** · 3 Nov | core code + baseline simulation; test plan + report | [report](docs/literature_report.pdf) · [slides](docs/slides_p2.pdf) · [test plan](docs/test_plan.md) · [core code](scripts/replicate_pfab2025.py) · [baseline result](results/replication_pfab2025.json) · [data understanding](notebooks/data_understanding.ipynb) |
 | **P3** · 24 Nov | theoretical framework, methodology, model design | [slides (Google Slides, current version)](https://docs.google.com/presentation/d/1fc6YqLswQVtB1T5kG8M6m11M_FwTKe3LpQccWNHI1P0/edit?usp=sharing) ([PDF](docs/slides_p3.pdf), final export of 24 Nov) · [cited papers, cited passages marked](docs/papers) · [figures](docs/img/slides) · data facts: [drift](results/p3_drift.json), [correlation](results/p3_feature_relevance.json) |
 | **P4** · 8 Dec | detailed modelling, algorithm development, implementation; experimental design | done: [slide plan](docs/p4_slide_plan.md) · [complete story and answers](docs/results_story.md) · [all decision tables](docs/results_tables.md) · [rolling simulation](src/p4_sim.py) · [figures](docs/img/p4) |
-| **P5** · 22 Dec | results, evaluation, discussion | done: [final test and analysis](docs/results_story.md#p5-final-test-of-the-frozen-model-test-half-run-once) · [P5 tables](docs/results_tables.md) · [figures](docs/img/p5) · [final test script](scripts/p5_final_test.py) · [analysis and baselines](scripts/p5_analysis.py) |
+| **P5** · 22 Dec | results, evaluation, discussion | done: [final test and analysis](docs/results_story.md#p5-final-test-of-the-frozen-model-test-half-run-once) · [P5 tables](docs/results_tables.md) · [figures](docs/img/p5) · [final test script](scripts/p5_final_test.py) · [analysis and baselines](scripts/p5_analysis.py) · [SPC per board](scripts/p5_spc_sample.py) |
 | **Final** · 12 Jan | final presentation and report | planned |
 
 ## Project at a glance
@@ -114,6 +114,7 @@ Every table in [`docs/results_tables.md`](docs/results_tables.md) is made in two
 | P5-1 to P5-4, C1 (final test) | [`scripts/p5_final_test.py`](scripts/p5_final_test.py) | `results/p5_final_test.json` |
 | P5-5 (threshold sets), P5-6 (baselines), P5-7 (misses by component) | [`scripts/p5_analysis.py`](scripts/p5_analysis.py) | `results/p5_analysis.json` |
 | P5 daily figure | [`scripts/p5_daily.py`](scripts/p5_daily.py) | `results/p5_daily.json` |
+| P5-11 (SPC switch), P5-12 (board rule) | [`scripts/p5_spc.py`](scripts/p5_spc.py) (one point per 10 min), [`scripts/p5_spc_sample.py`](scripts/p5_spc_sample.py) (one point per board), [`scripts/p5_board.py`](scripts/p5_board.py); each run as `dev`, then `test` | `results/p5_spc_*.json`, `results/p5_board_*.json` |
 
 - P4-11 reuses the points of experiments 4 to 8; only the new points come from `p4_run_sweep.py`.
 - The P5 figures in [`docs/img/p5`](docs/img/p5) are made by [`scripts/make_p5_figures.py`](scripts/make_p5_figures.py) from the P5 result files.

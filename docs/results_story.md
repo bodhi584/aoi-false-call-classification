@@ -44,6 +44,7 @@ This document is the team's base for P4 (8 Dec) and P5 (22 Dec). It tells the st
 - **What is fixed and what changes.** The rule is fixed in P4 (BRF, 14-day retraining, latest 500 true defects, t = 2nd-lowest score). The number t is recomputed at every retraining: 0.071 → 0.085 → 0.055 → 0.031 on the test half [P5-4], [P5-5].
 - **Where it fails.** The misses fall on burst days, and on component codes with few earlier true defects (codes 1, 12, 52, 8), not on the burst component itself [P5-7]. The next retraining recovers.
 - **Baselines on the same data** [P5-6]: without retraining 2.24 % missed; with the plain 1 % quantile 4.25 %; with the threshold of [7] 8.01 %. Only the frozen system stays near 1 %.
+- **SPC on top of the model** [P5-11], [P5-12]: one chart point per inspected board (operator-confirmed true defects, UCL from Phase I); an alarm sends the whole board to the operator. Fixed on the development half, run once on the test half: **missed 0.22 %, all periods ≤ 1 % (worst 0.71 %), released 22.2 %**. A chart with one point per 10 minutes did not help (1.25 %), because the worst hour was a single board.
 
 ---
 
@@ -473,6 +474,19 @@ At the test start the forest trains on 64 days of history (1,249 true defects); 
 
 One retraining on the development half takes 6.7 s on 2 CPUs; scoring one production day takes 0.2 s (0.014 ms per joint). Retraining every 14 days and scoring in real time are no computational problem.
 
+### P5.10 SPC on top of the model: switch to manual when the chart alarms [P5-11], [P5-12]
+
+A line is run with control charts: when a point exceeds the upper control limit (UCL), the alarm fires and the line switches to manual handling. We added this on top of the frozen model, as a protection against the failure seen in P5.2 and P5.6. **No training is involved**: the chart only counts what the operator confirms, so it cannot learn from the test half. Every rule was fixed on the development half and run once on the test half.
+
+- **What the chart counts.** Only the operator's own confirmations are known in real time (released joints are not labelled). The point is the number of true defects the operator confirmed. Phase I (control limits) = development days before 40, every label known.
+- **First try: one point per 10 minutes (time buckets).** Rule chosen on the development half: 2 of 3 points above UCL, then 30 minutes manual. On the test half: missed 1.29 → 1.25 %, worst period still 2.92 %. **It did not help.** The 35 true defects released in the worst hour (day 119, 18:00) were all on **one board, inspected in one second (18:16:07)**. A time-based chart can only alarm after that board has passed.
+- **Correct form: one point per sample.** On a real line every collected sample enters the chart. The sample here is one inspection = one board. c-chart from Phase I: c = 0.078 confirmed defects per board, UCL = c + 3√c = 0.92, so **every board with a confirmed true defect alarms**, and the whole board goes back to the operator (containment). Chosen on the development half (c-chart, 1 point above UCL, no hold), frozen, run once: **missed 0.22 %, every period and seed ≤ 1 % (worst 0.71 %), released 22.2 %** (model alone: 1.29 %, worst 2.92 %, 22.7 %). The chart sends 3.5 % of the joints back to the operator. Figure: docs/img/p5/11_spc_per_board.png; comparison: docs/img/p5/12_spc_variants.png.
+- **Board rule (same idea, a fixed limit).** If the operator confirms k true defects on a board, the whole board goes to the operator. k = 3 chosen on the development half (k = 1, 2, 3 all 0 % missed, k = 3 releases most), frozen, run once: missed 0.24 %, worst 0.71 %, released 22.6 % [P5-12]. It is the per-board chart with the limit k − 1.
+
+**What has to be declared.** (1) The choice of the monitored quantity and of the board as the unit came from the P5 diagnosis of the test half; the parameters were not fitted on it. (2) For the per-board chart the selection criterion was set to "safety first" (lowest worst period, then release) after the development run and before the test run: on the development half the model alone already passes (0.92 %), so the P4 rule would pick the chart that alarms least and changes almost nothing. (3) The switch is applied to the decisions of the frozen run afterwards; the extra joints checked would also be labelled and enter retraining, which is not simulated.
+
+**Why it works.** The misses come from boards with many defects at once. On such a board the operator nearly always confirms at least one defect among the joints the model did not release; the chart then pulls the released joints of that board back. What remains are boards whose every defect was released.
+
 ---
 
 ## 6. Bursts and call floods [B1], [B2]
@@ -552,6 +566,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 8. **The threshold rule is fixed, the threshold value is not.** t is recomputed at every retraining (0.031–0.085 on the test half) and the release share follows it [P5-4], [P5-5]. Retraining recovered the limit after the burst.
 9. **Retraining and the Neyman–Pearson rule both matter on unseen data.** Without retraining 2.24 % missed; with other threshold rules 4.3–32 % [P5-6].
 10. **The misses fall on component codes with few earlier true defects**, the same mechanism as on the development half [P5-7], section 5.7a.
+11. **An SPC chart with one point per inspected board closes the gap** (missed 0.22 %, worst period 0.71 %, release 22.2 %) without any training [P5-11]. The chart must count samples (boards), not time buckets: the worst event was one board.
 
 ## 9. Limitations
 
@@ -564,11 +579,12 @@ The feature names are anonymised, so this analysis finds **statistical associati
 - **No cost model:** operator time per joint and the cost of a missed defect are not in the data.
 - **The test half is used up.** It was evaluated once with the frozen model (P5); the baselines [P5-6] and the re-run for the threshold figures were added afterwards on the same data and changed nothing. A third, untouched period would be needed for any new design.
 - **The 1 % limit failed in one of three test periods** (burst of day 119). The Neyman–Pearson guarantee assumes i.i.d. true defects; bursts break it.
+- **The SPC result is not a clean test.** The monitored quantity and the board unit came from the P5 diagnosis of the test half (no parameter was fitted on it), and the switch is applied after the frozen run (extra labels for retraining not simulated). It needs confirmation on new data.
 
 ## 10. Future work
 
 - A same-day signal for bursts and for component codes with few training defects (do not release them until enough defects are seen).
-- A same-day burst signal: a p-chart of the true-defect rate or of the AOI calls per component code (sections 6 and 7, [B2]).
+- Confirm the per-board SPC switch (P5.10) on new data, with the extra labels fed into retraining.
 - Not releasing joints of component codes with too few training defects (section 5.7a).
 - Threshold methods for shift: weighted or Mondrian conformal prediction.
 - For the plant: a process investigation of the component codes with the highest defect rates [RCA-4].
@@ -609,6 +625,9 @@ The feature names are anonymised, so this analysis finds **statistical associati
 22. **Did it hold 1 % on unseen data?** On the whole test half 1.29 %, and in 2 of 3 periods. The period with the burst of day 119 reached 2.23 % [P5-3]. [7] missed 5.3–9.4 % on the same data.
 23. **Is the threshold fixed or does it change?** The rule is fixed; the number changes. At every retraining (every 14 days) the latest 500 true defects are scored by the new forest, and t is their 2nd-lowest score [P5-5]. On the test half t went 0.071 → 0.085 → 0.055 → 0.031, and the released share followed (23 → 29 → 19 → 9 %).
 24. **Why did the burst period fail?** The burst itself (component 3, 497 of 696 defects) was caught. The misses were defects of codes 1 and 52 on the same day, which had only 9 and 1 true defects before day 112, so the forest had hardly seen them [P5-7].
+
+25. **Why not monitor with SPC as on a real line?** We did (P5.10). One point per inspected board, UCL from Phase I; an alarm sends the board to the operator. Missed 0.22 %, every period ≤ 1 %. One point per 10 minutes did not help, because the worst event was one board in one second.
+26. **Is the SPC result tuned on the test data?** No parameter was fitted on it and SPC has no training. But the idea (count per board) came from the P5 diagnosis, and we say so (P5.10).
 
 ---
 

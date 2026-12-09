@@ -61,6 +61,7 @@
      ],
      "boards_hit": 0,
      "joints_back": 0,
+     "misses_caught": [],
      "missed_pct": 0.5149330587023687,
      "released_pct": 5.994985851892035
     },
@@ -116,6 +117,7 @@
      ],
      "boards_hit": 0,
      "joints_back": 0,
+     "misses_caught": [],
      "missed_pct": 0.6179196704428425,
      "released_pct": 7.322562200360667
     },
@@ -171,6 +173,7 @@
      ],
      "boards_hit": 0,
      "joints_back": 0,
+     "misses_caught": [],
      "missed_pct": 0.7209062821833162,
      "released_pct": 8.174380928643687
     },
@@ -226,6 +229,7 @@
      ],
      "boards_hit": 0,
      "joints_back": 0,
+     "misses_caught": [],
      "missed_pct": 0.82389289392379,
      "released_pct": 12.542700895802483
     },
@@ -281,6 +285,7 @@
      ],
      "boards_hit": 0,
      "joints_back": 0,
+     "misses_caught": [],
      "missed_pct": 0.5149330587023687,
      "released_pct": 6.550647294265985
     }
@@ -345,6 +350,28 @@
      ],
      "boards_hit": 39,
      "joints_back": 111,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 5.9172812174703475
     },
@@ -400,6 +427,32 @@
      ],
      "boards_hit": 46,
      "joints_back": 142,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 7.2228656882724644
     },
@@ -455,6 +508,36 @@
      ],
      "boards_hit": 53,
      "joints_back": 152,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 8.068086853255531
     },
@@ -510,6 +593,40 @@
      ],
      "boards_hit": 60,
      "joints_back": 241,
+     "misses_caught": [
+      {
+       "day": 41,
+       "board": 11078
+      },
+      {
+       "day": 41,
+       "board": 11888
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 12.37189731259255
     },
@@ -565,6 +682,28 @@
      ],
      "boards_hit": 41,
      "joints_back": 126,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 6.4619467210110395
     }
@@ -629,6 +768,28 @@
      ],
      "boards_hit": 23,
      "joints_back": 70,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 5.947336783614585
     },
@@ -684,6 +845,32 @@
      ],
      "boards_hit": 28,
      "joints_back": 100,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 7.253654317005586
     },
@@ -739,6 +926,36 @@
      ],
      "boards_hit": 31,
      "joints_back": 96,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 8.109138358233025
     },
@@ -794,6 +1011,40 @@
      ],
      "boards_hit": 29,
      "joints_back": 127,
+     "misses_caught": [
+      {
+       "day": 41,
+       "board": 11078
+      },
+      {
+       "day": 41,
+       "board": 11888
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 12.455466447725307
     },
@@ -849,6 +1100,28 @@
      ],
      "boards_hit": 21,
      "joints_back": 77,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 6.497866787866348
     }
@@ -913,6 +1186,28 @@
      ],
      "boards_hit": 17,
      "joints_back": 54,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 5.959065785036726
     },
@@ -968,6 +1263,32 @@
      ],
      "boards_hit": 20,
      "joints_back": 80,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 7.268315568783263
     },
@@ -1023,6 +1344,36 @@
      ],
      "boards_hit": 24,
      "joints_back": 78,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 8.122333484832936
     },
@@ -1078,6 +1429,40 @@
      ],
      "boards_hit": 21,
      "joints_back": 105,
+     "misses_caught": [
+      {
+       "day": 41,
+       "board": 11078
+      },
+      {
+       "day": 41,
+       "board": 11888
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 12.47159382468075
     },
@@ -1133,6 +1518,28 @@
      ],
      "boards_hit": 16,
      "joints_back": 62,
+     "misses_caught": [
+      {
+       "day": 48,
+       "board": 13959
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      },
+      {
+       "day": 57,
+       "board": 16081
+      }
+     ],
      "missed_pct": 0.0,
      "released_pct": 6.508862726699606
     }

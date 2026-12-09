@@ -41,6 +41,12 @@ EXPERIMENTS = [
     ("scripts/p5_final_test.py", "p5_final_test.json"),     # P5: final test of the frozen model (test half)
     ("scripts/p5_analysis.py", "p5_analysis.json"),         # P5: threshold sets, misses, baselines (after the test)
     ("scripts/p5_daily.py", "p5_daily.json"),               # P5: release and miss per production day
+    ("scripts/p5_spc.py dev", "p5_spc_dev.json"),           # P5 SPC, one point per 10 min: rule chosen on dev
+    ("scripts/p5_spc.py test", "p5_spc_test.json"),         #   ... run once on the test half
+    ("scripts/p5_board.py dev", "p5_board_dev.json"),       # P5 board rule: k chosen on dev
+    ("scripts/p5_board.py test", "p5_board_test.json"),     #   ... run once on the test half
+    ("scripts/p5_spc_sample.py dev", "p5_spc_sample_dev.json"),    # P5 SPC, one point per board: chosen on dev
+    ("scripts/p5_spc_sample.py test", "p5_spc_sample_test.json"),  #   ... run once on the test half
 ]
 REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py", "scripts/make_p5_figures.py"]
 
@@ -114,7 +120,7 @@ def main():
         for _, name in EXPERIMENTS:
             (ROOT / "results" / name).unlink(missing_ok=True)
         for script, _ in EXPERIMENTS:
-            run([PY, script])
+            run([PY, *script.split()])
     else:
         spot_check()
     for script in REPORTS:
