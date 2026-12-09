@@ -47,6 +47,8 @@ EXPERIMENTS = [
     ("scripts/p5_board.py test", "p5_board_test.json"),     #   ... run once on the test half
     ("scripts/p5_spc_sample.py dev", "p5_spc_sample_dev.json"),    # P5 SPC, one point per board: chosen on dev
     ("scripts/p5_spc_sample.py test", "p5_spc_sample_test.json"),  #   ... run once on the test half
+    ("scripts/p5_spc_component.py dev", "p5_spc_component_dev.json"),    # P5 SPC per component code: dev
+    ("scripts/p5_spc_component.py test", "p5_spc_component_test.json"),  #   ... run once on the test half
 ]
 REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py", "scripts/make_p5_figures.py"]
 

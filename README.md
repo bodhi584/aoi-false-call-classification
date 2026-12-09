@@ -114,7 +114,7 @@ Every table in [`docs/results_tables.md`](docs/results_tables.md) is made in two
 | P5-1 to P5-4, C1 (final test) | [`scripts/p5_final_test.py`](scripts/p5_final_test.py) | `results/p5_final_test.json` |
 | P5-5 (threshold sets), P5-6 (baselines), P5-7 (misses by component) | [`scripts/p5_analysis.py`](scripts/p5_analysis.py) | `results/p5_analysis.json` |
 | P5 daily figure | [`scripts/p5_daily.py`](scripts/p5_daily.py) | `results/p5_daily.json` |
-| P5-11 (SPC switch), P5-12 (board rule) | [`scripts/p5_spc.py`](scripts/p5_spc.py) (one point per 10 min), [`scripts/p5_spc_sample.py`](scripts/p5_spc_sample.py) (one point per board), [`scripts/p5_board.py`](scripts/p5_board.py); each run as `dev`, then `test` | `results/p5_spc_*.json`, `results/p5_board_*.json` |
+| P5-11 (SPC switch), P5-12 (board rule), P5-13 (per day) | [`scripts/p5_spc.py`](scripts/p5_spc.py) (one point per 10 min), [`scripts/p5_spc_sample.py`](scripts/p5_spc_sample.py) (one point per board), [`scripts/p5_spc_component.py`](scripts/p5_spc_component.py) (one chart per component code), [`scripts/p5_board.py`](scripts/p5_board.py); each run as `dev`, then `test` | `results/p5_spc_*.json`, `results/p5_board_*.json` |
 
 - P4-11 reuses the points of experiments 4 to 8; only the new points come from `p4_run_sweep.py`.
 - The P5 figures in [`docs/img/p5`](docs/img/p5) are made by [`scripts/make_p5_figures.py`](scripts/make_p5_figures.py) from the P5 result files.
