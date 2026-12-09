@@ -438,19 +438,23 @@ def p5_spc_daily_table():
     day = base["runs"][0]["days"]["day"]; td = np.array(base["runs"][0]["days"]["td"])
     M = lambda st: np.array([r["days"]["missed"] for r in st["runs"]])  # noqa: E731
     m0, m1 = M(base), M(spc)
-    p0, p1 = 100 * m0 / np.maximum(td, 1), 100 * m1 / np.maximum(td, 1)
-    rows = [[day[i], int(td[i]), f"{m0[:, i].min()}–{m0[:, i].max()}", f"{p0[:, i].max():.1f}",
-             f"{m1[:, i].min()}–{m1[:, i].max()}", f"{p1[:, i].max():.1f}"]
+    cp = j("p5_spc_component_test.json")["settings"][2]; m2 = M(cp)
+    p0, p1, p2 = (100 * m / np.maximum(td, 1) for m in (m0, m1, m2))
+    rows = [[day[i], int(td[i])] + sum([[f"{m[:, i].min()}–{m[:, i].max()}", f"{q[:, i].max():.1f}"]
+                                        for m, q in ((m0, p0), (m1, p1), (m2, p2))], [])
             for i in range(len(day)) if m0[:, i].max() > 0 or m1[:, i].max() > 0]
     table("P5-13 Production requirement per day (no day above 1 % missed): model alone vs model + SPC (test half, 5 seeds)",
           ["calendar day", "true defects", "missed, model alone (seed range)", "worst seed %, model alone",
-           "missed, model + SPC (seed range)", "worst seed %, model + SPC"], rows,
+           "missed, + board chart", "worst seed %, + board chart",
+           "missed, + board and component charts", "worst seed %, + board and component charts"], rows,
           note=f"Only days with a miss in any seed are listed. Days above 1 % (any seed): model alone "
-               f"{int((p0 > 1).any(0).sum())} of {len(day)}, model + SPC {int((p1 > 1).any(0).sum())} of {len(day)}. "
-               f"Days without any miss in any seed: {int((m0.max(0) == 0).sum())} and {int((m1.max(0) == 0).sum())}. "
-               "A day with fewer than 100 true defects exceeds 1 % with a single miss. SPC = per-board c chart, "
-               "application simulation layer (not part of the model).")
-
+               f"{int((p0 > 1).any(0).sum())}, + board chart {int((p1 > 1).any(0).sum())}, + board and component charts "
+               f"{int((p2 > 1).any(0).sum())} of {len(day)} (released {cp['released']:.1f} % instead of {spc['released']:.1f} %). "
+               f"Days without any miss in any seed: {int((m0.max(0) == 0).sum())}, {int((m1.max(0) == 0).sum())} and "
+               f"{int((m2.max(0) == 0).sum())}. A day with fewer than 100 true defects exceeds 1 % with a single miss. "
+               "Board chart = per-board c chart; component charts = one c chart per component code, an alarm keeps that "
+               "code manual until the end of the day (scripts/p5_spc_component.py). Application simulation layer, not "
+               "part of the model.")
 
 def p5_counts_table():
     X, y, cal_day, n_dev = load("data/dataset.csv")

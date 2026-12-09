@@ -487,7 +487,10 @@ P5 has two layers. **Layer 1 is the model** (score + Neyman–Pearson threshold,
 
 **What has to be declared.** (1) The choice of the monitored quantity and of the board as the unit came from the P5 diagnosis of the test half; the parameters were not fitted on it. (2) For the per-board chart the selection criterion was set to "safety first" (lowest worst period, then release) after the development run and before the test run: on the development half the model alone already passes (0.92 %), so the P4 rule would pick the chart that alarms least and changes almost nothing. (3) The switch is applied to the decisions of the frozen run afterwards; the extra joints checked would also be labelled and enter retraining, which is not simulated.
 
-**Against the daily requirement** [P5-13]: days above 1 % drop from 7 to 3 of 38 (any seed); 35 days have no miss at all. The burst days 119 and 127 are fully controlled. Still above 1 %: day 116 (47 true defects, 2–5 missed), day 117 (73, 2–3) and day 124 (30, 0–1). These are days with few true defects, where a single miss is already more than 1 %; on day 116 the misses are spread over boards on which the operator confirmed nothing, so the chart has no signal. **The daily requirement is therefore not yet met**; a second signal (e.g. a chart per component code, or no release for codes with few training defects) would be needed (section 10).
+**Against the daily requirement** [P5-13]: days above 1 % drop from 7 to 3 of 38 (any seed); 35 days have no miss at all. The burst days 119 and 127 are fully controlled. Still above 1 %: day 116 (47 true defects, 2–5 missed), day 117 (73, 2–3) and day 124 (30, 0–1). These are days with few true defects, where a single miss is already more than 1 %; on day 116 the misses are spread over boards on which the operator confirmed nothing, so the chart has no signal. **The daily requirement is therefore not yet met.**
+
+**Second chart: one c chart per component code** (scripts/p5_spc_component.py). One sample = one board carrying that code; the point = confirmed true defects of that code; Phase I limits per code (53 codes; a code unseen in Phase I alarms on its first confirmed defect). Reaction plan: the code stays manual until the end of the production day. On the development half every hold length gives 0 days above 1 %, so the data could not choose; "until the end of the day" was fixed by the SPC reaction plan before the test run. Test half, run once [P5-13]: missed 0.18 %, released 19.0 % (instead of 22.2 %), **still 3 days above 1 % (116, 117, 124)**. The misses on these days happen before any alarm of their component that day: the first defect of a new problem is released before the operator has seen one. **A reactive chart cannot catch the first defect**; only the model (or not releasing codes with few training defects) can. This is the limit of layer 2.
+
 
 **Why it works.** The misses come from boards with many defects at once. On such a board the operator nearly always confirms at least one defect among the joints the model did not release; the chart then pulls the released joints of that board back. What remains are boards whose every defect was released.
 
@@ -570,7 +573,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 8. **The threshold rule is fixed, the threshold value is not.** t is recomputed at every retraining (0.031–0.085 on the test half) and the release share follows it [P5-4], [P5-5]. Retraining recovered the limit after the burst.
 9. **Retraining and the Neyman–Pearson rule both matter on unseen data.** Without retraining 2.24 % missed; with other threshold rules 4.3–32 % [P5-6].
 10. **The misses fall on component codes with few earlier true defects**, the same mechanism as on the development half [P5-7], section 5.7a.
-11. **Application simulation (layer 2, not part of the model): an SPC chart with one point per inspected board closes most of the gap** (missed 0.22 %, worst period 0.71 %, release 22.2 %) without any training [P5-11]. The chart must count samples (boards), not time buckets: the worst event was one board. Against the daily requirement (no day above 1 %) it reduces the failing days from 7 to 3 of 38; the requirement is not yet met [P5-13].
+11. **Application simulation (layer 2, not part of the model): an SPC chart with one point per inspected board closes most of the gap** (missed 0.22 %, worst period 0.71 %, release 22.2 %) without any training [P5-11]. The chart must count samples (boards), not time buckets: the worst event was one board. Against the daily requirement (no day above 1 %) it reduces the failing days from 7 to 3 of 38; the requirement is not yet met [P5-13]. A second chart per component code does not change this (still 3 days; it costs 3 points of release): a reactive chart cannot catch the first defect of a new problem.
 
 ## 9. Limitations
 
@@ -589,6 +592,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 
 - A same-day signal for bursts and for component codes with few training defects (do not release them until enough defects are seen).
 - Confirm the per-board SPC switch (P5.10) on new data, with the extra labels fed into retraining.
+- Meet the daily requirement on low-defect days: the remaining misses are the first defects of a component on a day, which no reactive chart can see; candidates are not releasing codes with few training defects, or a stricter threshold on days with few AOI calls.
 - Not releasing joints of component codes with too few training defects (section 5.7a).
 - Threshold methods for shift: weighted or Mondrian conformal prediction.
 - For the plant: a process investigation of the component codes with the highest defect rates [RCA-4].
