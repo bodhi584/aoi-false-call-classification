@@ -8772,7 +8772,8 @@
   }
  ],
  "chosen": {
-  "hold": 0,
-  "criterion": "fewest days above 1 %, worst day, worst period, release"
+  "hold": "day",
+  "data_pick": 0,
+  "criterion": "fewest days above 1 %, worst day, worst period, release: all tie at 0 days, so the hold is set by the SPC reaction plan (manual until the end of the day)"
  }
 }

@@ -14,7 +14,10 @@ day). Always combined with the frozen per-board chart (every board with a confir
 
 Design on the development half (days 40-64), against the production requirement (no day above 1 % missed):
 fewest days above 1 % (any seed), then the lowest worst day, then the lowest worst period, then the highest release.
-Frozen, then run once on the test half. No training is involved.
+Result: on the development half every hold gives 0 days above 1 % (the per-board chart alone already does), so the
+data cannot choose. The hold was then fixed by the SPC reaction plan (an out-of-control code stays manual until the
+end of the production day), decided by the team before any test run (9 Dec). Frozen, then run once on the test half.
+No training is involved.
 
 Usage: python scripts/p5_spc_component.py dev   -> results/p5_spc_component_dev.json
        python scripts/p5_spc_component.py test  -> results/p5_spc_component_test.json (only with the frozen dev choice)
@@ -120,7 +123,9 @@ def main(half, path="data/dataset.csv"):
     if half == "dev":
         pick = min(res["settings"][2:], key=lambda s: (s["days_over_1"], round(s["worst_day"], 6),
                                                        round(s["worst_missed"], 6), -s["released"]))
-        res["chosen"] = {"hold": pick["hold"], "criterion": "fewest days above 1 %, worst day, worst period, release"}
+        res["chosen"] = {"hold": "day", "data_pick": pick["hold"],
+                         "criterion": "fewest days above 1 %, worst day, worst period, release: all tie at 0 days, so "
+                                      "the hold is set by the SPC reaction plan (manual until the end of the day)"}
         print("chosen", res["chosen"])
     Path(f"results/p5_spc_component_{half}.json").write_text(json.dumps(res, indent=1))
 
