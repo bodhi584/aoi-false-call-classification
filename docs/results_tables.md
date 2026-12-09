@@ -437,6 +437,22 @@ Fit on the first 80 % of the development half, measured on the last 20 % (44,028
 | 127 | 13,052 | 641 | 7.5 | 0.6–18.0 | 928 | 7.4 | 1.2 |
 | 132 | 1,208 | 5 | 4.1 | 2.5–5.8 | 49 | 0.0 | 0.0 |
 
+### P5-10 Every production hour of the test half, summarised (frozen model, mean of 5 seeds)
+
+Source: results/p5_daily.json (hourly records). Figure: docs/img/p5/10_hourly_overview.png.
+
+| quantity | value |
+|---|---|
+| production hours | 436 |
+| hours with at least one true defect | 182 |
+| hours with a miss in any seed | 17 |
+| hours with ≥ 1 miss on average | 12 |
+| AOI calls per hour, median (90th percentile) | 270 (1247) |
+| still sent to the operator per hour, median (90th percentile) | 203 (988) |
+| false calls released per hour %, median (quartiles) | 10.6 (0.5–29.5) |
+| hours with nothing released | 97 |
+| hours with more than 50 % released | 48 |
+
 ### P5-9 The production hours with the most misses (test half, mean of 5 seeds)
 
 436 production hours in the test half. The hour of the anonymised timestamp is kept by the data set.

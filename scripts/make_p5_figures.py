@@ -11,6 +11,7 @@ Outputs: docs/img/p5/*.png
   7_misses_by_component.png    which component codes the missed true defects belong to
   8_confusion.png              confusion counts on the whole test half
   9_hourly_critical_days.png   true defects and misses per hour on the days with the most misses
+  10_hourly_overview.png       every production hour: operator workload, release share, true defects and misses
 """
 import json
 from collections import defaultdict
@@ -327,7 +328,40 @@ def hourly(days=(116, 119, 126, 127)):
     save(fig, "9_hourly_critical_days.png")
 
 
+# ---------------------------------------------------------------- 10
+def hourly_overview():
+    d = j("p5_daily.json"); H = np.array(d["hours"])
+    h = lambda k: np.array([r["hourly"][k] for r in d["runs"]], float)  # noqa: E731
+    td, mi, fc, re = h("td"), h("missed"), h("fc"), h("released")
+    x = H[:, 0] + H[:, 1] / 24                     # calendar day + hour as a fraction
+    calls = fc[0] + td[0]; sent = calls - re.mean(0)
+    rel = 100 * re.mean(0) / np.maximum(fc[0], 1)
+    fig, ax = plt.subplots(3, 1, figsize=(13, 8.4), sharex=True, gridspec_kw={"hspace": 0.32})
+    for a_ in ax:
+        grid(a_)
+        for T in RETRAIN_TEST:
+            a_.axvline(T, color="#999999", lw=1, ls=":", zorder=0)
+    ax[0].bar(x, calls, width=1 / 24, color=LIGHT, label="AOI calls")
+    ax[0].bar(x, sent, width=1 / 24, color=BLUE, label="still sent to the operator")
+    ax[0].set_title("Operator workload per hour: AOI calls and what is still checked by hand", loc="left", fontsize=11, fontweight="bold", color=INK)
+    ax[0].legend(frameon=False, fontsize=9, loc="upper left", ncol=2)
+    ax[1].scatter(x, rel, s=8, color=BLUE)
+    ax[1].set_title("False calls released per hour (%), mean of 5 seeds", loc="left", fontsize=11, fontweight="bold", color=INK)
+    ax[2].bar(x, td[0], width=1 / 24, color=LIGHT, label="true defects")
+    ax[2].bar(x, mi.mean(0), width=1 / 24 * 1.6, color=RED, label="missed (mean of seeds)")
+    ax[2].set_yscale("symlog", linthresh=10); ax[2].set_ylim(0, 1500)
+    ax[2].set_title("True defects and misses per hour (log scale)", loc="left", fontsize=11, fontweight="bold", color=INK)
+    ax[2].legend(frameon=False, fontsize=9, loc="upper left", ncol=2)
+    for i in np.argsort(-mi.mean(0))[:3]:
+        ax[2].annotate(f"day {H[i, 0]} {H[i, 1]:02d}:00\n{mi[:, i].mean():.1f} of {int(td[0, i])} missed", (x[i], mi[:, i].mean()),
+                       xytext=(0, 26), textcoords="offset points", ha="center", fontsize=8, color=RED,
+                       arrowprops=dict(arrowstyle="-", color=RED, lw=0.8))
+    ax[2].set_xlabel("calendar day (each bar = one production hour; dotted = retraining)")
+    n_miss = int((mi.max(0) > 0).sum())
+    title(fig, f"Test half hour by hour: {len(H)} production hours, misses in {n_miss} of them")
+    save(fig, "10_hourly_overview.png")
+
 
 if __name__ == "__main__":
     fixed_vs_changing(); threshold_over_time(); threshold_set_scores(); daily(); vs_ref7(); misses_by_component(); confusion()
-    baselines(); hourly()
+    baselines(); hourly(); hourly_overview()

@@ -367,6 +367,19 @@ def p5_daily_tables():
     h = lambda k: np.array([r["hourly"][k] for r in d["runs"]], float)  # noqa: E731
     htd, hmi, hfc, hre = h("td"), h("missed"), h("fc"), h("released")
     tot = hmi.mean(0).sum()
+    calls = hfc[0] + htd[0]; sent = calls - hre.mean(0); hrel = 100 * hre.mean(0) / np.maximum(hfc[0], 1)
+    table("P5-10 Every production hour of the test half, summarised (frozen model, mean of 5 seeds)",
+          ["quantity", "value"],
+          [["production hours", len(H)], ["hours with at least one true defect", int((htd[0] > 0).sum())],
+           ["hours with a miss in any seed", int((hmi.max(0) > 0).sum())],
+           ["hours with ≥ 1 miss on average", int((hmi.mean(0) >= 1).sum())],
+           ["AOI calls per hour, median (90th percentile)", f"{np.median(calls):.0f} ({np.percentile(calls, 90):.0f})"],
+           ["still sent to the operator per hour, median (90th percentile)", f"{np.median(sent):.0f} ({np.percentile(sent, 90):.0f})"],
+           ["false calls released per hour %, median (quartiles)",
+            f"{np.median(hrel):.1f} ({np.percentile(hrel, 25):.1f}–{np.percentile(hrel, 75):.1f})"],
+           ["hours with nothing released", int((hre.mean(0) == 0).sum())],
+           ["hours with more than 50 % released", int((hrel > 50).sum())]],
+          note="Source: results/p5_daily.json (hourly records). Figure: docs/img/p5/10_hourly_overview.png.")
     order = np.argsort(-hmi.mean(0))[:8]
     table("P5-9 The production hours with the most misses (test half, mean of 5 seeds)",
           ["calendar day", "hour", "true defects in the hour", "missed (mean)", "share of all misses %",
