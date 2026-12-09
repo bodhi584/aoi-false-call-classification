@@ -63,6 +63,8 @@ def main(half, path="data/dataset.csv"):
             yt, rt = y[rows], new[rows]
             runs.append({"seed": seed, "windows": w, "periods": periods(w),
                          "boards_hit": int(len(np.unique(board[hit]))), "joints_back": int(len(hit)),
+                         "misses_caught": [{"day": int(cal_day[i]), "board": int(board[i])}
+                                           for i in hit[y[hit] == 1]],
                          "missed_pct": 100 * (rt & (yt == 1)).sum() / (yt == 1).sum(),
                          "released_pct": 100 * (rt & (yt == 0)).sum() / (yt == 0).sum()})
         s = {"k": k, "worst_missed": max(p["missed_pct"] for r in runs for p in r["periods"]),

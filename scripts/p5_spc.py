@@ -110,6 +110,13 @@ def main(half, path="data/dataset.csv"):
         rel = np.zeros(n, bool)
         rec = simulate(X, y, cal_day, n_dev, seed=seed, forest=FOREST, out_rel=rel, **SYSTEM, **kw)
         base[seed] = (rel, [r["T"] for r in rec])
+    # chart points of seed 0 for the figure (record only): bucket -> confirmed rare-code true defects
+    rel0 = base[0][0]
+    known = np.ones(n, bool); known[rows] = ~rel0[rows]
+    conf0 = ((y == 1) & ~rel0 & rare_flags(y, comp, cal_day, known))[rows]
+    pts = pd.Series(conf0.astype(int)).groupby(b[rows]).sum()
+    day0 = pd.Series(cal_day[rows]).groupby(b[rows]).first()
+    res["chart_seed0"] = {"bucket": pts.index.tolist(), "count": pts.tolist(), "day": day0.tolist()}
     for rule, hold in [("none", 0)] + grid:
         runs = []
         for seed in range(5):
