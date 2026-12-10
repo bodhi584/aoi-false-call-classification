@@ -494,6 +494,35 @@ P5 has two layers. **Layer 1 is the model** (score + Neyman–Pearson threshold,
 
 **Why it works.** The misses come from boards with many defects at once. On such a board the operator nearly always confirms at least one defect among the joints the model did not release; the chart then pulls the released joints of that board back. What remains are boards whose every defect was released.
 
+### P5.11 Where the model sits on the line, and the operator workload it saves (industrial relevance)
+
+**Place in the line.** Reflow → AOI → data pipeline (the AOI's result export: 70 measurements and 5 codes per call) → **model on an edge server** → manual inspection station (MIS) → repair or next process. The AOI program and its thresholds are not changed. Release happens **before the MIS**: a released call is removed from the operator's list; the per-board SPC chart (P5.10) sits at the MIS, because the operator's confirmations are only known there. Operator verdicts and the 10 % audit become the labels for retraining every 14 days. This is the place the same data's authors give the model (a decision gate between AOI and MIS, [Pfab & Rothering 2025](https://arxiv.org/abs/2506.14521)) and how a commercial false-call reduction is deployed (edge, results "before the operator needs to check the board", [Siemens Rastatt case](https://resources.sw.siemens.com/en-US/case-study-siemens-rastatt)). Interactive replay of the test half through this line: project page *AOI line simulation* (not in the repository).
+
+**Workload (scripts/p5_workload.py, test half, 5 seeds).** Review time = boards × 10 s handling + calls × **20 s per call**. No time study exists for this line; published values per call range from a few seconds ([mfgcalcs](https://www.mfgcalcs.com/calculators/electronics-pcb-semiconductor-manufacturing/aoi-false-call-cost)) over 20 s ([Codetrace](https://www.codetrace.com.my/aoi-false-call-rate/), assumed) to 42–55 s in one vendor case ([iFactory](https://ifactoryapp.com/ai-vision-camera/electronics-manufacturer-reduces-aoi-false-calls-30-to-3)); none is peer-reviewed. 20 s is our main value, the others are a sensitivity range.
+
+| per production day (mean of 38 days) | before (every call checked) | model + per-board SPC |
+|---|---|---|
+| boards at the MIS | 470 | 458 (−2.5 %) |
+| calls checked | 5,793 | 4,525 (−21.9 %) |
+| review hours at 20 s per call | 33.5 h | 26.4 h: **saved 7.1 h/day, 0.88 shifts of 8 h** |
+
+Sensitivity: 5 s → 1.8 h/day saved; 45 s → 15.9 h; 60 s → 21.2 h. The saving is about 20 % of the review time whatever the time per call. Figure: docs/img/p5/13_review_workload.png. The data probably covers more than one line (5,800 calls per day), so the hours are not the staffing of one line.
+
+**Why boards hardly change.** Release is per joint, but a board leaves the MIS only when all its calls are released; a board has 12 calls on average, so only 2.5 % of the boards skip the station. The saving is fewer calls per board, not fewer boards. (For comparison, Siemens Rastatt reports 60 % less manual inspection analysis time; the case describes a decision per board, vendor-published.)
+
+**Board-level release tried (scripts/p5_board_release.py, declared experiment after the final test).** Skip the whole board if its highest score is below k·t. k chosen on the development half by the P4 rule (largest share of skipped boards, every period ≤ 1 % on every seed): k = 2; frozen, run once on the test half. k = 1 reproduces P5.10 exactly.
+
+| test half, 5 seeds | k = 1 (current) | k = 2 (per board) |
+|---|---|---|
+| boards skipping the MIS | 2.5 % | 10.9 % |
+| review hours per day (20 s per call) | 26.4 h | 25.7 h |
+| missed | 0.22 % | 0.42 % |
+| worst period | 0.71 % | **1.42 % (fails)** |
+| days above 1 % | 3 of 38 | 4 of 38 |
+
+**It does not pay:** the boards that can be skipped have few calls, so little time is saved (0.7 h/day), while a skipped board gets no operator and no SPC signal, so its defects all escape. Board-level release stays future work and needs its own threshold guarantee (only 272 defective boards in the development half, fewer than the 299 needed to check 1 %).
+
+
 ---
 
 ## 6. Bursts and call floods [B1], [B2]
@@ -595,6 +624,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 - Meet the daily requirement on low-defect days: the remaining misses are the first defects of a component on a day, which no reactive chart can see; candidates are not releasing codes with few training defects, or a stricter threshold on days with few AOI calls.
 - Not releasing joints of component codes with too few training defects (section 5.7a).
 - Threshold methods for shift: weighted or Mondrian conformal prediction.
+- A time study at the inspection station (seconds per call and per board) to replace the 20 s assumption in P5.11; a board-level decision with its own guarantee (P5.11).
 - For the plant: a process investigation of the component codes with the highest defect rates [RCA-4].
 
 ---

@@ -49,6 +49,9 @@ EXPERIMENTS = [
     ("scripts/p5_spc_sample.py test", "p5_spc_sample_test.json"),  #   ... run once on the test half
     ("scripts/p5_spc_component.py dev", "p5_spc_component_dev.json"),    # P5 SPC per component code: dev
     ("scripts/p5_spc_component.py test", "p5_spc_component_test.json"),  #   ... run once on the test half
+    ("scripts/p5_board_release.py dev", "p5_board_release_dev.json"),    # P5.11 board-level release: dev
+    ("scripts/p5_board_release.py test", "p5_board_release_test.json"),  #   ... run once on the test half
+    ("scripts/p5_workload.py", "p5_workload.json"),                     # P5.11 operator workload
 ]
 REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py", "scripts/make_p5_figures.py"]
 
