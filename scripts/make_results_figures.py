@@ -1,4 +1,4 @@
-"""Figures for the P4 model selection (development half, data days 1-64, only).
+"""Figures for the P4 model selection (development half, data days 1-64) and the P5 final test window chart.
 
 Inputs:  results/p4_dev_*.json
 Outputs: docs/img/p4/forest_tuning.png, docs/img/p4/system_m_audit.png, docs/img/evidence/1_model.png ... 5_forest.png,
@@ -153,6 +153,27 @@ def system_m_audit():
     save(fig, "docs/img/p4/system_m_audit.png")
 
 
+def final_test_windows():
+    r = load("p5_final_test.json")["runs"]
+    n = len(r[0]["windows"])
+    miss = [np.mean([100 * x["windows"][i]["missed"] / x["windows"][i]["td"] for x in r]) for i in range(n)]
+    rel = [np.mean([100 * x["windows"][i]["released"] / x["windows"][i]["fc"] for x in r]) for i in range(n)]
+    td = [r[0]["windows"][i]["td"] for i in range(n)]
+    labels = [f"window {i + 1}\n{td[i]} true defects" for i in range(n)]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.8))
+    a1.bar(labels, rel, color=BLUE, width=0.55)
+    a1.set_ylabel("False calls released (%)"); a1.set_title("Released per 14-day window")
+    a2.bar(labels, miss, color=[RED if m > 1 else NAVY for m in miss], width=0.55)
+    a2.axhline(1, color=RED, ls="--", lw=1.5)
+    a2.set_ylabel("True defects missed (%)"); a2.set_title("Missed per 14-day window (limit 1 %)")
+    for ax, v in ((a1, rel), (a2, miss)):
+        for i, x in enumerate(v):
+            ax.text(i, x, f"{x:.1f}" if ax is a1 else f"{x:.2f}", ha="center", va="bottom")
+        ax.tick_params(axis="x", labelsize=10)
+    fig.suptitle("Final test (data days 64–101): frozen model, retrained every 14 days, mean of 5 seeds")
+    save(fig, "docs/img/p5/final_test_windows.png")
+
+
 FROZEN = {"interval": 14, "window": None, "m": 500, "rule": "np", "audit": 0.1,
           "n_estimators": 300, "max_features": "sqrt", "min_samples_leaf": 5, "sampling_strategy": "all"}
 
@@ -224,4 +245,4 @@ def tuning_curves():
 
 
 if __name__ == "__main__":
-    forest_tuning(); evidence_figures(); tuning_curves(); system_m_audit()
+    forest_tuning(); evidence_figures(); tuning_curves(); system_m_audit(); final_test_windows()

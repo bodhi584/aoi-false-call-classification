@@ -1,0 +1,208 @@
+{
+ "half": "test",
+ "settings": [
+  {
+   "k": 1,
+   "missed": 0.22276366167768882,
+   "worst": 0.7079646017699115,
+   "released": 22.172564253626923,
+   "boards_skipped_pct": 2.485571804785118,
+   "days_over_any": [
+    116,
+    117,
+    124
+   ],
+   "calls_to_operator_pct": 78.113901797517,
+   "runs": [
+    {
+     "seed": 0,
+     "missed": 0.24364775495997215,
+     "released": 21.235455482730686,
+     "worst": 0.6194690265486725,
+     "days_over": [
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 2.2132571300498682,
+     "boards": 17847,
+     "skipped": 395,
+     "calls_to_operator": 173993,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 1,
+     "missed": 0.1392272885485555,
+     "released": 18.738032992120186,
+     "worst": 0.35398230088495575,
+     "days_over": [
+      116,
+      117
+     ],
+     "boards_skipped_pct": 1.7706057040398946,
+     "boards": 17847,
+     "skipped": 316,
+     "calls_to_operator": 179422,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 2,
+     "missed": 0.278454577097111,
+     "released": 23.61919139848295,
+     "worst": 0.7079646017699115,
+     "days_over": [
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 2.8184008516837564,
+     "boards": 17847,
+     "skipped": 503,
+     "calls_to_operator": 168813,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 3,
+     "missed": 0.1740341106856944,
+     "released": 22.300979453568008,
+     "worst": 0.4424778761061947,
+     "days_over": [
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 2.4485907995741583,
+     "boards": 17847,
+     "skipped": 437,
+     "calls_to_operator": 171680,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 4,
+     "missed": 0.278454577097111,
+     "released": 24.969161941232787,
+     "worst": 0.7079646017699115,
+     "days_over": [
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 3.177004538577912,
+     "boards": 17847,
+     "skipped": 567,
+     "calls_to_operator": 165880,
+     "calls": 220137,
+     "ndays": 38
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "missed": 0.41768186564566656,
+   "worst": 1.415929203539823,
+   "released": 24.02165107887179,
+   "boards_skipped_pct": 10.88586317028072,
+   "days_over_any": [
+    113,
+    116,
+    117,
+    124
+   ],
+   "calls_to_operator_pct": 76.28640346693196,
+   "runs": [
+    {
+     "seed": 0,
+     "missed": 0.45248868778280543,
+     "released": 22.923263863318358,
+     "worst": 1.1504424778761062,
+     "days_over": [
+      113,
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 9.900823667843335,
+     "boards": 17847,
+     "skipped": 1767,
+     "calls_to_operator": 170320,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 1,
+     "missed": 0.278454577097111,
+     "released": 19.541663598203108,
+     "worst": 0.7079646017699115,
+     "days_over": [
+      116,
+      117
+     ],
+     "boards_skipped_pct": 5.513531685997647,
+     "boards": 17847,
+     "skipped": 984,
+     "calls_to_operator": 177672,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 2,
+     "missed": 0.556909154194222,
+     "released": 26.07564990058178,
+     "worst": 1.415929203539823,
+     "days_over": [
+      113,
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 13.509273267215779,
+     "boards": 17847,
+     "skipped": 2411,
+     "calls_to_operator": 163468,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 3,
+     "missed": 0.3132613992342499,
+     "released": 23.783047352529643,
+     "worst": 0.7964601769911505,
+     "days_over": [
+      113,
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 9.973665041743711,
+     "boards": 17847,
+     "skipped": 1780,
+     "calls_to_operator": 168456,
+     "calls": 220137,
+     "ndays": 38
+    },
+    {
+     "seed": 4,
+     "missed": 0.4872955099199443,
+     "released": 27.784630679726046,
+     "worst": 1.238938053097345,
+     "days_over": [
+      113,
+      116,
+      117,
+      124
+     ],
+     "boards_skipped_pct": 15.532022188603127,
+     "boards": 17847,
+     "skipped": 2772,
+     "calls_to_operator": 159757,
+     "calls": 220137,
+     "ndays": 38
+    }
+   ]
+  }
+ ]
+}

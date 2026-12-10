@@ -30,3 +30,24 @@ def test_periods_pool_to_299():
            {"td": 50, "fc": 10, "missed": 0, "released": 5}]
     p = periods(rec)
     assert len(p) == 1 and p[0]["td"] == 400
+
+
+def test_extra_records_do_not_change_the_run():
+    """P5 analysis: out_score / out_thr only record; the run itself stays identical."""
+    import numpy as np
+    from p4_sim import simulate
+    rng = np.random.default_rng(0)
+    n = 6000
+    X = rng.normal(size=(n, 5)).astype(np.float32)
+    y = (rng.random(n) < 0.2).astype(int)
+    X[y == 1, 0] += 1.5
+    cal_day = np.repeat(np.arange(60), n // 60)
+    kw = dict(start_day=30, interval=14, window=None, m=60, rule="np", audit=0.1, seed=1,
+              forest={"n_estimators": 20}, n_end=n)
+    a = simulate(X, y, cal_day, n // 2, **kw)
+    thr, sc = [], np.full(n, np.nan)
+    b = simulate(X, y, cal_day, n // 2, out_score=sc, out_thr=thr, **kw)
+    assert a == b
+    assert [e["t"] for e in thr] == [r["t"] for r in b]
+    assert all(len(e["scores"]) == 60 for e in thr)
+    assert np.isfinite(sc[cal_day >= 30]).all()

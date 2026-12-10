@@ -8,7 +8,9 @@ Data: the Siemens AOI data set (Pfab et al. 2024, CC BY-NC 3.0, Mendeley Data, D
 is downloaded by scripts/download_data.py and checked by SHA-256. It is not stored in the repository.
 
 --full runs all experiment scripts in their original order into results/ and keeps the committed files in
-results_committed/ for the comparison. Every experiment uses the development half (data days 1-64) only.
+results_committed/ for the comparison. The P4 experiments use the development half (data days 1-64) only. The P5
+scripts re-run the final test with the frozen code and seeds; this reproduces the same evaluation, it is not a new
+test (nothing is tuned).
 """
 import json
 import shutil
@@ -36,8 +38,22 @@ EXPERIMENTS = [
     ("scripts/p4_run_sweep.py", "p4_dev_sweep.json"),       # Exp 9
     ("scripts/p4_run_features.py", "p4_dev_features.json"), # Exp 10
     ("scripts/p4_why.py", "p4_why.json"),                   # diagnosis of the failing settings
+    ("scripts/p5_final_test.py", "p5_final_test.json"),     # P5: final test of the frozen model (test half)
+    ("scripts/p5_analysis.py", "p5_analysis.json"),         # P5: threshold sets, misses, baselines (after the test)
+    ("scripts/p5_daily.py", "p5_daily.json"),               # P5: release and miss per production day
+    ("scripts/p5_spc.py dev", "p5_spc_dev.json"),           # P5 SPC, one point per 10 min: rule chosen on dev
+    ("scripts/p5_spc.py test", "p5_spc_test.json"),         #   ... run once on the test half
+    ("scripts/p5_board.py dev", "p5_board_dev.json"),       # P5 board rule: k chosen on dev
+    ("scripts/p5_board.py test", "p5_board_test.json"),     #   ... run once on the test half
+    ("scripts/p5_spc_sample.py dev", "p5_spc_sample_dev.json"),    # P5 SPC, one point per board: chosen on dev
+    ("scripts/p5_spc_sample.py test", "p5_spc_sample_test.json"),  #   ... run once on the test half
+    ("scripts/p5_spc_component.py dev", "p5_spc_component_dev.json"),    # P5 SPC per component code: dev
+    ("scripts/p5_spc_component.py test", "p5_spc_component_test.json"),  #   ... run once on the test half
+    ("scripts/p5_board_release.py dev", "p5_board_release_dev.json"),    # P5.11 board-level release: dev
+    ("scripts/p5_board_release.py test", "p5_board_release_test.json"),  #   ... run once on the test half
+    ("scripts/p5_workload.py", "p5_workload.json"),                     # P5.11 operator workload
 ]
-REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py"]
+REPORTS = ["scripts/make_results_tables.py", "scripts/make_results_figures.py", "scripts/make_p5_figures.py"]
 
 
 def run(args):
@@ -109,7 +125,7 @@ def main():
         for _, name in EXPERIMENTS:
             (ROOT / "results" / name).unlink(missing_ok=True)
         for script, _ in EXPERIMENTS:
-            run([PY, script])
+            run([PY, *script.split()])
     else:
         spot_check()
     for script in REPORTS:

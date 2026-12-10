@@ -1,0 +1,1273 @@
+{
+ "half": "test",
+ "boards": 17847,
+ "settings": [
+  {
+   "k": null,
+   "worst_missed": 2.920353982300885,
+   "missed": 1.2878524190741385,
+   "released": 22.66781427203771,
+   "boards_hit": 0.0,
+   "runs": [
+    {
+     "seed": 0,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 1,
+       "released": 9575
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 2,
+       "released": 22787
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 23,
+       "released": 13689
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 7,
+       "released": 1129
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 3,
+       "released": 32362,
+       "missed_pct": 0.6521739130434783,
+       "released_pct": 25.300601985771245
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 23,
+       "released": 13689,
+       "missed_pct": 2.0353982300884956,
+       "released_pct": 19.189200555111654
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 7,
+       "released": 1129,
+       "missed_pct": 0.5455962587685113,
+       "released_pct": 6.266304046178609
+      }
+     ],
+     "boards_hit": 0,
+     "joints_back": 0,
+     "misses_caught": [],
+     "missed_pct": 1.148625130525583,
+     "released_pct": 21.71551660652478
+    },
+    {
+     "seed": 1,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 1,
+       "released": 8778
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 0,
+       "released": 21513
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 15,
+       "released": 10793
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 4,
+       "released": 525
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 1,
+       "released": 30291,
+       "missed_pct": 0.21739130434782608,
+       "released_pct": 23.681494801031974
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 15,
+       "released": 10793,
+       "missed_pct": 1.3274336283185841,
+       "released_pct": 15.12959614225437
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 4,
+       "released": 525,
+       "missed_pct": 0.3117692907248636,
+       "released_pct": 2.913914636176944
+      }
+     ],
+     "boards_hit": 0,
+     "joints_back": 0,
+     "misses_caught": [],
+     "missed_pct": 0.6961364427427776,
+     "released_pct": 19.15135503350762
+    },
+    {
+     "seed": 2,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 1,
+       "released": 12041
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 1,
+       "released": 22748
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 33,
+       "released": 16073
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 6,
+       "released": 1596
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 2,
+       "released": 34789,
+       "missed_pct": 0.43478260869565216,
+       "released_pct": 27.19802986474865
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 33,
+       "released": 16073,
+       "missed_pct": 2.920353982300885,
+       "released_pct": 22.531084850778697
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 6,
+       "released": 1596,
+       "missed_pct": 0.4676539360872954,
+       "released_pct": 8.858300493977909
+      }
+     ],
+     "boards_hit": 0,
+     "joints_back": 0,
+     "misses_caught": [],
+     "missed_pct": 1.427079707622694,
+     "released_pct": 24.144819206127107
+    },
+    {
+     "seed": 3,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 1,
+       "released": 11046
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 2,
+       "released": 24650
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 23,
+       "released": 11996
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 9,
+       "released": 1847
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 3,
+       "released": 35696,
+       "missed_pct": 0.6521739130434783,
+       "released_pct": 27.907122195293567
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 23,
+       "released": 11996,
+       "missed_pct": 2.0353982300884956,
+       "released_pct": 16.815958058230652
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 9,
+       "released": 1847,
+       "missed_pct": 0.7014809041309431,
+       "released_pct": 10.251429205750124
+      }
+     ],
+     "boards_hit": 0,
+     "joints_back": 0,
+     "misses_caught": [],
+     "missed_pct": 1.2182387747998609,
+     "released_pct": 22.80129243685102
+    },
+    {
+     "seed": 4,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 1,
+       "released": 12687
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 1,
+       "released": 24937
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 32,
+       "released": 14647
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 22,
+       "released": 3188
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 2,
+       "released": 37624,
+       "missed_pct": 0.43478260869565216,
+       "released_pct": 29.414432022515832
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 32,
+       "released": 14647,
+       "missed_pct": 2.831858407079646,
+       "released_pct": 20.532122180635575
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 22,
+       "released": 3188,
+       "missed_pct": 1.71473109898675,
+       "released_pct": 17.694399733584948
+      }
+     ],
+     "boards_hit": 0,
+     "joints_back": 0,
+     "misses_caught": [],
+     "missed_pct": 1.9491820396797772,
+     "released_pct": 25.526088077177995
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "worst_missed": 0.7079646017699115,
+   "missed": 0.2366863905325444,
+   "released": 22.58643861845497,
+   "boards_hit": 66.6,
+   "runs": [
+    {
+     "seed": 0,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 0,
+       "released": 9572
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 1,
+       "released": 22766
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 7,
+       "released": 13650
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 1017
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 1,
+       "released": 32338,
+       "missed_pct": 0.21739130434782608,
+       "released_pct": 25.281838792901258
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 7,
+       "released": 13650,
+       "missed_pct": 0.6194690265486725,
+       "released_pct": 19.134530468060053
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 1017,
+       "missed_pct": 0.0,
+       "released_pct": 5.644668923794194
+      }
+     ],
+     "boards_hit": 64,
+     "joints_back": 200,
+     "misses_caught": [
+      {
+       "day": 88,
+       "board": 23022
+      },
+      {
+       "day": 105,
+       "board": 30008
+      },
+      {
+       "day": 119,
+       "board": 35211
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 125,
+       "board": 38032
+      },
+      {
+       "day": 126,
+       "board": 38489
+      },
+      {
+       "day": 126,
+       "board": 38489
+      },
+      {
+       "day": 126,
+       "board": 38633
+      },
+      {
+       "day": 127,
+       "board": 38996
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 39493
+      }
+     ],
+     "missed_pct": 0.278454577097111,
+     "released_pct": 21.634969438102953
+    },
+    {
+     "seed": 1,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 0,
+       "released": 8776
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 0,
+       "released": 21494
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 4,
+       "released": 10761
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 436
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 0,
+       "released": 30270,
+       "missed_pct": 0.0,
+       "released_pct": 23.66507700727074
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 4,
+       "released": 10761,
+       "missed_pct": 0.35398230088495575,
+       "released_pct": 15.08473863492998
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 436,
+       "missed_pct": 0.0,
+       "released_pct": 2.419936726425043
+      }
+     ],
+     "boards_hit": 57,
+     "joints_back": 158,
+     "misses_caught": [
+      {
+       "day": 88,
+       "board": 23022
+      },
+      {
+       "day": 119,
+       "board": 35211
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 125,
+       "board": 38032
+      },
+      {
+       "day": 126,
+       "board": 38633
+      },
+      {
+       "day": 127,
+       "board": 38996
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38998
+      }
+     ],
+     "missed_pct": 0.1392272885485555,
+     "released_pct": 19.085996759702482
+    },
+    {
+     "seed": 2,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 0,
+       "released": 12037
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 0,
+       "released": 22727
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 8,
+       "released": 16019
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 1501
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 0,
+       "released": 34764,
+       "missed_pct": 0.0,
+       "released_pct": 27.178484872175748
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 8,
+       "released": 16019,
+       "missed_pct": 0.7079646017699115,
+       "released_pct": 22.45538780716879
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 1501,
+       "missed_pct": 0.0,
+       "released_pct": 8.3310207026697
+      }
+     ],
+     "boards_hit": 71,
+     "joints_back": 207,
+     "misses_caught": [
+      {
+       "day": 88,
+       "board": 23022
+      },
+      {
+       "day": 105,
+       "board": 30008
+      },
+      {
+       "day": 119,
+       "board": 35211
+      },
+      {
+       "day": 119,
+       "board": 35211
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 125,
+       "board": 38032
+      },
+      {
+       "day": 126,
+       "board": 38489
+      },
+      {
+       "day": 126,
+       "board": 38633
+      },
+      {
+       "day": 127,
+       "board": 38996
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 39493
+      }
+     ],
+     "missed_pct": 0.278454577097111,
+     "released_pct": 24.06473230723912
+    },
+    {
+     "seed": 3,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 0,
+       "released": 11043
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 1,
+       "released": 24628
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 5,
+       "released": 11962
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 1724
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 1,
+       "released": 35671,
+       "missed_pct": 0.21739130434782608,
+       "released_pct": 27.887577202720664
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 5,
+       "released": 11962,
+       "missed_pct": 0.4424778761061947,
+       "released_pct": 16.76829695669849
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 1724,
+       "missed_pct": 0.0,
+       "released_pct": 9.568740633845811
+      }
+     ],
+     "boards_hit": 66,
+     "joints_back": 211,
+     "misses_caught": [
+      {
+       "day": 88,
+       "board": 23022
+      },
+      {
+       "day": 105,
+       "board": 30008
+      },
+      {
+       "day": 119,
+       "board": 35211
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 125,
+       "board": 38032
+      },
+      {
+       "day": 126,
+       "board": 38489
+      },
+      {
+       "day": 126,
+       "board": 38633
+      },
+      {
+       "day": 127,
+       "board": 38996
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 39493
+      },
+      {
+       "day": 127,
+       "board": 39493
+      }
+     ],
+     "missed_pct": 0.20884093282283328,
+     "released_pct": 22.71752338169232
+    },
+    {
+     "seed": 4,
+     "windows": [
+      {
+       "T": 84,
+       "td": 152,
+       "fc": 47867,
+       "missed": 0,
+       "released": 12683
+      },
+      {
+       "T": 98,
+       "td": 308,
+       "fc": 80043,
+       "missed": 0,
+       "released": 24917
+      },
+      {
+       "T": 112,
+       "td": 1130,
+       "fc": 71337,
+       "missed": 8,
+       "released": 14596
+      },
+      {
+       "T": 126,
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 3052
+      }
+     ],
+     "periods": [
+      {
+       "td": 460,
+       "fc": 127910,
+       "missed": 0,
+       "released": 37600,
+       "missed_pct": 0.0,
+       "released_pct": 29.395668829645846
+      },
+      {
+       "td": 1130,
+       "fc": 71337,
+       "missed": 8,
+       "released": 14596,
+       "missed_pct": 0.7079646017699115,
+       "released_pct": 20.46063052833733
+      },
+      {
+       "td": 1283,
+       "fc": 18017,
+       "missed": 0,
+       "released": 3052,
+       "missed_pct": 0.0,
+       "released_pct": 16.939557084975302
+      }
+     ],
+     "boards_hit": 75,
+     "joints_back": 259,
+     "misses_caught": [
+      {
+       "day": 88,
+       "board": 23022
+      },
+      {
+       "day": 105,
+       "board": 30008
+      },
+      {
+       "day": 119,
+       "board": 35211
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 119,
+       "board": 35957
+      },
+      {
+       "day": 125,
+       "board": 38032
+      },
+      {
+       "day": 126,
+       "board": 38489
+      },
+      {
+       "day": 126,
+       "board": 38489
+      },
+      {
+       "day": 126,
+       "board": 38633
+      },
+      {
+       "day": 127,
+       "board": 38996
+      },
+      {
+       "day": 127,
+       "board": 38996
+      },
+      {
+       "day": 127,
+       "board": 38996
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38997
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 38998
+      },
+      {
+       "day": 127,
+       "board": 38999
+      },
+      {
+       "day": 127,
+       "board": 38999
+      },
+      {
+       "day": 127,
+       "board": 38999
+      },
+      {
+       "day": 127,
+       "board": 38999
+      },
+      {
+       "day": 127,
+       "board": 39493
+      },
+      {
+       "day": 127,
+       "board": 39493
+      },
+      {
+       "day": 127,
+       "board": 39493
+      },
+      {
+       "day": 127,
+       "board": 39493
+      }
+     ],
+     "missed_pct": 0.278454577097111,
+     "released_pct": 25.428971205537962
+    }
+   ]
+  }
+ ]
+}
