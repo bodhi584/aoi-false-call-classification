@@ -320,7 +320,7 @@ The experiments above say *which* settings fail. [`scripts/p4_why.py`](../script
 | **m = 750** (fails in 2 of 5 seeds, 2.79–3.35 %) | (1) At day 40 only 28 training defects are left (< 50): no model, nothing released for 14 days. (2) The larger held-out set takes component 12 out of training. | Component 12 training defects at day 68: 10 with m = 500, 3 with m = 750 (7 sit in the threshold set). Day 76 has 14 component-12 defects: m = 750 misses 10–11, m = 500 misses 0. |
 | **7-day retraining** (fails, 1.31–2.29 %) | Not more misses: a smaller period. With 7-day windows the second period has only 306 true defects (14-day: 537), so the 1 % limit is 3 missed defects. | Total missed in the development half: 7-day 3–7, 14-day 5–8. Re-pooled with the 14-day period boundaries, every 7-day run passes (worst 0.93 %). Released 8.6 % vs 8.1 % (mean of seeds; seed range 6–12.5 %). Under the rule fixed before the experiments it fails; the difference is within seed noise, so 14 days stays. |
 
-**What this means.** The 1 % limit is decided by a handful of joints (a period of 300–540 true defects allows 3–5 misses). The failures are not random noise in the model: they are defects of component codes the training data has barely seen. This suggests, as future work, not to release joints of component codes with too few training defects; it is not applied to the frozen model.
+**What this means.** The 1 % limit is decided by a handful of joints (a period of 300–540 true defects allows 3–5 misses). The failures are not random noise in the model: they are defects of component codes the training data has barely seen. The remedy is more training data for these component codes (future work), not a rule added before the model.
 
 ### 5.8 Feature importance (lecturer question 1) [P4-7], [P4-8]
 
@@ -374,7 +374,7 @@ In the plant the operator works hour by hour, so the results start from the sing
 
 ![Hourly view of the critical days](img/p5/9_hourly_critical_days.png)
 
-**What this means for operation.** The risk is not spread over the hours; it sits in a few hours when defects of rarely seen component codes appear. An hourly rule that stops releasing a component code with few training defects, or the rest of an hour once confirmed defects of such a code appear, would target exactly these hours (future work; not tested here, because the test half is used).
+**What this means for operation.** The risk is not spread over the hours; it sits in a few hours when defects of rarely seen component codes appear. More training data for these rarely seen codes would target exactly these hours (future work; not tested here, because the test half is used).
 
 ### P5.3 Day by day [P5-8]
 
@@ -489,7 +489,7 @@ P5 has two layers. **Layer 1 is the model** (score + Neyman–Pearson threshold,
 
 **Against the daily requirement** [P5-13]: days above 1 % drop from 7 to 3 of 38 (any seed); 35 days have no miss at all. The burst days 119 and 127 are fully controlled. Still above 1 %: day 116 (47 true defects, 2–5 missed), day 117 (73, 2–3) and day 124 (30, 0–1). These are days with few true defects, where a single miss is already more than 1 %; on day 116 the misses are spread over boards on which the operator confirmed nothing, so the chart has no signal. **The daily requirement is therefore not yet met.**
 
-**Second chart: one c chart per component code** (scripts/p5_spc_component.py). One sample = one board carrying that code; the point = confirmed true defects of that code; Phase I limits per code (53 codes; a code unseen in Phase I alarms on its first confirmed defect). Reaction plan: the code stays manual until the end of the production day. On the development half every hold length gives 0 days above 1 %, so the data could not choose; "until the end of the day" was fixed by the SPC reaction plan before the test run. Test half, run once [P5-13]: missed 0.18 %, released 19.0 % (instead of 22.2 %), **still 3 days above 1 % (116, 117, 124)**. The misses on these days happen before any alarm of their component that day: the first defect of a new problem is released before the operator has seen one. **A reactive chart cannot catch the first defect**; only the model (or not releasing codes with few training defects) can. This is the limit of layer 2.
+**Second chart: one c chart per component code** (scripts/p5_spc_component.py). One sample = one board carrying that code; the point = confirmed true defects of that code; Phase I limits per code (53 codes; a code unseen in Phase I alarms on its first confirmed defect). Reaction plan: the code stays manual until the end of the production day. On the development half every hold length gives 0 days above 1 %, so the data could not choose; "until the end of the day" was fixed by the SPC reaction plan before the test run. Test half, run once [P5-13]: missed 0.18 %, released 19.0 % (instead of 22.2 %), **still 3 days above 1 % (116, 117, 124)**. The misses on these days happen before any alarm of their component that day: the first defect of a new problem is released before the operator has seen one. **A reactive chart cannot catch the first defect**; only a better model can, trained on more data for these codes. This is the limit of layer 2.
 
 
 **Why it works.** The misses come from boards with many defects at once. On such a board the operator nearly always confirms at least one defect among the joints the model did not release; the chart then pulls the released joints of that board back. What remains are boards whose every defect was released.
@@ -619,10 +619,10 @@ The feature names are anonymised, so this analysis finds **statistical associati
 
 ## 10. Future work
 
-- A same-day signal for bursts and for component codes with few training defects (do not release them until enough defects are seen).
+- A same-day signal for bursts.
 - Confirm the per-board SPC switch (P5.10) on new data, with the extra labels fed into retraining.
-- Meet the daily requirement on low-defect days: the remaining misses are the first defects of a component on a day, which no reactive chart can see; candidates are not releasing codes with few training defects, or a stricter threshold on days with few AOI calls.
-- Not releasing joints of component codes with too few training defects (section 5.7a).
+- Meet the daily requirement on low-defect days: the remaining misses are the first defects of a component on a day, which no reactive chart can see; the remedy is more training data for component codes with few training defects, so that the model scores them correctly.
+- More training data for component codes with few training defects (section 5.7a), instead of rules added before the model.
 - Threshold methods for shift: weighted or Mondrian conformal prediction.
 - A time study at the inspection station (seconds per call and per board) to replace the 20 s assumption in P5.11; a board-level decision with its own guarantee (P5.11).
 - For the plant: a process investigation of the component codes with the highest defect rates [RCA-4].
