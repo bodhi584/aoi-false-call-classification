@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our model as a system: input, system, output</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: 'DM Sans', 'Inter', 'Segoe UI', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #0F172A;
+  }
+  svg {
+    display: block;
+    width: 1280px;
+    height: 720px;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <!-- Soft shadows -->
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="subShadow" x="-8%" y="-10%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+    <filter id="pillShadow" x="-8%" y="-15%" width="116%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#F97316" flood-opacity="0.14"/>
+    </filter>
+
+    <!-- Gradients -->
+    <linearGradient id="flowArrowGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="systemPanelGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#F0F9FF"/>
+    </linearGradient>
+    <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="scanConeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="pcbGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#115E59"/>
+    </linearGradient>
+
+    <!-- Arrowheads -->
+    <marker id="blueArrowSmall" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="orangeArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 z" fill="#F97316"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+
+  <!-- Subtle top accent bar -->
+  <rect x="44" y="34" width="6" height="34" rx="3" fill="#0284C7"/>
+
+  <!-- Slide Title -->
+  <text x="64" y="60" font-size="27" font-weight="800" fill="#0F172A" letter-spacing="-0.4">Our model as a system: input, system, output</text>
+
+  <!-- Subtle top-right stage tags -->
+  <g transform="translate(1018, 39)" font-size="11" font-weight="700" letter-spacing="0.8">
+    <rect x="0" y="0" width="66" height="24" rx="12" fill="#F1F5F9"/>
+    <text x="33" y="16" text-anchor="middle" fill="#475569">INPUT</text>
+    <text x="74" y="16" text-anchor="middle" fill="#94A3B8">→</text>
+    <rect x="83" y="0" width="76" height="24" rx="12" fill="#E0F2FE"/>
+    <text x="121" y="16" text-anchor="middle" fill="#0284C7">SYSTEM</text>
+    <text x="167" y="16" text-anchor="middle" fill="#94A3B8">→</text>
+    <rect x="176" y="0" width="76" height="24" rx="12" fill="#F1F5F9"/>
+    <text x="214" y="16" text-anchor="middle" fill="#475569">OUTPUT</text>
+  </g>
+
+  <!-- Thin subtle divider -->
+  <line x1="44" y1="84" x2="1236" y2="84" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ========================================================= -->
+  <!-- COLUMN 1: INPUT                                           -->
+  <!-- ========================================================= -->
+  <g id="col-input">
+    <!-- Panel background -->
+    <rect x="44" y="106" width="286" height="474" rx="22" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1.2" filter="url(#cardShadow)"/>
+
+    <!-- Column header pill -->
+    <rect x="64" y="124" width="90" height="26" rx="13" fill="#0F172A"/>
+    <text x="109" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF" letter-spacing="1">INPUT</text>
+
+    <!-- AOI Machine Illustration (flat isometric-inspired industrial icon) -->
+    <g transform="translate(64, 162)">
+      <!-- Subtle circular platform shadow -->
+      <ellipse cx="123" cy="144" rx="94" ry="12" fill="#CBD5E1" opacity="0.45"/>
+
+      <!-- Machine cabinet back & base -->
+      <rect x="26" y="42" width="194" height="96" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+      <!-- Cabinet bottom plinth -->
+      <path d="M 26 116 L 220 116 L 220 126 A 12 12 0 0 1 208 138 L 38 138 A 12 12 0 0 1 26 126 Z" fill="#E2E8F0"/>
+      <!-- Cabinet vent slots -->
+      <line x1="42" y1="127" x2="84" y2="127" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+      <line x1="94" y1="127" x2="108" y2="127" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+      <!-- Status LEDs -->
+      <circle cx="192" cy="127" r="3.5" fill="#0D9488"/>
+      <circle cx="204" cy="127" r="3.5" fill="#0284C7"/>
+
+      <!-- Top hood of AOI machine -->
+      <path d="M 38 42 L 46 28 Q 48 24 53 24 L 193 24 Q 198 24 200 28 L 208 42 Z" fill="#0F172A"/>
+      <!-- Brand stripe -->
+      <rect x="64" y="31" width="118" height="4" rx="2" fill="#0284C7"/>
+
+      <!-- Viewing window chamber -->
+      <rect x="42" y="50" width="162" height="58" rx="8" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1.4"/>
+
+      <!-- Conveyor rail inside chamber -->
+      <rect x="14" y="88" width="218" height="7" rx="3" fill="#64748B"/>
+      <circle cx="26" cy="91.5" r="2.2" fill="#CBD5E1"/>
+      <circle cx="220" cy="91.5" r="2.2" fill="#CBD5E1"/>
+
+      <!-- Light scan cone from overhead camera -->
+      <polygon points="113,60 133,60 156,88 90,88" fill="url(#scanConeGrad)"/>
+
+      <!-- Camera gantry bar -->
+      <rect x="66" y="48" width="114" height="5" rx="2" fill="#334155"/>
+      <!-- Camera body & lens -->
+      <rect x="108" y="42" width="30" height="16" rx="4" fill="#0F172A"/>
+      <rect x="115" y="56" width="16" height="6" rx="2" fill="#0284C7"/>
+      <circle cx="123" cy="50" r="3.5" fill="#38BDF8"/>
+
+      <!-- PCB board inside AOI (slightly tilted flat-iso look) -->
+      <g transform="translate(74, 78)">
+        <rect x="0" y="0" width="98" height="13" rx="2.5" fill="url(#pcbGrad)"/>
+        <!-- PCB copper traces -->
+        <line x1="8" y1="6.5" x2="26" y2="6.5" stroke="#5EEAD4" stroke-width="1" opacity="0.6"/>
+        <line x1="72" y1="6.5" x2="90" y2="6.5" stroke="#5EEAD4" stroke-width="1" opacity="0.6"/>
+        <!-- SMD Components / solder joints -->
+        <rect x="14" y="-3.5" width="9" height="4" rx="1" fill="#334155"/>
+        <rect x="13" y="-1" width="2.2" height="2" fill="#F59E0B"/>
+        <rect x="21.8" y="-1" width="2.2" height="2" fill="#F59E0B"/>
+        <!-- IC Chip -->
+        <rect x="40" y="-5" width="18" height="6" rx="1" fill="#1E293B"/>
+        <rect x="42" y="-0.8" width="2" height="2" fill="#E2E8F0"/>
+        <rect x="46" y="-0.8" width="2" height="2" fill="#E2E8F0"/>
+        <rect x="50" y="-0.8" width="2" height="2" fill="#E2E8F0"/>
+        <rect x="54" y="-0.8" width="2" height="2" fill="#E2E8F0"/>
+        <!-- Highlighted flagged joint -->
+        <rect x="74" y="-3.5" width="8" height="4" rx="1" fill="#334155"/>
+        <circle cx="49" cy="-1.5" r="8" fill="none" stroke="#0284C7" stroke-width="1.6" stroke-dasharray="2.5,2"/>
+      </g>
+
+      <!-- Small side arrow into machine -->
+      <text x="123" y="14" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569" letter-spacing="0.3">AOI INSPECTION MACHINE</text>
+
+      <!-- Small camera callout dot -->
+      <line x1="139" y1="53" x2="156" y2="59" stroke="#0284C7" stroke-width="1.2"/>
+      <circle cx="156" cy="59" r="2" fill="#0284C7"/>
+      <text x="162" y="62" font-size="8.6" font-weight="700" fill="#0284C7">Camera</text>
+    </g>
+
+    <!-- Call Record Card -->
+    <g transform="translate(64, 330)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="246" height="106" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <!-- Mini header stripe -->
+      <rect x="14" y="14" width="6" height="6" rx="2" fill="#0284C7"/>
+      <text x="26" y="21" font-size="10.5" font-weight="700" fill="#0284C7" letter-spacing="0.6">CALL RECORD</text>
+      <line x1="14" y1="31" x2="232" y2="31" stroke="#F1F5F9" stroke-width="1.2"/>
+
+      <text x="14" y="51" font-size="12.5" font-weight="700" fill="#0F172A">1 call = 1 solder joint</text>
+      <text x="14" y="67" font-size="12.5" font-weight="700" fill="#0F172A">flagged by AOI</text>
+
+      <text x="14" y="88" font-size="10.8" font-weight="500" fill="#475569">70 measurements + 5 codes</text>
+      <text x="14" y="101" font-size="10.2" font-weight="500" fill="#64748B">(component, board, time)</text>
+    </g>
+
+    <!-- Big Metric Box -->
+    <g transform="translate(64, 456)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="246" height="100" rx="16" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.5"/>
+      <text x="123" y="48" text-anchor="middle" font-size="25" font-weight="800" fill="#0284C7" letter-spacing="-0.6">~5,800 calls / day</text>
+      <rect x="34" y="62" width="178" height="24" rx="12" fill="#F1F5F9"/>
+      <text x="123" y="78" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">about 99% are false calls</text>
+    </g>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- BIG FLOWING ARROW: INPUT -> SYSTEM                        -->
+  <!-- ========================================================= -->
+  <g transform="translate(338, 316)">
+    <path d="M 2 14 L 24 14 L 24 2 L 46 27 L 24 52 L 24 40 L 2 40 Z" fill="url(#flowArrowGrad)" filter="url(#subShadow)"/>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- COLUMN 2: SYSTEM (HIGHLIGHTED LIGHT BLUE PANEL)           -->
+  <!-- ========================================================= -->
+  <g id="col-system">
+    <rect x="392" y="106" width="500" height="474" rx="22" fill="url(#systemPanelGrad)" stroke="#7DD3FC" stroke-width="1.6" filter="url(#cardShadow)"/>
+
+    <!-- Column header pill -->
+    <rect x="414" y="124" width="106" height="26" rx="13" fill="#0284C7"/>
+    <text x="467" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF" letter-spacing="1">SYSTEM</text>
+
+    <!-- STEP 1: Balanced random forest, 300 trees -->
+    <g transform="translate(414, 162)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="456" height="86" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+      <!-- Step badge -->
+      <circle cx="24" cy="22" r="10.5" fill="#0284C7"/>
+      <text x="24" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+
+      <!-- Small forest of decision trees icon -->
+      <g transform="translate(44, 14)">
+        <!-- Back tree left -->
+        <g transform="translate(2, 10)" opacity="0.55">
+          <line x1="16" y1="10" x2="6" y2="26" stroke="#0284C7" stroke-width="1.6"/>
+          <line x1="16" y1="10" x2="26" y2="26" stroke="#0284C7" stroke-width="1.6"/>
+          <line x1="6" y1="26" x2="1" y2="40" stroke="#0284C7" stroke-width="1.4"/>
+          <line x1="6" y1="26" x2="11" y2="40" stroke="#0284C7" stroke-width="1.4"/>
+          <circle cx="16" cy="10" r="4" fill="#38BDF8"/>
+          <circle cx="6" cy="26" r="3" fill="#7DD3FC"/>
+          <circle cx="26" cy="26" r="3" fill="#7DD3FC"/>
+          <circle cx="1" cy="40" r="2.5" fill="#BAE6FD"/>
+          <circle cx="11" cy="40" r="2.5" fill="#BAE6FD"/>
+        </g>
+        <!-- Back tree right -->
+        <g transform="translate(52, 10)" opacity="0.55">
+          <line x1="16" y1="10" x2="6" y2="26" stroke="#0284C7" stroke-width="1.6"/>
+          <line x1="16" y1="10" x2="26" y2="26" stroke="#0284C7" stroke-width="1.6"/>
+          <line x1="26" y1="26" x2="21" y2="40" stroke="#0284C7" stroke-width="1.4"/>
+          <line x1="26" y1="26" x2="31" y2="40" stroke="#0284C7" stroke-width="1.4"/>
+          <circle cx="16" cy="10" r="4" fill="#38BDF8"/>
+          <circle cx="6" cy="26" r="3" fill="#7DD3FC"/>
+          <circle cx="26" cy="26" r="3" fill="#7DD3FC"/>
+          <circle cx="21" cy="40" r="2.5" fill="#BAE6FD"/>
+          <circle cx="31" cy="40" r="2.5" fill="#BAE6FD"/>
+        </g>
+        <!-- Center foreground tree -->
+        <g transform="translate(22, 2)">
+          <line x1="21" y1="10" x2="9" y2="28" stroke="#0F172A" stroke-width="1.8"/>
+          <line x1="21" y1="10" x2="33" y2="28" stroke="#0F172A" stroke-width="1.8"/>
+          <line x1="9" y1="28" x2="3" y2="46" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="9" y1="28" x2="15" y2="46" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="33" y1="28" x2="27" y2="46" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="33" y1="28" x2="39" y2="46" stroke="#0F172A" stroke-width="1.5"/>
+          <circle cx="21" cy="10" r="5" fill="#0284C7"/>
+          <circle cx="9" cy="28" r="3.8" fill="#0F172A"/>
+          <circle cx="33" cy="28" r="3.8" fill="#0F172A"/>
+          <circle cx="3" cy="46" r="3" fill="#0D9488"/>
+          <circle cx="15" cy="46" r="3" fill="#38BDF8"/>
+          <circle cx="27" cy="46" r="3" fill="#38BDF8"/>
+          <circle cx="39" cy="46" r="3" fill="#0D9488"/>
+        </g>
+      </g>
+
+      <!-- Label -->
+      <text x="142" y="34" font-size="14" font-weight="700" fill="#0F172A">Balanced random forest,</text>
+      <text x="142" y="52" font-size="14" font-weight="700" fill="#0F172A">300 trees</text>
+
+      <!-- Tiny arrow to output chip -->
+      <line x1="306" y1="43" x2="323" y2="43" stroke="#0284C7" stroke-width="2" marker-end="url(#blueArrowSmall)"/>
+
+      <!-- Output score chip -->
+      <rect x="330" y="22" width="114" height="42" rx="10" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1"/>
+      <text x="387" y="39" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0284C7">score s =</text>
+      <text x="387" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">P(real defect)</text>
+    </g>
+
+    <!-- Connector 1 -> 2 -->
+    <line x1="642" y1="248" x2="642" y2="262" stroke="#0284C7" stroke-width="2" marker-end="url(#blueArrowSmall)"/>
+
+    <!-- STEP 2: Score bar 0 to 1 with threshold t -->
+    <g transform="translate(414, 266)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="456" height="90" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+      <!-- Step badge -->
+      <circle cx="24" cy="22" r="10.5" fill="#0284C7"/>
+      <text x="24" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+
+      <!-- Threshold t pill above bar -->
+      <rect x="132" y="10" width="84" height="20" rx="10" fill="#0F172A"/>
+      <text x="174" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">threshold t</text>
+
+      <!-- Score Bar (x=66 to 428, width 362; t at x=174) -->
+      <rect x="66" y="40" width="108" height="24" rx="8" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="1"/>
+      <!-- Mask right rounded corner of left fill -->
+      <rect x="164" y="40" width="10" height="24" fill="#CCFBF1"/>
+      <rect x="174" y="40" width="254" height="24" rx="8" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1"/>
+      <!-- Mask left rounded corner of right fill -->
+      <rect x="174" y="40" width="10" height="24" fill="#E0F2FE"/>
+
+      <!-- Inside bar labels -->
+      <text x="120" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">release</text>
+      <text x="301" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0284C7">to operator</text>
+
+      <!-- Vertical threshold line -->
+      <line x1="174" y1="30" x2="174" y2="71" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"/>
+
+      <!-- 0 and 1 axis endpoints -->
+      <text x="53" y="56" text-anchor="end" font-size="13" font-weight="700" fill="#0F172A">0</text>
+      <text x="441" y="56" text-anchor="start" font-size="13" font-weight="700" fill="#0F172A">1</text>
+
+      <!-- Helper ticks -->
+      <text x="120" y="80" text-anchor="middle" font-size="10" font-weight="600" fill="#64748B">s &lt; t</text>
+      <text x="301" y="80" text-anchor="middle" font-size="10" font-weight="600" fill="#64748B">s ≥ t</text>
+    </g>
+
+    <!-- STEP 3: Fixed rule box -->
+    <g transform="translate(414, 368)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="456" height="62" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+      <rect x="0" y="0" width="6" height="62" rx="3" fill="#0284C7"/>
+      <!-- Step badge -->
+      <circle cx="24" cy="31" r="10.5" fill="#0284C7"/>
+      <text x="24" y="35" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+      <text x="44" y="26" font-size="12" font-weight="700" fill="#0F172A">Fixed rule: t = 2nd-lowest score of the latest 500 confirmed</text>
+      <text x="44" y="44" font-size="12" font-weight="700" fill="#0F172A">defects  <tspan fill="#0284C7">→</tspan>  at most 1% missed (95% confidence)</text>
+    </g>
+
+    <!-- STEP 4: Tiny line chart "t is recomputed every 14 days" -->
+    <g transform="translate(414, 442)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="456" height="122" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+      <!-- Step badge -->
+      <circle cx="24" cy="22" r="10.5" fill="#0284C7"/>
+      <text x="24" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">4</text>
+      <text x="44" y="26" font-size="12.5" font-weight="700" fill="#0F172A">t is recomputed every 14 days</text>
+
+      <!-- Embedded mini line chart -->
+      <!-- Plot area: x = 76 to 416 (width 340), y = 46 to 94 (height 48). Y domain: 0.00 to 0.10 -->
+      <!-- Points:
+           day 84:  0.071 -> x=106, y=94 - (0.071/0.10)*48 = 59.9
+           day 98:  0.085 -> x=204, y=94 - (0.085/0.10)*48 = 53.2
+           day 112: 0.055 -> x=302, y=94 - (0.055/0.10)*48 = 67.6
+           day 126: 0.031 -> x=400, y=94 - (0.031/0.10)*48 = 79.1
+      -->
+      <!-- Horizontal gridlines -->
+      <line x1="76" y1="46" x2="424" y2="46" stroke="#F1F5F9" stroke-width="1"/>
+      <line x1="76" y1="70" x2="424" y2="70" stroke="#F1F5F9" stroke-width="1"/>
+      <line x1="76" y1="94" x2="424" y2="94" stroke="#CBD5E1" stroke-width="1"/>
+
+      <!-- Y-axis labels -->
+      <text x="70" y="49" text-anchor="end" font-size="9.5" font-weight="500" fill="#64748B">0.10</text>
+      <text x="70" y="73" text-anchor="end" font-size="9.5" font-weight="500" fill="#64748B">0.05</text>
+      <text x="70" y="97" text-anchor="end" font-size="9.5" font-weight="500" fill="#64748B">0.00</text>
+
+      <!-- Area under line -->
+      <polygon points="106,94 106,59.9 204,53.2 302,67.6 400,79.1 400,94" fill="url(#chartAreaGrad)"/>
+
+      <!-- Line connecting points -->
+      <polyline points="106,59.9 204,53.2 302,67.6 400,79.1" fill="none" stroke="#0284C7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+
+      <!-- Data points & value labels -->
+      <circle cx="106" cy="59.9" r="4.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.4"/>
+      <text x="106" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">0.071</text>
+
+      <circle cx="204" cy="53.2" r="4.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.4"/>
+      <text x="204" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">0.085</text>
+
+      <circle cx="302" cy="67.6" r="4.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.4"/>
+      <text x="302" y="58.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">0.055</text>
+
+      <circle cx="400" cy="79.1" r="4.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.4"/>
+      <text x="400" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">0.031</text>
+
+      <!-- X-axis labels -->
+      <text x="106" y="110" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">day 84</text>
+      <text x="204" y="110" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">day 98</text>
+      <text x="302" y="110" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">day 112</text>
+      <text x="400" y="110" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">day 126</text>
+    </g>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- BIG FLOWING ARROW: SYSTEM -> OUTPUT                       -->
+  <!-- ========================================================= -->
+  <g transform="translate(900, 316)">
+    <path d="M 2 14 L 24 14 L 24 2 L 46 27 L 24 52 L 24 40 L 2 40 Z" fill="url(#flowArrowGrad)" filter="url(#subShadow)"/>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- COLUMN 3: OUTPUT                                          -->
+  <!-- ========================================================= -->
+  <g id="col-output">
+    <rect x="954" y="106" width="282" height="474" rx="22" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1.2" filter="url(#cardShadow)"/>
+
+    <!-- Column header pill -->
+    <rect x="974" y="124" width="102" height="26" rx="13" fill="#0F172A"/>
+    <text x="1025" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF" letter-spacing="1">OUTPUT</text>
+
+    <!-- Outcome 1: Released automatically -->
+    <g transform="translate(974, 168)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="242" height="106" rx="14" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.4"/>
+      <!-- Green-ish/blue auto-pass icon -->
+      <g transform="translate(16, 22)">
+        <circle cx="30" cy="30" r="28" fill="#CCFBF1"/>
+        <!-- Mini PCB board check -->
+        <rect x="14" y="21" width="32" height="19" rx="3" fill="#0D9488"/>
+        <circle cx="19" cy="26" r="1.5" fill="#CCFBF1"/>
+        <circle cx="19" cy="35" r="1.5" fill="#CCFBF1"/>
+        <polyline points="23,31 28,36 39,24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="86" y="34" font-size="12.5" font-weight="700" fill="#0F766E">Released automatically:</text>
+      <text x="86" y="61" font-size="22" font-weight="800" fill="#0F172A" letter-spacing="-0.4">22.7%</text>
+      <text x="86" y="80" font-size="12.5" font-weight="600" fill="#475569">of false calls</text>
+    </g>
+
+    <!-- Outcome 2: Sent to operator -->
+    <g transform="translate(974, 290)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="242" height="106" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.2"/>
+      <!-- Operator at screen icon -->
+      <g transform="translate(16, 22)">
+        <circle cx="30" cy="30" r="28" fill="#E0F2FE"/>
+        <!-- Monitor -->
+        <rect x="26" y="16" width="24" height="18" rx="2.5" fill="#0284C7"/>
+        <rect x="29" y="19" width="18" height="12" rx="1" fill="#E0F2FE"/>
+        <line x1="32" y1="23" x2="43" y2="23" stroke="#0284C7" stroke-width="1.5"/>
+        <line x1="32" y1="27" x2="39" y2="27" stroke="#0284C7" stroke-width="1.5"/>
+        <line x1="38" y1="34" x2="38" y2="40" stroke="#334155" stroke-width="2.5"/>
+        <line x1="32" y1="40" x2="44" y2="40" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Operator head & shoulders -->
+        <circle cx="19" cy="22" r="6" fill="#0F172A"/>
+        <path d="M 10 42 C 10 34 28 34 28 42 Z" fill="#0F172A"/>
+      </g>
+      <text x="86" y="45" font-size="13.5" font-weight="700" fill="#0F172A">Sent to operator:</text>
+      <text x="86" y="68" font-size="13" font-weight="500" fill="#475569">all other calls</text>
+    </g>
+
+    <!-- Highlighted Result Badge: Missed defects 1.29% (Red #DC2626 ONLY for missed defect) -->
+    <g transform="translate(974, 414)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="242" height="114" rx="16" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+      <rect x="14" y="14" width="110" height="22" rx="11" fill="#FEE2E2"/>
+      <text x="69" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626" letter-spacing="0.4">SAFETY METRIC</text>
+      <text x="14" y="68" font-size="15" font-weight="700" fill="#0F172A">Missed defects <tspan font-size="25" font-weight="800" fill="#DC2626">1.29%</tspan></text>
+      <line x1="14" y1="80" x2="228" y2="80" stroke="#F1F5F9" stroke-width="1.2"/>
+      <text x="14" y="99" font-size="12" font-weight="600" fill="#475569">paper [7]: <tspan fill="#0F172A" font-weight="700">5.3–9.4%</tspan></text>
+    </g>
+
+    <!-- Small footer -->
+    <text x="1095" y="558" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">Test half: 38 days, 5 seeds</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- FEEDBACK / RETRAINING LOOP (ORANGE #F97316 ONLY)          -->
+  <!-- ========================================================= -->
+  <g id="feedback-loop">
+    <path d="M 1095 582 L 1095 628 Q 1095 654 1069 654 L 668 654 Q 642 654 642 628 L 642 590"
+          fill="none" stroke="#F97316" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
+          marker-end="url(#orangeArrow)"/>
+
+    <!-- Centered label pill over the horizontal segment -->
+    <g transform="translate(652, 634)" filter="url(#pillShadow)">
+      <rect x="0" y="0" width="434" height="40" rx="20" fill="#FFFFFF" stroke="#F97316" stroke-width="1.8"/>
+      <!-- Small refresh circular arrow icon -->
+      <g transform="translate(18, 11)">
+        <path d="M 15 9 A 7 7 0 1 1 12 3.2" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round"/>
+        <polygon points="10.5,1.5 15.2,3.5 11.2,6.4" fill="#F97316"/>
+      </g>
+      <text x="228" y="24" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0F172A">Operator verdicts + 10% audit of released calls  <tspan fill="#F97316">→</tspan>  retrain every 14 days</text>
+    </g>
+  </g>
+</svg>
+</body>
+</html>
