@@ -68,7 +68,7 @@
     <marker id="orangeArrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 z" fill="#F97316"/>
     </marker>
-    <marker id="navyArrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <marker id="greyArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0.5 1.3 L 9 5 L 0.5 8.7 z" fill="#475569"/>
     </marker>
   </defs>
@@ -80,197 +80,252 @@
   <rect x="44" y="34" width="6" height="34" rx="3" fill="#0284C7"/>
   <text x="64" y="60" font-size="27" font-weight="800" fill="#0F172A" letter-spacing="-0.4">Deployment on a real SMT line</text>
 
-  <!-- Legend top right -->
-  <g transform="translate(866, 42)" font-size="11" font-weight="600" fill="#475569">
-    <line x1="0" y1="9" x2="22" y2="9" stroke="#0284C7" stroke-width="2.4"/>
-    <text x="28" y="13">Live data</text>
+  <!-- Updated Legend top right (5 items) -->
+  <g transform="translate(612, 42)" font-size="10.8" font-weight="600" fill="#475569">
+    <line x1="0" y1="9" x2="22" y2="9" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+    <text x="28" y="13">Board flow</text>
 
-    <line x1="94" y1="9" x2="116" y2="9" stroke="#F97316" stroke-width="2.4"/>
-    <text x="122" y="13">Retraining loop</text>
+    <line x1="100" y1="9" x2="122" y2="9" stroke="#0D9488" stroke-width="2.4" stroke-dasharray="5,3"/>
+    <text x="128" y="13">Board bypass</text>
 
-    <line x1="224" y1="9" x2="246" y2="9" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="4,3"/>
-    <text x="252" y="13">Fail-safe bypass</text>
+    <line x1="214" y1="9" x2="236" y2="9" stroke="#0284C7" stroke-width="2.4"/>
+    <text x="242" y="13">Live data</text>
+
+    <line x1="306" y1="9" x2="328" y2="9" stroke="#F97316" stroke-width="2.4"/>
+    <text x="334" y="13">Retraining loop</text>
+
+    <line x1="430" y1="9" x2="452" y2="9" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+    <text x="458" y="13">Fail-safe bypass</text>
   </g>
 
   <line x1="44" y1="84" x2="1236" y2="84" stroke="#E2E8F0" stroke-width="1"/>
 
   <!-- ========================================================= -->
+  <!-- BAND BACKGROUNDS (drawn FIRST so cross-band arrows show!) -->
+  <!-- ========================================================= -->
+  <rect x="44" y="106" width="884" height="338" rx="20" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="44" y="468" width="884" height="210" rx="20" fill="url(#blueBandGrad)" stroke="#7DD3FC" stroke-width="1.4" filter="url(#cardShadow)"/>
+
+  <!-- ========================================================= -->
   <!-- BAND 1: SHOP FLOOR                                        -->
   <!-- ========================================================= -->
   <g id="band-shop-floor">
-    <rect x="44" y="106" width="884" height="330" rx="20" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" filter="url(#cardShadow)"/>
 
     <!-- Band Label Pill -->
-    <rect x="64" y="124" width="114" height="26" rx="13" fill="#0F172A"/>
-    <text x="121" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="1">SHOP FLOOR</text>
+    <rect x="64" y="122" width="114" height="26" rx="13" fill="#0F172A"/>
+    <text x="121" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="1">SHOP FLOOR</text>
 
-    <!-- Continuous Conveyor Belt running across the floor -->
-    <g id="conveyor">
-      <!-- Shadow under belt -->
-      <rect x="62" y="294" width="848" height="8" rx="4" fill="#CBD5E1" opacity="0.5"/>
-      <!-- Main belt rail -->
-      <rect x="62" y="280" width="848" height="12" rx="6" fill="url(#conveyorGrad)"/>
-      <!-- Roller circles along the belt -->
-      <circle cx="76" cy="286" r="2.5" fill="#CBD5E1"/>
-      <circle cx="192" cy="286" r="2.5" fill="#CBD5E1"/>
-      <circle cx="352" cy="286" r="2.5" fill="#CBD5E1"/>
-      <circle cx="574" cy="286" r="2.5" fill="#CBD5E1"/>
-      <circle cx="772" cy="286" r="2.5" fill="#CBD5E1"/>
-      <circle cx="894" cy="286" r="2.5" fill="#CBD5E1"/>
-      <!-- Direction chevrons on belt -->
-      <text x="195" y="274" text-anchor="middle" font-size="13" font-weight="800" fill="#64748B">→</text>
-      <text x="366" y="274" text-anchor="middle" font-size="13" font-weight="800" fill="#64748B">→</text>
-      <text x="580" y="274" text-anchor="middle" font-size="13" font-weight="800" fill="#64748B">→</text>
-      <text x="772" y="274" text-anchor="middle" font-size="13" font-weight="800" fill="#64748B">→</text>
+    <!-- ======================================================= -->
+    <!-- PHYSICAL BOARD FLOW (GREY CONVEYOR)                     -->
+    <!-- Reflow oven -> AOI -> Review station -> split into 2    -->
+    <!-- ======================================================= -->
+    <g id="conveyor-system">
+      <!-- Shadow under main belt -->
+      <rect x="62" y="365" width="632" height="7" rx="3.5" fill="#CBD5E1" opacity="0.5"/>
+      <!-- Main belt rail (Reflow -> AOI -> Review station) -->
+      <rect x="62" y="352" width="632" height="12" rx="6" fill="url(#conveyorGrad)"/>
+      <!-- Belt rollers -->
+      <circle cx="76" cy="358" r="2.2" fill="#CBD5E1"/>
+      <circle cx="182" cy="358" r="2.2" fill="#CBD5E1"/>
+      <circle cx="322" cy="358" r="2.2" fill="#CBD5E1"/>
+      <circle cx="446" cy="358" r="2.2" fill="#CBD5E1"/>
+      <circle cx="556" cy="358" r="2.2" fill="#CBD5E1"/>
+      <circle cx="680" cy="358" r="2.2" fill="#CBD5E1"/>
+
+      <!-- Direction chevrons along physical conveyor -->
+      <text x="182" y="346" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">→</text>
+      <text x="415" y="346" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">→</text>
+      <text x="495" y="346" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">→</text>
+
+      <!-- Split outgoing paths from Review station (x=684, y=358) -->
+      <!-- Upper branch: Real defects -> Repair -->
+      <path d="M 686 356 L 708 356 Q 718 356 718 344 L 718 308 Q 718 296 728 296 L 736 296"
+            fill="none" stroke="#475569" stroke-width="4.2" stroke-linecap="round" marker-end="url(#greyArrow)"/>
+      <!-- Lower branch: Good boards -> next process -->
+      <path d="M 686 359 L 736 359"
+            fill="none" stroke="#475569" stroke-width="4.2" stroke-linecap="round" marker-end="url(#greyArrow)"/>
     </g>
 
-    <!-- RED DASHED FAIL-SAFE BYPASS ARC: AOI -> Review Station -->
+    <!-- ======================================================= -->
+    <!-- CROSS-BAND DATA & RETRAINING LINES (drawn behind boxes) -->
+    <!-- ======================================================= -->
+    <!-- 1. MES <- Edge PC: "score, decision, model version, t" -->
+    <path d="M 380 198 L 352 198 Q 340 198 340 210 L 340 520"
+          fill="none" stroke="#0284C7" stroke-width="2.1" marker-end="url(#blueArrow)"/>
+
+    <!-- 2. MES <- Review station: "operator verdict" -->
+    <path d="M 604 364 L 604 488 Q 604 500 592 500 L 298 500 Q 286 500 286 512 L 286 520"
+          fill="none" stroke="#0284C7" stroke-width="2.1" marker-end="url(#blueArrow)"/>
+
+    <!-- 3. Training server <- Review station: "operator verdicts + 10% audit" -->
+    <path d="M 662 364 L 662 520"
+          fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#blueArrow)"/>
+
+    <!-- 4. ORANGE RETRAINING LOOP: Training server -> Edge PC -->
+    <path d="M 590 584 L 552 584 Q 540 584 540 572 L 540 224 Q 540 212 528 212 L 508 212"
+          fill="none" stroke="#F97316" stroke-width="3.2" stroke-linecap="round" marker-end="url(#orangeArrow)"/>
+
+    <!-- ======================================================= -->
+    <!-- GREEN DASHED BOARD BYPASS (below conveyor, NO Repair)   -->
+    <!-- ======================================================= -->
+    <g id="board-bypass">
+      <path d="M 366 364 L 366 402 Q 366 416 380 416 L 812 416 Q 826 416 826 402 L 826 394"
+            fill="none" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#tealArrow)"/>
+      <!-- Label pill with generous horizontal padding -->
+      <rect x="380" y="403" width="234" height="24" rx="12" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="1.2"/>
+      <text x="497" y="418.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#0F766E">boards with all calls released pass without a stop</text>
+    </g>
+
+    <!-- ======================================================= -->
+    <!-- BLUE DATA ARROW: AOI -> Edge PC                         -->
+    <!-- ======================================================= -->
+    <g id="arrow-aoi-edge">
+      <path d="M 254 282 L 254 176 Q 254 164 266 164 L 376 164"
+            fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#blueArrow)"/>
+      <rect x="190" y="182" width="132" height="32" rx="8" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.2"/>
+      <text x="256" y="196" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0284C7">call data</text>
+      <text x="256" y="208" text-anchor="middle" font-size="8.8" font-weight="600" fill="#475569">(AOI export / IPC-CFX)</text>
+    </g>
+
+    <!-- ======================================================= -->
+    <!-- BLUE DATA ARROW: Edge PC -> Review station              -->
+    <!-- ======================================================= -->
+    <g id="arrow-edge-review">
+      <path d="M 504 188 L 614 188 Q 626 188 626 200 L 626 276"
+            fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#blueArrow)"/>
+      <rect x="556" y="198" width="140" height="30" rx="8" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.2"/>
+      <text x="626" y="211" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0284C7">operator sees only</text>
+      <text x="626" y="222" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">calls with s ≥ t</text>
+    </g>
+
+    <!-- ======================================================= -->
+    <!-- RED DASHED FAIL-SAFE: AOI -> Review station             -->
+    <!-- Runs cleanly BELOW the Edge PC (does NOT cross it!)     -->
+    <!-- ======================================================= -->
     <g id="failsafe-bypass">
-      <path d="M 278 202 L 278 158 Q 278 144 294 144 L 664 144 Q 680 144 680 158 L 680 198"
-            fill="none" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="7,5"
-            marker-end="url(#redArrow)"/>
-      <!-- Label pill centered on top segment -->
-      <rect x="304" y="130" width="352" height="26" rx="13" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
-      <text x="480" y="147" text-anchor="middle" font-size="10.8" font-weight="700" fill="#DC2626">Fail-safe: if the edge PC is down, all calls go to the operator</text>
+      <path d="M 304 300 L 320 300 Q 328 300 328 292 L 328 266 Q 328 256 338 256 L 560 256 Q 570 256 570 266 L 570 296 L 574 296"
+            fill="none" stroke="#DC2626" stroke-width="2.3" stroke-dasharray="6,4" marker-end="url(#redArrow)"/>
+      <!-- Two-line red-bordered white label pill cleanly LEFT of orange line at x=540 -->
+      <rect x="348" y="241" width="176" height="31" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+      <text x="436" y="254" text-anchor="middle" font-size="8.6" font-weight="700" fill="#DC2626">Fail-safe: if the edge PC is down,</text>
+      <text x="436" y="266" text-anchor="middle" font-size="8.6" font-weight="700" fill="#DC2626">all calls go to the operator</text>
     </g>
 
-    <!-- MACHINE 1: Reflow Oven (center x=122) -->
-    <g transform="translate(72, 206)" filter="url(#subShadow)">
-      <!-- Oven body -->
-      <rect x="0" y="0" width="102" height="74" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-      <!-- Top hood -->
-      <rect x="0" y="0" width="102" height="16" rx="6" fill="#334155"/>
-      <!-- Heat tunnel window -->
-      <rect x="10" y="26" width="82" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-      <!-- Subtle heating zone bars (neutral slate/blue) -->
-      <rect x="18" y="31" width="18" height="4" rx="2" fill="#94A3B8"/>
-      <rect x="42" y="31" width="18" height="4" rx="2" fill="#64748B"/>
-      <rect x="66" y="31" width="18" height="4" rx="2" fill="#475569"/>
-      <!-- Heat wavy lines -->
-      <path d="M 27 42 Q 30 46 27 50" fill="none" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M 51 40 Q 54 45 51 50" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M 75 42 Q 78 46 75 50" fill="none" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
-      <!-- Control dot -->
-      <circle cx="88" cy="8" r="2.8" fill="#38BDF8"/>
-      <!-- PCB exiting line -->
-      <rect x="20" y="64" width="62" height="5" rx="1.5" fill="#0F766E"/>
-      <!-- Label below -->
-      <text x="51" y="108" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Reflow oven</text>
-    </g>
-
-    <!-- MACHINE 2: AOI (center x=278) -->
-    <g transform="translate(222, 202)" filter="url(#subShadow)">
-      <!-- Machine housing -->
-      <rect x="0" y="0" width="112" height="78" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
-      <!-- Top cap -->
-      <rect x="0" y="0" width="112" height="16" rx="6" fill="#0F172A"/>
-      <rect x="28" y="6" width="56" height="4" rx="2" fill="#0284C7"/>
-      <!-- Chamber window -->
-      <rect x="10" y="24" width="92" height="44" rx="6" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1.2"/>
-      <!-- Scan cone -->
-      <polygon points="48,36 64,36 82,64 30,64" fill="url(#scanCone)"/>
-      <!-- Camera lens -->
-      <rect x="44" y="22" width="24" height="12" rx="3" fill="#0F172A"/>
-      <rect x="50" y="32" width="12" height="5" rx="1.5" fill="#0284C7"/>
-      <circle cx="56" cy="28" r="2.5" fill="#38BDF8"/>
-      <!-- PCB inside -->
-      <rect x="26" y="60" width="60" height="6" rx="1.5" fill="#0F766E"/>
-      <rect x="44" y="57" width="12" height="3.5" rx="1" fill="#1E293B"/>
-      <circle cx="50" cy="59" r="5" fill="none" stroke="#0284C7" stroke-width="1.4" stroke-dasharray="2,1.5"/>
-      <!-- Label below -->
-      <text x="56" y="112" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">AOI</text>
-    </g>
-
-    <!-- MACHINE 3: Edge PC (highlighted, center x=478) -->
-    <g transform="translate(414, 184)">
-      <!-- Highlight halo card -->
-      <rect x="0" y="0" width="128" height="104" rx="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8" filter="url(#subShadow)"/>
+    <!-- ======================================================= -->
+    <!-- EDGE PC (OFF the conveyor, ABOVE it between AOI/Review) -->
+    <!-- ======================================================= -->
+    <g transform="translate(380, 122)">
+      <rect x="0" y="0" width="124" height="98" rx="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.9" filter="url(#subShadow)"/>
       <!-- Industrial fanless Edge PC tower icon -->
-      <g transform="translate(34, 14)">
-        <rect x="0" y="0" width="60" height="54" rx="8" fill="#0F172A"/>
-        <!-- Cooling fins -->
+      <g transform="translate(32, 12)">
+        <rect x="0" y="0" width="60" height="52" rx="8" fill="#0F172A"/>
         <line x1="8" y1="10" x2="26" y2="10" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
         <line x1="8" y1="16" x2="26" y2="16" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
         <line x1="8" y1="22" x2="26" y2="22" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
         <!-- CPU Chip badge -->
-        <rect x="33" y="10" width="18" height="18" rx="3" fill="#0284C7"/>
-        <rect x="38" y="15" width="8" height="8" rx="1" fill="#E0F2FE"/>
-        <!-- Front ports / status LEDs -->
-        <rect x="8" y="37" width="10" height="6" rx="1.5" fill="#334155"/>
-        <rect x="22" y="37" width="10" height="6" rx="1.5" fill="#334155"/>
-        <circle cx="44" cy="40" r="2.8" fill="#0D9488"/>
-        <circle cx="52" cy="40" r="2.8" fill="#38BDF8"/>
+        <rect x="33" y="9" width="18" height="18" rx="3" fill="#0284C7"/>
+        <rect x="38" y="14" width="8" height="8" rx="1" fill="#E0F2FE"/>
+        <!-- Ports / LEDs -->
+        <rect x="8" y="36" width="10" height="6" rx="1.5" fill="#334155"/>
+        <rect x="22" y="36" width="10" height="6" rx="1.5" fill="#334155"/>
+        <circle cx="44" cy="39" r="2.8" fill="#0D9488"/>
+        <circle cx="52" cy="39" r="2.8" fill="#38BDF8"/>
       </g>
-      <text x="64" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Edge PC</text>
-      <text x="64" y="96" text-anchor="middle" font-size="9" font-weight="600" fill="#0284C7">(our model, CPU only)</text>
+      <text x="62" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Edge PC</text>
+      <text x="62" y="91" text-anchor="middle" font-size="8.8" font-weight="600" fill="#0284C7">(our model, CPU only)</text>
     </g>
 
-    <!-- Data arrow: AOI -> Edge PC -->
-    <g id="arrow-aoi-edge">
-      <line x1="334" y1="238" x2="408" y2="238" stroke="#0284C7" stroke-width="2.4" marker-end="url(#blueArrow)"/>
-      <!-- Label pill neatly below, clear of MES dashed line -->
-      <rect x="308" y="330" width="136" height="32" rx="8" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.2"/>
-      <text x="376" y="344" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0284C7">call data</text>
-      <text x="376" y="356" text-anchor="middle" font-size="9.1" font-weight="600" fill="#475569">(AOI export / IPC-CFX)</text>
-      <!-- Tiny tick connecting arrow to pill -->
-      <line x1="376" y1="242" x2="376" y2="330" stroke="#BAE6FD" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <!-- Small note next to Edge PC -->
+    <g transform="translate(524, 130)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="212" height="36" rx="10" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.4"/>
+      <circle cx="15" cy="18" r="4" fill="#0D9488"/>
+      <text x="26" y="16" font-size="9.4" font-weight="700" fill="#0F766E">released calls: hidden from</text>
+      <text x="26" y="28" font-size="9.4" font-weight="700" fill="#0F766E">operator, 10% audited</text>
     </g>
 
-    <!-- Released calls skip review pill & arrow under conveyor -->
-    <g id="released-skip">
-      <path d="M 478 288 L 478 394 Q 478 408 494 408 L 832 408 Q 848 408 848 394 L 848 326"
-            fill="none" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#tealArrow)"/>
-      <rect x="504" y="395" width="174" height="24" rx="12" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="1.2"/>
-      <text x="591" y="411" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F766E">released calls skip review</text>
+    <!-- ======================================================= -->
+    <!-- MACHINE 1: Reflow Oven (on conveyor)                    -->
+    <!-- ======================================================= -->
+    <g transform="translate(68, 286)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="94" height="66" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+      <rect x="0" y="0" width="94" height="14" rx="6" fill="#334155"/>
+      <rect x="9" y="22" width="76" height="30" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+      <rect x="16" y="27" width="16" height="3.5" rx="1.8" fill="#94A3B8"/>
+      <rect x="39" y="27" width="16" height="3.5" rx="1.8" fill="#64748B"/>
+      <rect x="62" y="27" width="16" height="3.5" rx="1.8" fill="#475569"/>
+      <path d="M 24 37 Q 27 41 24 45" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M 47 36 Q 50 40 47 45" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M 70 37 Q 73 41 70 45" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="82" cy="7" r="2.5" fill="#38BDF8"/>
+      <rect x="18" y="57" width="58" height="4.5" rx="1.5" fill="#0F766E"/>
+      <text x="47" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Reflow oven</text>
     </g>
 
-    <!-- Data arrow: Edge PC -> Review station -->
-    <g id="arrow-edge-review">
-      <line x1="542" y1="238" x2="618" y2="238" stroke="#0284C7" stroke-width="2.4" marker-end="url(#blueArrow)"/>
-      <rect x="542" y="206" width="84" height="24" rx="10" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.2"/>
-      <text x="584" y="216" text-anchor="middle" font-size="8.6" font-weight="700" fill="#0284C7">only calls</text>
-      <text x="584" y="226" text-anchor="middle" font-size="8.6" font-weight="700" fill="#0F172A">with s ≥ t</text>
+    <!-- ======================================================= -->
+    <!-- MACHINE 2: AOI (on conveyor)                            -->
+    <!-- ======================================================= -->
+    <g transform="translate(204, 282)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="100" height="70" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+      <rect x="0" y="0" width="100" height="14" rx="6" fill="#0F172A"/>
+      <rect x="24" y="5" width="52" height="4" rx="2" fill="#0284C7"/>
+      <rect x="9" y="21" width="82" height="40" rx="5" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1.2"/>
+      <polygon points="43,32 57,32 74,56 26,56" fill="url(#scanCone)"/>
+      <rect x="39" y="19" width="22" height="11" rx="3" fill="#0F172A"/>
+      <rect x="45" y="28" width="10" height="5" rx="1.5" fill="#0284C7"/>
+      <circle cx="50" cy="24.5" r="2.2" fill="#38BDF8"/>
+      <rect x="23" y="53" width="54" height="5.5" rx="1.5" fill="#0F766E"/>
+      <rect x="39" y="50" width="11" height="3.2" rx="1" fill="#1E293B"/>
+      <circle cx="44.5" cy="52" r="4.5" fill="none" stroke="#0284C7" stroke-width="1.3" stroke-dasharray="2,1.5"/>
+      <text x="50" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">AOI</text>
     </g>
 
-    <!-- MACHINE 4: Review Station (operator) (center x=680) -->
-    <g transform="translate(624, 202)" filter="url(#subShadow)">
-      <rect x="0" y="0" width="112" height="78" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-      <!-- Desk surface -->
-      <rect x="14" y="56" width="84" height="6" rx="2" fill="#475569"/>
-      <!-- Dual Monitors -->
-      <rect x="44" y="16" width="32" height="24" rx="3" fill="#0284C7"/>
-      <rect x="48" y="20" width="24" height="16" rx="1" fill="#E0F2FE"/>
-      <line x1="52" y1="25" x2="68" y2="25" stroke="#0284C7" stroke-width="1.5"/>
-      <line x1="52" y1="30" x2="62" y2="30" stroke="#0284C7" stroke-width="1.5"/>
-      <!-- Monitor stand -->
-      <line x1="60" y1="40" x2="60" y2="56" stroke="#334155" stroke-width="3"/>
-      <!-- Secondary screen tilted -->
-      <rect x="78" y="21" width="18" height="20" rx="2.5" fill="#0F172A"/>
-      <rect x="81" y="24" width="12" height="14" rx="1" fill="#BAE6FD"/>
-      <line x1="87" y1="41" x2="87" y2="56" stroke="#334155" stroke-width="2.5"/>
-      <!-- Operator silhouette -->
-      <circle cx="30" cy="26" r="8" fill="#0F172A"/>
-      <path d="M 16 56 C 16 40 44 40 44 56 Z" fill="#0F172A"/>
-      <!-- Label below -->
-      <text x="56" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Review station</text>
-      <text x="56" y="120" text-anchor="middle" font-size="10.2" font-weight="600" fill="#475569">(operator)</text>
+    <!-- ======================================================= -->
+    <!-- MACHINE 3: Review Station (operator) (on conveyor)      -->
+    <!-- ======================================================= -->
+    <g transform="translate(578, 282)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="108" height="70" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+      <rect x="13" y="50" width="82" height="5.5" rx="2" fill="#475569"/>
+      <!-- Monitors -->
+      <rect x="43" y="14" width="30" height="22" rx="3" fill="#0284C7"/>
+      <rect x="47" y="17.5" width="22" height="15" rx="1" fill="#E0F2FE"/>
+      <line x1="50" y1="22" x2="66" y2="22" stroke="#0284C7" stroke-width="1.4"/>
+      <line x1="50" y1="26.5" x2="60" y2="26.5" stroke="#0284C7" stroke-width="1.4"/>
+      <line x1="58" y1="36" x2="58" y2="50" stroke="#334155" stroke-width="2.8"/>
+      <rect x="76" y="18" width="17" height="19" rx="2.5" fill="#0F172A"/>
+      <rect x="79" y="21" width="11" height="13" rx="1" fill="#BAE6FD"/>
+      <line x1="84.5" y1="37" x2="84.5" y2="50" stroke="#334155" stroke-width="2.4"/>
+      <!-- Operator -->
+      <circle cx="29" cy="24" r="7.5" fill="#0F172A"/>
+      <path d="M 15 50 C 15 36 43 36 43 50 Z" fill="#0F172A"/>
+      <!-- Clean backdrop behind label so vertical arrows pass cleanly underneath -->
+      <rect x="11" y="86" width="86" height="29" rx="6" fill="#F1F5F9" opacity="0.96"/>
+      <text x="54" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Review station</text>
+      <text x="54" y="111" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">(operator)</text>
     </g>
 
-    <!-- MACHINE 5: Repair / good boards out (center x=846) -->
-    <g transform="translate(794, 206)" filter="url(#subShadow)">
-      <rect x="0" y="0" width="104" height="74" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-      <!-- Stack of good PCBs -->
-      <rect x="18" y="44" width="68" height="10" rx="2" fill="#0D9488"/>
-      <rect x="18" y="31" width="68" height="10" rx="2" fill="#0F766E"/>
-      <!-- Check badge -->
-      <circle cx="68" cy="22" r="13" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
-      <polyline points="62,22 66.5,26.5 74.5,18" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Small wrench icon on left -->
-      <circle cx="34" cy="22" r="11" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
-      <path d="M 30 26 L 37 19 M 36 17 L 39 20" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-      <!-- Label below -->
-      <text x="52" y="102" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0F172A">Repair / good</text>
-      <text x="52" y="116" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0F172A">boards out</text>
+    <!-- ======================================================= -->
+    <!-- END BOX 1 (upper): Real defects -> Repair               -->
+    <!-- ======================================================= -->
+    <g transform="translate(742, 270)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="168" height="52" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>
+      <circle cx="28" cy="26" r="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+      <!-- Wrench icon -->
+      <path d="M 22 32 L 32 22 M 30 19 L 35 24" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="33" cy="21" r="2.2" fill="#F1F5F9"/>
+      <text x="54" y="23" font-size="11.2" font-weight="800" fill="#0F172A">Real defects</text>
+      <text x="54" y="37" font-size="10.4" font-weight="600" fill="#475569">→ Repair</text>
+    </g>
+
+    <!-- ======================================================= -->
+    <!-- END BOX 2 (lower): Good boards -> next process          -->
+    <!-- ======================================================= -->
+    <g transform="translate(742, 336)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="168" height="52" rx="12" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.6"/>
+      <circle cx="28" cy="26" r="16" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.4"/>
+      <!-- Green check icon -->
+      <polyline points="21,26 26,31 35,21" fill="none" stroke="#0F766E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="54" y="23" font-size="11.2" font-weight="800" fill="#0F766E">Good boards</text>
+      <text x="54" y="37" font-size="10.2" font-weight="600" fill="#475569">→ next process</text>
     </g>
   </g>
 
@@ -278,49 +333,46 @@
   <!-- BAND 2: PLANT IT                                          -->
   <!-- ========================================================= -->
   <g id="band-plant-it">
-    <rect x="44" y="460" width="884" height="218" rx="20" fill="url(#blueBandGrad)" stroke="#7DD3FC" stroke-width="1.4" filter="url(#cardShadow)"/>
 
     <!-- Band Label Pill -->
-    <rect x="64" y="478" width="96" height="26" rx="13" fill="#0284C7"/>
-    <text x="112" y="495" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="1">PLANT IT</text>
+    <rect x="64" y="484" width="96" height="26" rx="13" fill="#0284C7"/>
+    <text x="112" y="501" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="1">PLANT IT</text>
 
     <!-- MES / traceability (Database cylinder) -->
-    <g transform="translate(152, 520)" filter="url(#subShadow)">
-      <rect x="0" y="0" width="234" height="122" rx="16" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
+    <g transform="translate(106, 524)" filter="url(#subShadow)">
+      <rect x="0" y="0" width="256" height="122" rx="16" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
       <!-- Cylinder Icon -->
-      <g transform="translate(22, 22)">
-        <path d="M 0 12 L 0 64 A 30 10 0 0 0 60 64 L 60 12 Z" fill="#0F172A"/>
-        <ellipse cx="30" cy="12" rx="30" ry="10" fill="#38BDF8"/>
-        <path d="M 0 30 A 30 10 0 0 0 60 30" fill="none" stroke="#7DD3FC" stroke-width="2"/>
-        <path d="M 0 48 A 30 10 0 0 0 60 48" fill="none" stroke="#7DD3FC" stroke-width="2"/>
-        <circle cx="48" cy="24" r="2.2" fill="#0D9488"/>
-        <circle cx="48" cy="42" r="2.2" fill="#38BDF8"/>
-        <circle cx="48" cy="60" r="2.2" fill="#38BDF8"/>
+      <g transform="translate(20, 22)">
+        <path d="M 0 12 L 0 64 A 28 9.5 0 0 0 56 64 L 56 12 Z" fill="#0F172A"/>
+        <ellipse cx="28" cy="12" rx="28" ry="9.5" fill="#38BDF8"/>
+        <path d="M 0 30 A 28 9.5 0 0 0 56 30" fill="none" stroke="#7DD3FC" stroke-width="2"/>
+        <path d="M 0 48 A 28 9.5 0 0 0 56 48" fill="none" stroke="#7DD3FC" stroke-width="2"/>
+        <circle cx="44" cy="24" r="2.2" fill="#0D9488"/>
+        <circle cx="44" cy="42" r="2.2" fill="#38BDF8"/>
+        <circle cx="44" cy="60" r="2.2" fill="#38BDF8"/>
       </g>
-      <text x="100" y="44" font-size="14" font-weight="800" fill="#0F172A">MES /</text>
-      <text x="100" y="62" font-size="14" font-weight="800" fill="#0F172A">traceability</text>
-      <line x1="100" y1="73" x2="214" y2="73" stroke="#E2E8F0" stroke-width="1"/>
-      <text x="100" y="90" font-size="10.2" font-weight="600" fill="#475569">verdict + model</text>
-      <text x="100" y="104" font-size="10.2" font-weight="600" fill="#475569">version + t per board</text>
+      <text x="92" y="42" font-size="13.5" font-weight="800" fill="#0F172A">MES /</text>
+      <text x="92" y="59" font-size="13.5" font-weight="800" fill="#0F172A">traceability</text>
+      <line x1="92" y1="69" x2="240" y2="69" stroke="#E2E8F0" stroke-width="1"/>
+      <text x="92" y="85" font-size="9.6" font-weight="600" fill="#475569">• score, decision,</text>
+      <text x="92" y="98" font-size="9.6" font-weight="600" fill="#475569">  model version, t</text>
+      <text x="92" y="112" font-size="9.6" font-weight="600" fill="#0284C7">• operator verdict</text>
     </g>
 
     <!-- Training Server (Server rack) -->
-    <g transform="translate(576, 520)" filter="url(#subShadow)">
+    <g transform="translate(590, 524)" filter="url(#subShadow)">
       <rect x="0" y="0" width="276" height="122" rx="16" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
       <!-- Server Rack Icon -->
       <g transform="translate(22, 20)">
         <rect x="0" y="0" width="58" height="82" rx="7" fill="#0F172A"/>
-        <!-- Blade 1 -->
         <rect x="6" y="8" width="46" height="18" rx="3" fill="#1E293B"/>
         <circle cx="14" cy="17" r="2.6" fill="#0D9488"/>
         <circle cx="22" cy="17" r="2.6" fill="#38BDF8"/>
         <line x1="31" y1="17" x2="46" y2="17" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
-        <!-- Blade 2 -->
         <rect x="6" y="32" width="46" height="18" rx="3" fill="#1E293B"/>
         <circle cx="14" cy="41" r="2.6" fill="#0D9488"/>
         <circle cx="22" cy="41" r="2.6" fill="#38BDF8"/>
         <line x1="31" y1="41" x2="46" y2="41" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
-        <!-- Blade 3 -->
         <rect x="6" y="56" width="46" height="18" rx="3" fill="#1E293B"/>
         <circle cx="14" cy="65" r="2.6" fill="#F97316"/>
         <circle cx="22" cy="65" r="2.6" fill="#38BDF8"/>
@@ -333,33 +385,30 @@
       <text x="98" y="106" font-size="11" font-weight="700" fill="#0284C7">+ 10% audit</text>
     </g>
 
-    <!-- Data arrow down: Edge PC / Line -> MES / traceability -->
-    <path d="M 278 326 L 278 514" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#navyArrow)"/>
-    <rect x="148" y="434" width="218" height="22" rx="11" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
-    <text x="257" y="449" text-anchor="middle" font-size="9.6" font-weight="700" fill="#334155">verdict + model version + t per board</text>
+    <!-- Label pills for the 3 blue cross-band data arrows -->
+    <!-- MES <- Edge PC -->
+    <rect x="242" y="444" width="184" height="22" rx="11" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.2"/>
+    <text x="334" y="458.5" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0284C7">score, decision, model version, t</text>
 
-    <!-- Data arrow down: Review station -> Training server -->
-    <path d="M 702 330 L 702 514" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#blueArrow)"/>
-    <rect x="614" y="434" width="184" height="22" rx="11" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.2"/>
-    <text x="706" y="449" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0284C7">operator verdicts + 10% audit</text>
+    <!-- MES <- Review station -->
+    <rect x="386" y="489" width="114" height="21" rx="10.5" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.2"/>
+    <text x="443" y="503" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0284C7">operator verdict</text>
 
-    <!-- ORANGE RETRAINING LOOP: Training server -> Edge PC -->
-    <g id="orange-retrain-loop">
-      <path d="M 576 581 L 468 581 Q 446 581 446 559 L 446 294"
-            fill="none" stroke="#F97316" stroke-width="3.2" stroke-linecap="round"
-            marker-end="url(#orangeArrow)"/>
-      <!-- Label Pill on the orange loop -->
-      <g transform="translate(384, 514)" filter="url(#orangeShadow)">
-        <rect x="0" y="0" width="176" height="52" rx="14" fill="#FFFFFF" stroke="#F97316" stroke-width="1.8"/>
-        <text x="88" y="21" text-anchor="middle" font-size="10.2" font-weight="800" fill="#F97316">new model + new t</text>
-        <text x="88" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">every 14 days,</text>
-        <text x="88" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">live after QE check</text>
-      </g>
+    <!-- Training server <- Review station -->
+    <rect x="614" y="444" width="182" height="22" rx="11" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.2"/>
+    <text x="705" y="458.5" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0284C7">operator verdicts + 10% audit</text>
+
+    <!-- Orange Retraining Loop Label Pill -->
+    <g transform="translate(388, 556)" filter="url(#orangeShadow)">
+      <rect x="0" y="0" width="174" height="54" rx="14" fill="#FFFFFF" stroke="#F97316" stroke-width="1.8"/>
+      <text x="87" y="21" text-anchor="middle" font-size="10.2" font-weight="800" fill="#F97316">new model + new t</text>
+      <text x="87" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">every 14 days,</text>
+      <text x="87" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">live after QE check</text>
     </g>
   </g>
 
   <!-- ========================================================= -->
-  <!-- RIGHT SIDE RESULT CARD                                    -->
+  <!-- RIGHT SIDE RESULT CARD (UNCHANGED)                        -->
   <!-- ========================================================= -->
   <g id="result-card" transform="translate(952, 106)">
     <rect x="0" y="0" width="284" height="572" rx="22" fill="url(#resultCardGrad)" filter="url(#cardShadow)"/>
