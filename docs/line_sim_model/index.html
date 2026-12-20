@@ -74,7 +74,7 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
 <header class="band" style="padding-bottom:12px">
  <div class="wrap top">
   <div>
-   <h1>AOI to output: the model clears about 23&nbsp;% of false calls before manual inspection, at 1.3&nbsp;% missed defects</h1>
+   <h1>AOI to output: the model clears about 22&nbsp;% of false calls before manual inspection, at 1.15&nbsp;% missed defects</h1>
    <p class="lead">Replay of the test half (days 84–132) through the whole line. The AOI's output is our input: every call goes through the data pipeline to the model on an edge PC next to the line. The AOI is connected to it by data only; the boards stay on the conveyor. The model scores each call; a call with a score below the threshold t is released and hidden from the operator's list, every other call goes to the operator.</p>
   </div>
   <div class="kpis" id="kpis"><div class="kpi"><b>Loading replay data…</b><span class="num" id="prog">0 %</span></div></div>
@@ -82,7 +82,6 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
  <div class="wrap ctl">
   <button id="play">▶ Play</button>
   <select id="speed" aria-label="Speed"><option value="5">5 boards/s</option><option value="30" selected>30 boards/s</option><option value="150">150 boards/s</option><option value="800">800 boards/s</option></select>
-  <select id="seed" aria-label="Seed"><option value="0">Seed 0</option><option value="1">Seed 1</option><option value="2">Seed 2</option><option value="3">Seed 3</option><option value="4">Seed 4</option></select>
   <button id="back" aria-label="One board back">◀ 1</button><button id="fwd" aria-label="One board forward">1 ▶</button>
   <span class="clock" id="clock">Day –</span>
   <span id="chips" style="display:flex;flex-wrap:wrap;gap:6px"></span>
@@ -95,8 +94,8 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
   <section class="card">
    <h2>The line, from AOI to the next process</h2>
    <div class="meta" id="fate"></div>
-   <div class="scroll"><svg id="line" viewBox="0 0 1200 470" style="min-width:940px;width:100%;display:block"></svg></div>
-   <div class="grid3" id="why"><p><b>Where the model runs</b>On an edge PC next to the line, with no inline connection to the conveyor. It reads the AOI's result export and scores each call; the AOI program and its thresholds stay as qualified, so the AOI keeps flagging the same calls.</p><p><b>Where release happens</b>At the gate before the manual inspection station: a released call is removed from the operator's list. A board skips the station only when all its calls are released, so most boards still pass the station, with fewer calls each. Released true defects are missed.</p><p><b>What closes the loop</b>The operator's verdicts, plus a 10 % audit of released calls, become labels for retraining every 14 days (new model and new threshold t).</p></div>
+   <div class="scroll"><svg id="line" viewBox="0 0 1200 490" style="min-width:940px;width:100%;display:block"></svg></div>
+   <div class="grid3" id="why"><p><b>Where the model runs</b>On an edge PC next to the line, with no inline connection to the conveyor. It reads the AOI's result export and scores each call; the AOI program and its thresholds stay as qualified, so the AOI keeps flagging the same calls.</p><p><b>Where release happens</b>The edge PC splits the calls: a released call (s &lt; t) is removed from the operator's list and its board goes on to the next process; calls with s ≥ t, plus a 10 % audit sample of released calls, go to the review station. A board skips the station only when all its calls are released and none is audited, so most boards still pass the station, with fewer calls each. Released true defects are missed.</p><p><b>What closes the loop</b>The operator's verdicts, plus a 10 % audit of released calls, become labels for retraining every 14 days (new model and new threshold t).</p></div>
 
   </section>
   <div class="stage">
@@ -122,7 +121,7 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
    <div class="kpis" id="wk" style="margin-top:12px"></div>
    <div class="fig" id="wkF" style="min-height:240px;margin-top:12px"><svg id="wkS"></svg></div>
    <div class="legend"><span><i style="background:var(--line)"></i>before: operator checks every AOI call</span><span><i style="background:var(--mask)"></i>with the model</span></div>
-   <p class="note" style="margin-top:8px">Review time = boards × seconds per board + calls × seconds per call. No time study exists for this line. Published values per call range from "a few seconds" (<a href="https://www.mfgcalcs.com/calculators/electronics-pcb-semiconductor-manufacturing/aoi-false-call-cost">mfgcalcs</a>) over 20 s (<a href="https://www.codetrace.com.my/aoi-false-call-rate/">Codetrace</a>, assumed) to 42–55 s in one vendor case with design-file cross-check (<a href="https://ifactoryapp.com/ai-vision-camera/electronics-manufacturer-reduces-aoi-false-calls-30-to-3">iFactory</a>) and 30–90 s (<a href="https://enaovision.com/blog/ai-defect-detection-smt-lines">Enao</a>, unsourced); none is peer-reviewed. Default 20 s. Seconds per board (handling) is our assumption. One operator shift = 8 h. The boards term hardly changes, because a board skips the station only when all its calls are released.</p>
+   <p class="note" style="margin-top:8px">Review time = boards × seconds per board + calls × seconds per call; includes the 10 % audit of released calls. No time study exists for this line. Published values per call range from "a few seconds" (<a href="https://www.mfgcalcs.com/calculators/electronics-pcb-semiconductor-manufacturing/aoi-false-call-cost">mfgcalcs</a>) over 20 s (<a href="https://www.codetrace.com.my/aoi-false-call-rate/">Codetrace</a>, assumed) to 42–55 s in one vendor case with design-file cross-check (<a href="https://ifactoryapp.com/ai-vision-camera/electronics-manufacturer-reduces-aoi-false-calls-30-to-3">iFactory</a>) and 30–90 s (<a href="https://enaovision.com/blog/ai-defect-detection-smt-lines">Enao</a>, unsourced); none is peer-reviewed. Default 20 s. Seconds per board (handling) is our assumption. One operator shift = 8 h. The boards term hardly changes, because a board skips the station only when all its calls are released and none is audited.</p>
   </section>
 
   <div class="grid2">
@@ -131,10 +130,9 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
     <ol class="log" id="log"></ol>
    </section>
    <section class="card">
-    <h2>Full test half, five seeds</h2>
+    <h2>This production run (seed 0)</h2>
     <div class="scroll"><table id="sum"></table></div>
-    <p class="note" style="margin-top:10px">Same numbers as the report (P5-11, P5-13). The replay above follows one seed; its final counters equal that seed's row below. The forest has five seeds; the threshold rule was fixed on the development half and run once on the test half.</p>
-    <table id="seedT" style="margin-top:6px"></table>
+    <p class="note" id="sumNote" style="margin-top:10px">Single production run: seed fixed when the model was frozen, used for every retraining. The threshold rule was fixed on the development half and run once on the test half; the replay's final counters equal the row above.</p>
    </section>
   </div>
   <p class="note" style="margin-top:16px">Data: Siemens AOI dataset, second half of the rows (220,137 flagged joints on 17,847 boards, 38 production days). One board = one AOI timestamp. Scores are shown on a log axis.</p>
@@ -162,15 +160,15 @@ async function load(){
   D.bstart=b64(D.bstart,Uint32Array);D.bday=b64(D.bday,Uint8Array);D.bsec=b64(D.bsec,Uint32Array);
   D.y=b64(D.y,Uint8Array);D.comp=b64(D.comp,Uint8Array);
   D.days=[...new Set(D.bday)];
-  D.seeds.forEach(s=>{s.rel=b64(s.rel,Uint8Array);s.score=b64(s.score,Uint8Array)});
+  D.seeds.forEach(s=>{s.rel=b64(s.rel,Uint8Array);s.aud=b64(s.aud,Uint8Array);s.score=b64(s.score,Uint8Array)});
   $('scrub').max=D.boards-1;
   setSeed(0,true);
 }
 function bend(b){return b+1<D.boards?D.bstart[b+1]:D.n}
 function setSeed(k,first){
   S.seed=k;const s=D.seeds[k],B=D.boards;
-  P={n:new Int32Array(B),td:new Int32Array(B),conf:new Int32Array(B),rfc:new Int32Array(B),rtd:new Int32Array(B)};
-  for(let b=0;b<B;b++){for(let j=D.bstart[b],e=bend(b);j<e;j++){P.n[b]++;const t=D.y[j],r=s.rel[j];if(t){P.td[b]++;if(r)P.rtd[b]++;else P.conf[b]++}else if(r)P.rfc[b]++}}
+  P={n:new Int32Array(B),td:new Int32Array(B),conf:new Int32Array(B),rfc:new Int32Array(B),rtd:new Int32Array(B),aud:new Int32Array(B)};
+  for(let b=0;b<B;b++){for(let j=D.bstart[b],e=bend(b);j<e;j++){P.n[b]++;const t=D.y[j],r=s.rel[j];if(s.aud[j])P.aud[b]++;if(t){P.td[b]++;if(r)P.rtd[b]++;else P.conf[b]++}else if(r)P.rfc[b]++}}
   if(first){let best=0,bi=0;for(let b=0;b<B;b++)if(P.rtd[b]>best){best=P.rtd[b];bi=b}S.i=bi;buildChips(bi)}
   renderSummary();render();
 }
@@ -180,7 +178,7 @@ function buildChips(burst){
   $('chips').innerHTML=list.map(([l,b])=>`<button class="chip" data-b="${b}">${l}</button>`).join('');
   $('chips').onclick=e=>{const b=e.target.dataset?.b;if(b!==undefined){S.i=+b;render()}};
 }
-function fateOf(b){const rel=P.rtd[b]+P.rfc[b];if(rel===P.n[b])return P.rtd[b]?'bypass-esc':'bypass';return P.rtd[b]?'mis-esc':'mis'}
+function fateOf(b){const rel=P.rtd[b]+P.rfc[b],byp=rel===P.n[b]&&P.aud[b]===0;if(byp)return P.rtd[b]?'bypass-esc':'bypass';return P.rtd[b]?'mis-esc':'mis'}
 function drawLine(T,b,t){
   const f=fateOf(b),bp=f.startsWith('bypass');
   const N=x=>x.toLocaleString('en');
@@ -193,42 +191,42 @@ function drawLine(T,b,t){
   const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
   const ar=(d,c,m,k,dash)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="7 5" ':''}opacity="${k===undefined?1:op(k)}" marker-end="url(#${m})"/>`;
   const pill=(x,y,w,h,c,lines)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2>14?14:h/2}" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${lines.map((l,i)=>`<text x="${x+w/2}" y="${y+(lines.length>1?18:21)+i*17}" text-anchor="middle" style="fill:${c};font-weight:600">${l}</text>`).join('')}</g>`;
+  const pcb=(x,y,hi)=>`<g transform="translate(${x},${y})"><rect x="0" y="0" width="32" height="12" rx="2.2" fill="${hi?'var(--acc)':'var(--mask)'}" stroke="${hi?'#7f1d1d':'#064e3b'}" stroke-width="1"/><rect x="4" y="-3" width="6" height="3.5" rx=".8" fill="#1e293b"/><rect x="14" y="-4" width="7" height="4.5" rx=".8" fill="#0f172a"/><rect x="24" y="-2.5" width="4" height="3" rx=".6" fill="#475569"/><circle cx="6" cy="6" r="1.3" fill="#fbbf24"/><circle cx="13" cy="6" r="1.3" fill="#fbbf24"/><circle cx="20" cy="6" r="1.3" fill="#fbbf24"/><circle cx="26" cy="6" r="1.3" fill="#fbbf24"/></g>`;
   let o=`<defs>${mk('aB',BL)}${mk('aO',OR)}${mk('aR',RD)}${mk('aK',BD)}</defs>`;
-  // conveyor (boards) with bypass lane under the review station
-  o+=`<g stroke="${BD}" stroke-width="10" stroke-linecap="round" fill="none"><path d="M20 360H740" opacity=".9"/><path d="M740 360H960" opacity="${op('byp')}" stroke="${bp?'var(--acc)':BD}"/><path d="M960 360H1000" opacity=".9"/></g>`;
-  o+=`<g fill="var(--bg)">${[40,120,200,300,420,540,660,780,860,940].map(x=>`<circle cx="${x}" cy="360" r="3"/>`).join('')}</g>`;
-  // station feed in/out (boards that are not fully released)
-  o+=ar('M760 358V344',BD,'aK','mis')+ar('M940 344V358',BD,'aK','mis');
+  // conveyor (all boards go Reflow -> AOI -> Review station -> outputs)
+  o+=`<g stroke="${BD}" stroke-width="10" stroke-linecap="round" fill="none"><path d="M20 356H1000" opacity=".92"/></g>`;
+  o+=`<g fill="var(--bg)">${[40,120,200,300,420,540,660,780,860,940].map(x=>`<circle cx="${x}" cy="356" r="3"/>`).join('')}</g>`;
+  // station feed in/out
+  o+=ar('M760 354V344',BD,'aK','d')+ar('M940 344V354',BD,'aK','d');
   // machines
-  o+=box(20,240,130,100,'Reflow oven',[['solder joints'],['formed']],'a');
-  o+=box(190,240,150,100,'AOI',[[`${N(T.n)} calls`,'v'],[`on ${N(S.i+1)} boards`],['program as qualified']],'a');
-  o+=box(300,60,300,120,'Edge PC (model gate)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['CPU only, ≈ 0.02 s per board'],[`${N(T.rM)} false calls released`]],'g',{fill:'var(--mask)',stroke:BL});
-  o+=box(720,240,260,100,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`without model: ${N(T.n)}`],[`${N(T.mis)} boards at the station`]],'mis');
-  o+=box(930,30,260,100,'MES / traceability',[['model version, t and'],['decision per call'],['④ every decision logged']],'mes',{stroke:BL});
-  o+=box(1030,255,160,90,'Good boards',[['→ next process'],[`${T.mM} missed of ${N(T.td)}`],[`${T.esc} boards affected`]],'out',{stroke:'#16a37f'});
-  o+=box(1030,375,160,75,'Real defects',[['→ repair'],[`${N(T.conf)} confirmed`,'v']],'out',{stroke:BD});
+  o+=box(20,232,124,100,'Reflow oven',[['solder joints'],['formed']],'a');
+  o+=box(190,232,150,100,'AOI',[[`${N(T.n)} calls`,'v'],[`on ${N(S.i+1)} boards`],['program as qualified']],'a');
+  o+=box(410,56,380,130,'Edge PC (model gate)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['CPU only, ≈ 0.02 s per board'],[`${N(T.rM)} false calls released`]],'g',{fill:'var(--mask)',stroke:BL})+`<rect x="410" y="56" width="380" height="130" rx="10" fill="none" stroke="${BL}" stroke-width="4"/>`;
+  o+=box(700,228,300,114,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`incl. ${N(T.aud)} audit calls`],[`without model: ${N(T.n)}`],[`s < t auto-released, rest checked`]],'d');
+  o+=box(1030,252,160,90,'Good boards',[['→ next process'],[`${T.mM} missed of ${N(T.td)}`],[`${T.esc} boards affected`]],'out',{stroke:'#16a37f'});
+  o+=box(1030,378,160,75,'Real defects',[['→ repair'],[`${N(T.conf)} confirmed`,'v']],'out',{stroke:BD});
+  // board icons on the main conveyor (every board enters Review station)
+  o+=pcb(151,341,false);
+  o+=pcb(526,341,bp);
   // board exits
-  o+=ar('M1000 360C1015 360 1015 300 1026 300',BD,'aK','out')+ar('M1000 360C1015 360 1015 412 1026 412',BD,'aK','out');
-  // data (blue): AOI export -> edge PC only by data; edge -> station; edge & station -> MES
-  o+=ar('M265 240V120H296',BL,'aB','d');
-  o+=ar('M560 180V215H760V236',BL,'aB','mis');
-  o+=ar('M600 80H926',BL,'aB','mes');
-  o+=ar('M960 240V134',BL,'aB','mes');
-  o+=pill(45,150,210,30,BL,['① call data (AOI export)']);
-  o+=pill(575,200,150,30,BL,['② only calls with s ≥ t']);
-  o+=pill(690,65,150,30,BL,['④ log every decision']);
+  o+=ar('M1000 356C1015 356 1015 292 1026 292',BD,'aK','out')+ar('M1000 356C1015 356 1015 415 1026 415',BD,'aK','out');
+  // data (blue): AOI export -> edge PC; single return arrow edge PC -> Review station (no bypass, no MES)
+  o+=ar('M265 232V121H406',BL,'aB','d');
+  o+=ar('M740 186V224',BL,'aB','d');
+  o+=pill(45,148,210,30,BL,['① call data (AOI export)']);
+  o+=pill(428,188,298,42,BL,['② release list: s < t released;','s ≥ t + 10 % audit → operator']);
   // retraining (orange)
-  o+=ar('M880 240V20H450V56',OR,'aO');
-  o+=pill(470,0,380,42,OR,['③ operator verdicts + 10 % audit of released calls','→ retrain every 14 days (new model, new t)']);
-  // fail-safe (red dashed)
-  o+=ar('M344 290H716',RD,'aR',undefined,true);
-  o+=pill(400,270,290,40,RD,['Fail-safe: edge PC down →','all calls go to the operator']);
-  o+=`<text x="520" y="425" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${bp?`All calls released: boards pass the station (${N(T.byp)} so far, ${(100*T.byp/(S.i+1)).toFixed(1)} %, ${T.bypEsc} with a missed defect)`:`${N(T.byp)} boards passed the station untouched (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect`}</text>`;
+  o+=ar('M900 228V24H500V52',OR,'aO');
+  o+=pill(530,4,340,42,OR,['③ operator verdicts + 10 % audit of released calls','→ retrain every 14 days (new model, new t)']);
+  // fail-safe (red dashed, side path below conveyor)
+  o+=`<path d="M265 342V454H840V347" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="6 5" opacity=".75" marker-end="url(#aR)"/>`;
+  o+=`<g opacity=".85" style="font-size:12px">${pill(440,434,230,40,RD,['Fail-safe: edge PC down →','all calls go to the operator'])}</g>`;
+  o+=`<text x="556" y="392" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${N(T.byp)} boards released at the station without operator check (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect</text>`;
   $('line').innerHTML=o;
-  const txt={bypass:'every call released, the board skips the station',
-    'bypass-esc':'every call released, the board skips the station carrying a missed defect',
-    mis:'goes to the station; the operator checks only the calls the model kept',
-    'mis-esc':'goes to the station; the operator checks the calls the model kept, but a released true defect passes'}[f];
+  const txt={bypass:'every call released and none audited, the board skips the station',
+    'bypass-esc':'every call released and none audited, the board skips the station carrying a missed defect',
+    mis:'goes to the station; the operator checks kept calls plus any audited release',
+    'mis-esc':'goes to the station; the operator checks kept calls plus any audited release, but a released true defect passes'}[f];
   $('fate').innerHTML=`<span>Board <b>${b+1}</b>: ${esc(txt)}</span>`;
 }
 function drawWork(day){
@@ -250,11 +248,11 @@ function drawWork(day){
   sv_.innerHTML=o;
 }
 function totals(upto){
-  const T={n:0,td:0,fc:0,mM:0,rM:0,byp:0,mis:0,esc:0,bypEsc:0,opCalls:0,conf:0},day={};
+  const T={n:0,td:0,fc:0,mM:0,rM:0,aud:0,byp:0,mis:0,esc:0,bypEsc:0,opCalls:0,conf:0},day={};
   for(let b=0;b<=upto;b++){const d=D.bday[b];const x=day[d]||(day[d]={td:0,mM:0,B0:0,B1:0,C0:0,C1:0});
-    const fc=P.n[b]-P.td[b];T.n+=P.n[b];T.td+=P.td[b];T.fc+=fc;T.mM+=P.rtd[b];T.rM+=P.rfc[b];x.td+=P.td[b];x.mM+=P.rtd[b];
-    const rel=P.rtd[b]+P.rfc[b],byp=rel===P.n[b];if(byp)T.byp++;else T.mis++;T.conf+=P.conf[b];
-    T.opCalls+=P.n[b]-rel;x.B0++;x.C0+=P.n[b];if(!byp)x.B1++;x.C1+=P.n[b]-rel;if(P.rtd[b]){T.esc++;if(byp)T.bypEsc++}}
+    const fc=P.n[b]-P.td[b];T.n+=P.n[b];T.td+=P.td[b];T.fc+=fc;T.mM+=P.rtd[b];T.rM+=P.rfc[b];T.aud+=P.aud[b];x.td+=P.td[b];x.mM+=P.rtd[b];
+    const rel=P.rtd[b]+P.rfc[b],rev=P.n[b]-rel+P.aud[b],byp=rev===0;if(byp)T.byp++;else T.mis++;T.conf+=P.conf[b];
+    T.opCalls+=rev;x.B0++;x.C0+=P.n[b];if(!byp)x.B1++;x.C1+=rev;if(P.rtd[b]){T.esc++;if(byp)T.bypEsc++}}
   return {T,day};
 }
 function kpis(T,day){
@@ -319,18 +317,18 @@ function renderLog(){
   $('log').innerHTML=out.length?out.map(([w,t,c,m])=>`<li><span><span class="tag" style="color:${c}">${t}</span><br><span class="note">${w}</span></span><span>${esc(m)}</span></li>`).join(''):'<li><span></span><span class="note">No missed defect so far.</span></li>';
 }
 function renderSummary(){
-  const sm=D.summary,mean=f=>sm.reduce((a,r)=>a+f(r),0)/sm.length,u=[...new Set(sm.flatMap(r=>r.model.days_over))].sort((a,b)=>a-b);
-  $('sum').innerHTML=`<tr><th></th><th>missed</th><th>released</th><th>days &gt; 1 %</th></tr><tr><td>Model, mean of 5 seeds</td><td>${f2(mean(r=>r.model.missed))}</td><td>${f1(mean(r=>r.model.released))}</td><td>${u.length} of ${D.days.length}</td></tr>`;
-  $('seedT').innerHTML=`<tr><th>Seed</th><th>missed</th><th>released</th><th>days &gt; 1 %</th></tr>`+sm.map((r,i)=>`<tr${i===S.seed?' style="font-weight:600"':''}><td>${i}</td><td>${f2(r.model.missed)}</td><td>${f1(r.model.released)}</td><td>${r.model.days_over.length}</td></tr>`).join('')+`<tr><td colspan="4" class="note" style="text-align:left">Days above 1 % in any seed: ${u.join(', ')}. These days have few true defects, so a handful of misses is more than 1 %.</td></tr>`;
+  const r=D.summary[0],over=r.model.days_over;
+  $('sum').innerHTML=`<tr><th></th><th>missed</th><th>released</th><th>days &gt; 1 %</th><th>audit calls</th></tr><tr><td>This run: seed 0</td><td>${f2(r.model.missed)}</td><td>${f1(r.model.released)}</td><td>${over.length} of ${D.days.length}</td><td>${r.audit_calls.toLocaleString('en')}</td></tr>`;
+  $('sumNote').textContent=`Single production run: seed 0, fixed when the model was frozen and used for every retraining. The threshold rule was fixed on the development half and run once on the test half; the replay's final counters equal the row above. Days above 1 %: ${over.join(', ')}. These days have few true defects, so a handful of misses is more than 1 %.`;
 }
 function render(){
   if(!D)return;S.i=Math.max(0,Math.min(D.boards-1,S.i));const b=S.i,J=joints(b),t=thr(b),{T,day}=totals(b);
   $('scrub').value=b;$('clock').textContent=`Day ${D.bday[b]} · ${hms(D.bsec[b])}`;
-  $('bmeta').innerHTML=`<span>Board <b>${b+1}</b> of ${D.boards.toLocaleString('en')}</span><span>flagged joints <b>${P.n[b]}</b></span><span>true defects <b>${P.td[b]}</b></span><span>released by model <b>${P.rtd[b]+P.rfc[b]}</b></span>`;
+  $('bmeta').innerHTML=`<span>Board <b>${b+1}</b> of ${D.boards.toLocaleString('en')}</span><span>flagged joints <b>${P.n[b]}</b></span><span>true defects <b>${P.td[b]}</b></span><span>released by model <b>${P.rtd[b]+P.rfc[b]}</b></span><span>audited <b>${P.aud[b]}</b></span>`;
 
   const v=$('verdict');
   if(P.rtd[b]){v.style.color='var(--miss)';v.textContent=`${P.rtd[b]} true defect${P.rtd[b]>1?'s':''} missed: scored below t and released.`}
-  else{v.style.color='var(--mute)';v.textContent=P.rfc[b]===P.n[b]?'All joints released, no operator check needed.':P.rfc[b]?'Model releases part of the board, operator checks the rest.':'Every joint goes to the operator.'}
+  else{v.style.color='var(--mute)';v.textContent=P.rfc[b]===P.n[b]?(P.aud[b]?`All joints released, but ${P.aud[b]} audited: board goes to the station.`:'All joints released and none audited, no operator check needed.'):P.rfc[b]?'Model releases part of the board, operator checks the rest plus any audited release.':'Every joint goes to the operator.'}
   drawLine(T,b,t);drawWork(day);drawPCB(J);drawStrip(J,t);drawDays(day);kpis(T,day);renderLog();
 }
 function tick(ts){
@@ -342,7 +340,6 @@ function toggle(on){S.play=on??!S.play;$('play').textContent=S.play?'❚❚ Paus
 $('play').onclick=()=>D&&toggle();
 $('speed').onchange=e=>S.speed=+e.target.value;
 $('cs').onchange=$('bs').onchange=()=>render();
-$('seed').onchange=e=>setSeed(+e.target.value);
 $('back').onclick=()=>{S.i--;render()};$('fwd').onclick=()=>{S.i++;render()};
 $('scrub').oninput=e=>{S.i=+e.target.value;render()};
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return;if(e.key===' '){e.preventDefault();toggle()}if(e.key==='ArrowRight'){S.i++;render()}if(e.key==='ArrowLeft'){S.i--;render()}});
