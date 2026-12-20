@@ -202,7 +202,7 @@ function drawLine(T,b,t){
   // machines
   o+=box(20,240,130,100,'Reflow oven',[['solder joints'],['formed']],'a');
   o+=box(190,240,150,100,'AOI',[[`${N(T.n)} calls`,'v'],[`on ${N(S.i+1)} boards`],['program as qualified']],'a');
-  o+=box(300,60,300,120,'Edge PC (model gate)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['CPU only, ≈ 0.02 s per board'],[`${N(T.rM)} false calls released`]],'g',{fill:'var(--mask)',stroke:BL});
+  o+=box(410,50,380,130,'Edge PC (model gate)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['CPU only, ≈ 0.02 s per board'],[`${N(T.rM)} false calls released`]],'g',{fill:'var(--mask)',stroke:BL})+`<rect x="410" y="50" width="380" height="130" rx="10" fill="none" stroke="${BL}" stroke-width="4"/>`;
   o+=box(720,240,260,100,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`without model: ${N(T.n)}`],[`${N(T.mis)} boards at the station`]],'mis');
   o+=box(930,30,260,100,'MES / traceability',[['model version, t and'],['decision per call'],['④ every decision logged']],'mes',{stroke:BL});
   o+=box(1030,255,160,90,'Good boards',[['→ next process'],[`${T.mM} missed of ${N(T.td)}`],[`${T.esc} boards affected`]],'out',{stroke:'#16a37f'});
@@ -210,19 +210,18 @@ function drawLine(T,b,t){
   // board exits
   o+=ar('M1000 360C1015 360 1015 300 1026 300',BD,'aK','out')+ar('M1000 360C1015 360 1015 412 1026 412',BD,'aK','out');
   // data (blue): AOI export -> edge PC only by data; edge -> station; edge & station -> MES
-  o+=ar('M265 240V120H296',BL,'aB','d');
-  o+=ar('M560 180V215H760V236',BL,'aB','mis');
-  o+=ar('M600 80H926',BL,'aB','mes');
+  o+=ar('M265 240V125H406',BL,'aB','d');
+  o+=ar('M700 180V218H760V236',BL,'aB','mis');
+  o+=ar('M790 90H926',BL,'aB','mes');
   o+=ar('M960 240V134',BL,'aB','mes');
   o+=pill(45,150,210,30,BL,['① call data (AOI export)']);
-  o+=pill(575,200,150,30,BL,['② only calls with s ≥ t']);
-  o+=pill(690,65,150,30,BL,['④ log every decision']);
+  o+=pill(535,203,150,30,BL,['② only calls with s ≥ t']);
   // retraining (orange)
-  o+=ar('M880 240V20H450V56',OR,'aO');
-  o+=pill(470,0,380,42,OR,['③ operator verdicts + 10 % audit of released calls','→ retrain every 14 days (new model, new t)']);
+  o+=ar('M900 240V20H500V46',OR,'aO');
+  o+=pill(530,0,340,42,OR,['③ operator verdicts + 10 % audit of released calls','→ retrain every 14 days (new model, new t)']);
   // fail-safe (red dashed)
-  o+=ar('M344 290H716',RD,'aR',undefined,true);
-  o+=pill(400,270,290,40,RD,['Fail-safe: edge PC down →','all calls go to the operator']);
+  o+=`<path d="M344 295H716" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="6 5" opacity=".75" marker-end="url(#aR)"/>`;
+  o+=`<g opacity=".85" style="font-size:12px">${pill(430,275,230,40,RD,['Fail-safe: edge PC down →','all calls go to the operator'])}</g>`;
   o+=`<text x="520" y="425" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${bp?`All calls released: boards pass the station (${N(T.byp)} so far, ${(100*T.byp/(S.i+1)).toFixed(1)} %, ${T.bypEsc} with a missed defect)`:`${N(T.byp)} boards passed the station untouched (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect`}</text>`;
   $('line').innerHTML=o;
   const txt={bypass:'every call released, the board skips the station',
