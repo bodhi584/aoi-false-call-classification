@@ -202,7 +202,7 @@ function drawLine(T,b,t){
   o+=box(20,232,124,100,'Reflow oven',[['solder joints'],['formed']],'a');
   o+=box(190,232,150,100,'AOI',[[`${N(T.n)} calls`,'v'],[`on ${N(S.i+1)} boards`],['program as qualified']],'a');
   o+=box(410,56,380,130,'Edge PC (model gate)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['CPU only, ≈ 0.02 s per board'],[`${N(T.rM)} false calls released`]],'g',{fill:'var(--mask)',stroke:BL})+`<rect x="410" y="56" width="380" height="130" rx="10" fill="none" stroke="${BL}" stroke-width="4"/>`;
-  o+=box(700,228,300,114,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`incl. ${N(T.aud)} audit calls`],[`without model: ${N(T.n)}`],[`s < t pass auto · s ≥ t + 10 % audit → op`]],'d');
+  o+=box(700,228,300,114,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`incl. ${N(T.aud)} audit calls`],[`without model: ${N(T.n)}`],[`s < t auto-released, rest checked`]],'d');
   o+=box(1030,252,160,90,'Good boards',[['→ next process'],[`${T.mM} missed of ${N(T.td)}`],[`${T.esc} boards affected`]],'out',{stroke:'#16a37f'});
   o+=box(1030,378,160,75,'Real defects',[['→ repair'],[`${N(T.conf)} confirmed`,'v']],'out',{stroke:BD});
   // board icons on the main conveyor (every board enters Review station)
