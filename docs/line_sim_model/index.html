@@ -75,7 +75,7 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
  <div class="wrap top">
   <div>
    <h1>AOI to output: the model clears about 23&nbsp;% of false calls before manual inspection, at 1.3&nbsp;% missed defects</h1>
-   <p class="lead">Replay of the test half (days 84–132) through the whole line. The AOI's output is our input: every call goes through the data pipeline to the model on an edge server between the AOI and the manual inspection station. The model scores each call; a call with a score below the threshold t is released and hidden from the operator's list, every other call goes to the operator.</p>
+   <p class="lead">Replay of the test half (days 84–132) through the whole line. The AOI's output is our input: every call goes through the data pipeline to the model on an edge PC next to the line. The AOI is connected to it by data only; the boards stay on the conveyor. The model scores each call; a call with a score below the threshold t is released and hidden from the operator's list, every other call goes to the operator.</p>
   </div>
   <div class="kpis" id="kpis"><div class="kpi"><b>Loading replay data…</b><span class="num" id="prog">0 %</span></div></div>
  </div>
@@ -95,8 +95,8 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
   <section class="card">
    <h2>The line, from AOI to the next process</h2>
    <div class="meta" id="fate"></div>
-   <div class="scroll"><svg id="line" viewBox="0 0 1200 400" style="min-width:940px;width:100%;display:block"></svg></div>
-   <div class="grid3" id="why"><p><b>Where the model runs</b>On an edge server next to the line. It reads the AOI's result export and scores each call; the AOI program and its thresholds stay as qualified, so the AOI keeps flagging the same calls.</p><p><b>Where release happens</b>At the gate before the manual inspection station: a released call is removed from the operator's list. A board skips the station only when all its calls are released, so most boards still pass the station, with fewer calls each. Released true defects are missed.</p><p><b>What closes the loop</b>The operator's verdicts, plus a 10 % audit of released calls, become labels for retraining every 14 days (new model and new threshold t).</p></div>
+   <div class="scroll"><svg id="line" viewBox="0 0 1200 470" style="min-width:940px;width:100%;display:block"></svg></div>
+   <div class="grid3" id="why"><p><b>Where the model runs</b>On an edge PC next to the line, with no inline connection to the conveyor. It reads the AOI's result export and scores each call; the AOI program and its thresholds stay as qualified, so the AOI keeps flagging the same calls.</p><p><b>Where release happens</b>At the gate before the manual inspection station: a released call is removed from the operator's list. A board skips the station only when all its calls are released, so most boards still pass the station, with fewer calls each. Released true defects are missed.</p><p><b>What closes the loop</b>The operator's verdicts, plus a 10 % audit of released calls, become labels for retraining every 14 days (new model and new threshold t).</p></div>
 
   </section>
   <div class="stage">
@@ -182,21 +182,48 @@ function buildChips(burst){
 }
 function fateOf(b){const rel=P.rtd[b]+P.rfc[b];if(rel===P.n[b])return P.rtd[b]?'bypass-esc':'bypass';return P.rtd[b]?'mis-esc':'mis'}
 function drawLine(T,b,t){
-  const f=fateOf(b),bp=f.startsWith('bypass'),on=k=>({a:1,p:1,g:1,byp:bp,mis:!bp,out:1})[k];
-  const N=x=>x.toLocaleString('en'),hot='var(--acc)',cold='var(--line)';
-  const box=(x,y,w,h,title,lines,k,fill)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill||'var(--bg)'}" stroke="${on(k)?'var(--ink)':'var(--line)'}" stroke-width="${on(k)?2:1}"/><text class="t" x="${x+12}" y="${y+24}"${fill?' style="fill:#fff"':''}>${title}</text>${lines.map((l,i)=>`<text x="${x+12}" y="${y+46+i*19}" class="${l[1]||'m'}"${fill?' style="fill:#e7f2ec"':''}>${l[0]}</text>`).join('')}</g>`;
-  const ar=(d,k)=>`<path d="${d}" fill="none" stroke="${on(k)?hot:cold}" stroke-width="${on(k)?3:2}" marker-end="url(#ah${on(k)?1:0})"/>`;
+  const f=fateOf(b),bp=f.startsWith('bypass');
+  const N=x=>x.toLocaleString('en');
+  const BL='#0a84c6',OR='#f07a1a',RD='#e03131',BD='#475569';
+  const on=k=>({a:1,d:1,g:1,byp:bp,mis:!bp,out:1,mes:1})[k];
+  const op=k=>on(k)?1:.3;
   const tw=D.seeds[S.seed].windows;let wi=0;tw.forEach((w,i)=>{if(D.bday[b]>=w.T)wi=i});
-  let o=`<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
-  o+=box(10,130,165,100,'Reflow → AOI',[[`${N(T.n)} calls`,'v'],[`on ${N(S.i+1)} boards`],['AOI program as is']],'a');
-  o+=box(190,130,160,100,'Data pipeline',[['AOI result export'],['70 measurements'],['+ 5 codes per call']],'p');
-  o+=box(380,120,230,120,'Model gate (edge server)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['release if s(x) < t'],[`${N(T.rM)} false calls released`]],'g','var(--mask)');
-  o+=box(650,10,275,80,'All calls released',[[`${N(T.byp)} boards skip (${(100*T.byp/(S.i+1)).toFixed(1)} %)`],[`${T.bypEsc} of them carry a missed defect`]],'byp');
-  o+=box(650,125,275,135,'Manual inspection station',[[`${N(T.opCalls)} calls checked`,'v'],[`without model: ${N(T.n)}`],[`${N(T.mis)} boards, ${N(T.conf)} defects confirmed`],[`${N(T.rM+T.mM)} calls released`]],'mis');
-  o+=box(955,110,235,125,'Next process (output)',[[`${N(S.i+1)} boards`,'v'],[`${T.esc} boards carry a missed defect`],[`${T.mM} missed of ${N(T.td)} true defects`],['ICT / FCT later, not in data']],'out');
-  o+=ar('M175 180H186','a')+ar('M350 180H376','p')+ar('M610 150C630 150 630 50 646 50','byp')+ar('M610 195H646','mis');
-  o+=ar('M925 50C945 50 945 140 951 140','byp')+ar('M925 180H951','mis')+'';
-  o+=`<path d="M740 262V375H500V244" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah0)"/><text x="485" y="300" class="m" text-anchor="end">labels: operator verdicts</text><text x="485" y="319" class="m" text-anchor="end">+ 10 % audit of released calls</text><text x="485" y="338" class="m" text-anchor="end">→ retrain every 14 days</text><text x="485" y="357" class="m" text-anchor="end">(new model, new t)</text>`;
+  const box=(x,y,w,h,title,lines,k,o2)=>{o2=o2||{};const dark=o2.fill;const tc=dark?' style="fill:#fff"':'',lc=dark?' style="fill:#e7f2ec"':'';
+    return `<g opacity="${op(k)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${o2.fill||'var(--bg)'}" stroke="${o2.stroke||'var(--ink)'}" stroke-width="2"/><text class="t" x="${x+12}" y="${y+24}"${tc}>${title}</text>${lines.map((l,i)=>`<text x="${x+12}" y="${y+46+i*19}" class="${l[1]||'m'}"${lc}>${l[0]}</text>`).join('')}</g>`};
+  const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+  const ar=(d,c,m,k,dash)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="7 5" ':''}opacity="${k===undefined?1:op(k)}" marker-end="url(#${m})"/>`;
+  const pill=(x,y,w,h,c,lines)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2>14?14:h/2}" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${lines.map((l,i)=>`<text x="${x+w/2}" y="${y+(lines.length>1?18:21)+i*17}" text-anchor="middle" style="fill:${c};font-weight:600">${l}</text>`).join('')}</g>`;
+  let o=`<defs>${mk('aB',BL)}${mk('aO',OR)}${mk('aR',RD)}${mk('aK',BD)}</defs>`;
+  // conveyor (boards) with bypass lane under the review station
+  o+=`<g stroke="${BD}" stroke-width="10" stroke-linecap="round" fill="none"><path d="M20 360H740" opacity=".9"/><path d="M740 360H960" opacity="${op('byp')}" stroke="${bp?'var(--acc)':BD}"/><path d="M960 360H1000" opacity=".9"/></g>`;
+  o+=`<g fill="var(--bg)">${[40,120,200,300,420,540,660,780,860,940].map(x=>`<circle cx="${x}" cy="360" r="3"/>`).join('')}</g>`;
+  // station feed in/out (boards that are not fully released)
+  o+=ar('M760 358V344',BD,'aK','mis')+ar('M940 344V358',BD,'aK','mis');
+  // machines
+  o+=box(20,240,130,100,'Reflow oven',[['solder joints'],['formed']],'a');
+  o+=box(190,240,150,100,'AOI',[[`${N(T.n)} calls`,'v'],[`on ${N(S.i+1)} boards`],['program as qualified']],'a');
+  o+=box(300,60,300,120,'Edge PC (model gate)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['CPU only, ≈ 0.02 s per board'],[`${N(T.rM)} false calls released`]],'g',{fill:'var(--mask)',stroke:BL});
+  o+=box(720,240,260,100,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`without model: ${N(T.n)}`],[`${N(T.mis)} boards at the station`]],'mis');
+  o+=box(930,30,260,100,'MES / traceability',[['model version, t and'],['decision per call'],['④ every decision logged']],'mes',{stroke:BL});
+  o+=box(1030,255,160,90,'Good boards',[['→ next process'],[`${T.mM} missed of ${N(T.td)}`],[`${T.esc} boards affected`]],'out',{stroke:'#16a37f'});
+  o+=box(1030,375,160,75,'Real defects',[['→ repair'],[`${N(T.conf)} confirmed`,'v']],'out',{stroke:BD});
+  // board exits
+  o+=ar('M1000 360C1015 360 1015 300 1026 300',BD,'aK','out')+ar('M1000 360C1015 360 1015 412 1026 412',BD,'aK','out');
+  // data (blue): AOI export -> edge PC only by data; edge -> station; edge & station -> MES
+  o+=ar('M265 240V120H296',BL,'aB','d');
+  o+=ar('M560 180V215H760V236',BL,'aB','mis');
+  o+=ar('M600 80H926',BL,'aB','mes');
+  o+=ar('M960 240V134',BL,'aB','mes');
+  o+=pill(45,150,210,30,BL,['① call data (AOI export)']);
+  o+=pill(575,200,150,30,BL,['② only calls with s ≥ t']);
+  o+=pill(690,65,150,30,BL,['④ log every decision']);
+  // retraining (orange)
+  o+=ar('M880 240V20H450V56',OR,'aO');
+  o+=pill(470,0,380,42,OR,['③ operator verdicts + 10 % audit of released calls','→ retrain every 14 days (new model, new t)']);
+  // fail-safe (red dashed)
+  o+=ar('M344 290H716',RD,'aR',undefined,true);
+  o+=pill(400,270,290,40,RD,['Fail-safe: edge PC down →','all calls go to the operator']);
+  o+=`<text x="520" y="425" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${bp?`All calls released: boards pass the station (${N(T.byp)} so far, ${(100*T.byp/(S.i+1)).toFixed(1)} %, ${T.bypEsc} with a missed defect)`:`${N(T.byp)} boards passed the station untouched (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect`}</text>`;
   $('line').innerHTML=o;
   const txt={bypass:'every call released, the board skips the station',
     'bypass-esc':'every call released, the board skips the station carrying a missed defect',
