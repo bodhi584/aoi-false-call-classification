@@ -192,40 +192,36 @@ function drawLine(T,b,t){
   const ar=(d,c,m,k,dash)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="7 5" ':''}opacity="${k===undefined?1:op(k)}" marker-end="url(#${m})"/>`;
   const pill=(x,y,w,h,c,lines)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2>14?14:h/2}" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${lines.map((l,i)=>`<text x="${x+w/2}" y="${y+(lines.length>1?18:21)+i*17}" text-anchor="middle" style="fill:${c};font-weight:600">${l}</text>`).join('')}</g>`;
   const pcb=(x,y,hi)=>`<g transform="translate(${x},${y})"><rect x="0" y="0" width="32" height="12" rx="2.2" fill="${hi?'var(--acc)':'var(--mask)'}" stroke="${hi?'#7f1d1d':'#064e3b'}" stroke-width="1"/><rect x="4" y="-3" width="6" height="3.5" rx=".8" fill="#1e293b"/><rect x="14" y="-4" width="7" height="4.5" rx=".8" fill="#0f172a"/><rect x="24" y="-2.5" width="4" height="3" rx=".6" fill="#475569"/><circle cx="6" cy="6" r="1.3" fill="#fbbf24"/><circle cx="13" cy="6" r="1.3" fill="#fbbf24"/><circle cx="20" cy="6" r="1.3" fill="#fbbf24"/><circle cx="26" cy="6" r="1.3" fill="#fbbf24"/></g>`;
-  let o=`<defs>${mk('aB',BL)}${mk('aO',OR)}${mk('aR',RD)}${mk('aK',BD)}${mk('aA','var(--acc)')}</defs>`;
-  // conveyor (boards) with visible bypass lane under the review station
-  o+=`<g stroke="${BD}" stroke-width="10" stroke-linecap="round" fill="none"><path d="M20 356H740" opacity=".9"/><path d="M740 356H960" opacity="${op('mis')}" stroke="${BD}"/><path d="M960 356H1000" opacity=".9"/></g>`;
+  let o=`<defs>${mk('aB',BL)}${mk('aO',OR)}${mk('aR',RD)}${mk('aK',BD)}</defs>`;
+  // conveyor (all boards go Reflow -> AOI -> Review station -> outputs)
+  o+=`<g stroke="${BD}" stroke-width="10" stroke-linecap="round" fill="none"><path d="M20 356H1000" opacity=".92"/></g>`;
   o+=`<g fill="var(--bg)">${[40,120,200,300,420,540,660,780,860,940].map(x=>`<circle cx="${x}" cy="356" r="3"/>`).join('')}</g>`;
-  // visible grey board bypass path (highlighted when current board skips review station)
-  o+=`<path d="M396 361V392Q396 404 408 404H994Q1006 404 1006 392V320Q1006 308 1018 308H1026" fill="none" stroke="${bp?'var(--acc)':BD}" stroke-width="${bp?6:4}" stroke-linecap="round" opacity="${bp?1:.62}" marker-end="url(#${bp?'aA':'aK'})"/>`;
-  // station feed in/out (boards that are not fully released)
-  o+=ar('M760 354V344',BD,'aK','mis')+ar('M940 344V354',BD,'aK','mis');
+  // station feed in/out
+  o+=ar('M760 354V344',BD,'aK','d')+ar('M940 344V354',BD,'aK','d');
   // machines
   o+=box(20,232,124,100,'Reflow oven',[['solder joints'],['formed']],'a');
   o+=box(190,232,150,100,'AOI',[[`${N(T.n)} calls`,'v'],[`on ${N(S.i+1)} boards`],['program as qualified']],'a');
   o+=box(410,56,380,130,'Edge PC (model gate)',[[`t = ${t.toFixed(3)}`,'v'],[`model ${wi+1} of 4, from day ${tw[wi].T}`],['CPU only, ≈ 0.02 s per board'],[`${N(T.rM)} false calls released`]],'g',{fill:'var(--mask)',stroke:BL})+`<rect x="410" y="56" width="380" height="130" rx="10" fill="none" stroke="${BL}" stroke-width="4"/>`;
-  o+=box(720,232,260,110,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`incl. ${N(T.aud)} audit calls`],[`without model: ${N(T.n)}`],[`${N(T.mis)} boards at the station`]],'mis');
+  o+=box(700,228,300,114,'Review station (operator)',[[`${N(T.opCalls)} calls checked`,'v'],[`incl. ${N(T.aud)} audit calls`],[`without model: ${N(T.n)}`],[`s < t pass auto · s ≥ t + 10 % audit → op`]],'d');
   o+=box(1030,252,160,90,'Good boards',[['→ next process'],[`${T.mM} missed of ${N(T.td)}`],[`${T.esc} boards affected`]],'out',{stroke:'#16a37f'});
   o+=box(1030,378,160,75,'Real defects',[['→ repair'],[`${N(T.conf)} confirmed`,'v']],'out',{stroke:BD});
-  // board icons: Reflow -> AOI, plus current board on bypass (highlighted) or entering Review station
+  // board icons on the main conveyor (every board enters Review station)
   o+=pcb(151,341,false);
-  o+=bp?pcb(662,389,true):pcb(614,341,false);
+  o+=pcb(526,341,bp);
   // board exits
   o+=ar('M1000 356C1015 356 1015 292 1026 292',BD,'aK','out')+ar('M1000 356C1015 356 1015 415 1026 415',BD,'aK','out');
-  // data (blue): AOI export -> edge PC; edge -> station; edge -> Good boards (no MES box)
+  // data (blue): AOI export -> edge PC; single return arrow edge PC -> Review station (no bypass, no MES)
   o+=ar('M265 232V121H406',BL,'aB','d');
-  o+=ar('M700 186V214H760V228',BL,'aB','mis');
-  o+=ar('M790 132H1110V248',BL,'aB','d');
+  o+=ar('M740 186V224',BL,'aB','d');
   o+=pill(45,148,210,30,BL,['① call data (AOI export)']);
-  o+=pill(480,192,212,42,BL,['② s ≥ t, plus a 10 % audit','sample of released calls']);
-  o+=pill(896,118,128,28,BL,['s < t: released']);
+  o+=pill(428,188,298,42,BL,['② release list: s < t released;','s ≥ t + 10 % audit → operator']);
   // retraining (orange)
-  o+=ar('M900 232V24H500V52',OR,'aO');
+  o+=ar('M900 228V24H500V52',OR,'aO');
   o+=pill(530,4,340,42,OR,['③ operator verdicts + 10 % audit of released calls','→ retrain every 14 days (new model, new t)']);
-  // fail-safe (red dashed, below bypass lane)
-  o+=`<path d="M265 342V464H840V347" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="6 5" opacity=".75" marker-end="url(#aR)"/>`;
-  o+=`<g opacity=".85" style="font-size:12px">${pill(440,444,230,40,RD,['Fail-safe: edge PC down →','all calls go to the operator'])}</g>`;
-  o+=`<text x="696" y="424" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${bp?`All calls released, none audited: board skips station (${N(T.byp)} so far, ${(100*T.byp/(S.i+1)).toFixed(1)} %, ${T.bypEsc} with a missed defect)`:`${N(T.byp)} boards skipped the station (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect`}</text>`;
+  // fail-safe (red dashed, side path below conveyor)
+  o+=`<path d="M265 342V454H840V347" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="6 5" opacity=".75" marker-end="url(#aR)"/>`;
+  o+=`<g opacity=".85" style="font-size:12px">${pill(440,434,230,40,RD,['Fail-safe: edge PC down →','all calls go to the operator'])}</g>`;
+  o+=`<text x="556" y="392" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${N(T.byp)} boards released at the station without operator check (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect</text>`;
   $('line').innerHTML=o;
   const txt={bypass:'every call released and none audited, the board skips the station',
     'bypass-esc':'every call released and none audited, the board skips the station carrying a missed defect',
