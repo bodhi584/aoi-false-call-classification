@@ -1,4 +1,4 @@
-"""Step 2 of 2: pack the exported replay into docs/line_sim/replay.json for the web line simulation."""
+"""Step 2 of 2: pack the exported replay (seed 0, incl. 10 % audit) into docs/line_sim_model/replay.json."""
 import json, base64, os, numpy as np, pandas as pd
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; TMP = ROOT / "results" / "line_sim_tmp"
@@ -17,12 +17,14 @@ out={"n":N,"boards":B,"ucl":meta["phase1"]["c-chart"],"cl":meta["phase1"]["centr
  "bstart":b64(starts.astype(np.uint32)),"bday":b64(day[starts].astype(np.uint8)),"bsec":b64(sec[starts].astype(np.uint32)),
  "y":b64(y.astype(np.uint8)),"comp":b64(comp.astype(np.uint8)),"seeds":[]}
 summ=[]
-for s in range(5):
-    z=np.load(TMP / f"seed{s}.npz"); rel=z["rel"]; new=z["new"]; sc=z["score"]
+for entry in meta["seeds"]:
+    s=entry["seed"]
+    z=np.load(TMP / f"seed{s}.npz"); rel=z["rel"]; aud=z["aud"]; new=z["new"]; sc=z["score"]
     assert not np.isnan(sc).any()
+    assert not (aud & ~rel).any(), "audit flag set on non-released call"
     q=np.clip(np.round(255*(np.log10(np.maximum(sc,1e-4))+4)/4),0,255).astype(np.uint8)
-    wins=meta["seeds"][s]["windows"]
-    out["seeds"].append({"seed":s,"rel":b64(rel.astype(np.uint8)),"score":b64(q),"windows":wins})
+    wins=entry["windows"]
+    out["seeds"].append({"seed":s,"rel":b64(rel.astype(np.uint8)),"aud":b64(aud.astype(np.uint8)),"score":b64(q),"windows":wins})
     td=y==1
     r={}
     for name,R_ in (("model",rel),("spc",new)):
@@ -30,12 +32,9 @@ for s in range(5):
         dm=(d.miss/d.td.replace(0,np.nan)*100).fillna(0)
         r[name]=dict(missed=100*(R_&td).sum()/td.sum(), released=100*(R_&~td).sum()/(~td).sum(), days_over=sorted(dm[dm>1].index.tolist()))
     r["manual_extra"]=100*(rel&~new).sum()/N
+    r["audit_calls"]=int(aud.sum())
     summ.append(r); print(s,r)
-print("mean model", np.mean([r["model"]["missed"] for r in summ]), np.mean([r["model"]["released"] for r in summ]))
-print("mean spc", np.mean([r["spc"]["missed"] for r in summ]), np.mean([r["spc"]["released"] for r in summ]))
-print("days over any seed model", sorted(set(sum([r["model"]["days_over"] for r in summ],[]))))
-print("days over any seed spc", sorted(set(sum([r["spc"]["days_over"] for r in summ],[]))))
 out["summary"]=summ
-OUT = ROOT / "docs" / "line_sim" / "replay.json"
+OUT = ROOT / "docs" / "line_sim_model" / "replay.json"
 json.dump(out, open(OUT, "w"))
 print(os.path.getsize(OUT)/1e6, "MB")
