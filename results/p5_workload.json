@@ -1,6 +1,5 @@
 {
  "sec_per_call": 20,
- "sec_per_board": 10,
  "audit": 0.1,
  "days": 38,
  "per_day_mean": {
@@ -255,31 +254,31 @@
  "sensitivity": [
   {
    "sec_per_call": 5,
-   "hours_before": 9.350548245614036,
-   "hours_after": 7.742646198830408,
-   "saved_per_day": 1.607902046783626,
-   "shifts_8h_per_day": 0.20098775584795325
+   "hours_before": 8.045942982456141,
+   "hours_after": 6.463362573099415,
+   "saved_per_day": 1.582580409356725,
+   "shifts_8h_per_day": 0.19782255116959063
   },
   {
    "sec_per_call": 20,
-   "hours_before": 33.48837719298245,
-   "hours_after": 27.13273391812865,
-   "saved_per_day": 6.355643274853801,
-   "shifts_8h_per_day": 0.7944554093567251
+   "hours_before": 32.183771929824566,
+   "hours_after": 25.85345029239766,
+   "saved_per_day": 6.3303216374269,
+   "shifts_8h_per_day": 0.7912902046783625
   },
   {
    "sec_per_call": 45,
-   "hours_before": 73.71809210526315,
-   "hours_after": 59.44954678362573,
-   "saved_per_day": 14.268545321637422,
-   "shifts_8h_per_day": 1.7835681652046778
+   "hours_before": 72.41348684210526,
+   "hours_after": 58.170263157894745,
+   "saved_per_day": 14.243223684210522,
+   "shifts_8h_per_day": 1.7804029605263152
   },
   {
    "sec_per_call": 60,
-   "hours_before": 97.85592105263159,
-   "hours_after": 78.83963450292399,
-   "saved_per_day": 19.016286549707605,
-   "shifts_8h_per_day": 2.3770358187134506
+   "hours_before": 96.55131578947366,
+   "hours_after": 77.560350877193,
+   "saved_per_day": 18.990964912280702,
+   "shifts_8h_per_day": 2.373870614035088
   }
  ],
  "model_only": {
@@ -535,31 +534,31 @@
   "sensitivity": [
    {
     "sec_per_call": 5,
-    "hours_before": 9.350548245614036,
-    "hours_after": 7.706513157894736,
-    "saved_per_day": 1.6440350877192984,
-    "shifts_8h_per_day": 0.2055043859649123
+    "hours_before": 8.045942982456141,
+    "hours_after": 6.427229532163743,
+    "saved_per_day": 1.6187134502923979,
+    "shifts_8h_per_day": 0.20233918128654974
    },
    {
     "sec_per_call": 20,
-    "hours_before": 33.48837719298245,
-    "hours_after": 26.988201754385965,
-    "saved_per_day": 6.500175438596492,
-    "shifts_8h_per_day": 0.8125219298245615
+    "hours_before": 32.183771929824566,
+    "hours_after": 25.70891812865497,
+    "saved_per_day": 6.4748538011695915,
+    "shifts_8h_per_day": 0.8093567251461989
    },
    {
     "sec_per_call": 45,
-    "hours_before": 73.71809210526315,
-    "hours_after": 59.124349415204684,
-    "saved_per_day": 14.593742690058482,
-    "shifts_8h_per_day": 1.8242178362573103
+    "hours_before": 72.41348684210526,
+    "hours_after": 57.84506578947368,
+    "saved_per_day": 14.568421052631583,
+    "shifts_8h_per_day": 1.821052631578948
    },
    {
     "sec_per_call": 60,
-    "hours_before": 97.85592105263159,
-    "hours_after": 78.4060380116959,
-    "saved_per_day": 19.449883040935667,
-    "shifts_8h_per_day": 2.4312353801169584
+    "hours_before": 96.55131578947366,
+    "hours_after": 77.12675438596492,
+    "saved_per_day": 19.42456140350877,
+    "shifts_8h_per_day": 2.428070175438596
    }
   ]
  }
