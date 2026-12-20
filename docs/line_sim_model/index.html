@@ -312,10 +312,10 @@ function drawLine(T,b,t){
 }
 function drawWork(day){
   const c=+$('cs').value,ds=D.days,hr=C=>C*c/3600;
-  let H0=0,H1=0,full=0,sv=0;const cur=D.bday[S.i];
-  for(const d of ds){const x=day[d];if(!x)continue;const a=hr(x.C0),b=hr(x.C1);H0+=a;H1+=b;if(d!==cur||S.i===D.boards-1){full++;sv+=a-b}}
-  const per=full?sv/full:0,k=[['Review hours so far',`${H1.toFixed(0)} h`,`${H0.toFixed(0)} h`,`saved ${(H0-H1).toFixed(0)} h (${H0?(100*(1-H1/H0)).toFixed(0):0} %)`],
-   ['Saved per production day',`${per.toFixed(1)} h`,'',`over ${full} complete day${full===1?'':'s'} (${(full?H0/full:0).toFixed(1)} → ${(full?H1/full:0).toFixed(1)} h/day)`],
+  let H0=0,H1=0,full=0,sv=0,F0=0,F1=0;const cur=D.bday[S.i];
+  for(const d of ds){const x=day[d];if(!x)continue;const a=hr(x.C0),b=hr(x.C1);H0+=a;H1+=b;if(d!==cur||S.i===D.boards-1){full++;sv+=a-b;F0+=a;F1+=b}}
+  const per=full?sv/full:0,nd=Object.keys(day).length,end=S.i===D.boards-1,k=[[end?`Review hours, total over all ${ds.length} days`:`Review hours so far (${nd} of ${ds.length} days)`,`${H1.toFixed(0)} h`,`${H0.toFixed(0)} h`,`saved ${(H0-H1).toFixed(0)} h (${H0?(100*(1-H1/H0)).toFixed(0):0} %)${end?'':`, cumulative up to day ${cur}`}`],
+   ['Saved per production day',`${per.toFixed(1)} h`,'',`over ${full} complete day${full===1?'':'s'} (${(full?F0/full:0).toFixed(1)} → ${(full?F1/full:0).toFixed(1)} h/day)`],
    ['Operator shifts saved per day',per?(per/8).toFixed(2):'0','',`8 h shifts, at ${c} s per call`]];
   $('wk').innerHTML=k.map(([a,v,m,s])=>`<div class="kpi"><b>${a}</b><span class="num">${v}${m?` <s>was ${m}</s>`:''}</span><small>${s}</small></div>`).join('');
   const sv_=$('wkS'),W=sv_.clientWidth,H=sv_.clientHeight,L=44,Rr=10,T=10,B=28,n=ds.length;
