@@ -43,7 +43,13 @@ input[type=range]{width:100%;accent-color:var(--mask);height:44px;margin:0}
 .meta span b{color:var(--ink);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.verdict{font-weight:600;min-height:1.5em}
+.verdict{font-weight:600;min-height:3.3em}
+.step{min-height:212px}
+#bmeta,#fate{min-height:22px}
+@media(max-width:1100px){.step{min-height:190px}}
+@media(max-width:600px){.step{min-height:0}.step small{min-height:4.3em}#bmeta{min-height:75px}#fate{min-height:66px}#boardSum{min-height:84px}}
+.callsBox{height:410px;overflow-y:auto}
+.calls td{white-space:nowrap}
 #line text{font:13px Inter,sans-serif;fill:var(--ink);stroke:none}#line .t{font:600 15px 'Space Grotesk',sans-serif}#line .m{fill:var(--mute)}#line .v{font:600 16px 'Space Grotesk',sans-serif}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -113,7 +119,7 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
      <p class="verdict" id="verdict"></p>
     </div>
     <div>
-     <div class="scroll"><table class="calls" id="calls"></table></div>
+     <div class="scroll callsBox"><table class="calls" id="calls"></table></div>
      <p class="note" style="margin-top:8px"><b>Score s</b>: share of the 300 trees of the random forest that vote "true defect" for this call (0 to 1). <b>Threshold t</b>: set at every retraining (every 14 days) from the latest 500 confirmed true defects, so that with 95 % confidence at most 1 % of true defects score below t. Released calls are drawn for the 10 % audit at random.</p>
     </div>
    </div>
@@ -253,7 +259,7 @@ function drawCalls(b,t){
   for(let j=D.bstart[b],e=bend(b);j<e;j++)rows.push({q:s.score[j],c:D.comp[j],y:D.y[j],r:s.rel[j],a:s.aud[j]});
   rows.forEach((r,i)=>r.i=i+1);rows.sort((a,b)=>b.q-a.q||a.r-b.r);
   let cut=rows.findIndex(r=>r.r);if(cut<0)cut=rows.length;
-  const lo=Math.max(0,cut-6),hi=Math.min(rows.length,cut+6);
+  const lo=Math.max(0,cut-4),hi=Math.min(rows.length,cut+4);
   const dec=r=>!r.r?['to operator','var(--op)']:r.a?['released, audit → operator','var(--op)']:['released, no check','var(--mask)'];
   const tru=r=>r.y?(r.r&&!r.a?['true defect: missed','var(--miss)']:['true defect','var(--conf)']):['false call','var(--mute)'];
   let o=`<tr><th>call</th><th>component</th><th>score s</th><th>decision</th><th>truth (label)</th></tr>`;
