@@ -96,7 +96,7 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
    <h2>The line, from AOI to the next process</h2>
    <div class="meta" id="fate"></div>
    <div class="scroll"><svg id="line" viewBox="0 0 1200 470" style="min-width:940px;width:100%;display:block"></svg></div>
-   <div class="grid3" id="why"><p><b>Where the model runs</b>On an edge PC next to the line, with no inline connection to the conveyor. It reads the AOI's result export and scores each call; the AOI program and its thresholds stay as qualified, so the AOI keeps flagging the same calls.</p><p><b>Where release happens</b>At the gate before the manual inspection station: a released call is removed from the operator's list. A board skips the station only when all its calls are released, so most boards still pass the station, with fewer calls each. Released true defects are missed.</p><p><b>What closes the loop</b>The operator's verdicts, plus a 10 % audit of released calls, become labels for retraining every 14 days (new model and new threshold t).</p></div>
+   <div class="grid3" id="why"><p><b>Where the model runs</b>On an edge PC next to the line, with no inline connection to the conveyor. It reads the AOI's result export and scores each call; the AOI program and its thresholds stay as qualified, so the AOI keeps flagging the same calls.</p><p><b>Where release happens</b>The edge PC splits the calls: a released call (s &lt; t) is removed from the operator's list and its board goes on to the next process; calls with s ≥ t, plus a 10 % audit sample of released calls, go to the review station. A board skips the station only when all its calls are released, so most boards still pass the station, with fewer calls each. Released true defects are missed.</p><p><b>What closes the loop</b>The operator's verdicts, plus a 10 % audit of released calls, become labels for retraining every 14 days (new model and new threshold t).</p></div>
 
   </section>
   <div class="stage">
@@ -213,16 +213,18 @@ function drawLine(T,b,t){
   o+=ar('M265 240V125H406',BL,'aB','d');
   o+=ar('M700 180V218H760V236',BL,'aB','mis');
   o+=ar('M790 90H926',BL,'aB','mes');
-  o+=ar('M960 240V134',BL,'aB','mes');
+  o+=ar('M970 240V134',BL,'aB','mes');
+  o+=ar('M790 150H1110V251',BL,'aB','d');
   o+=pill(45,150,210,30,BL,['① call data (AOI export)']);
-  o+=pill(535,203,150,30,BL,['② only calls with s ≥ t']);
+  o+=pill(480,186,212,42,BL,['② s ≥ t, plus a 10 % audit','sample of released calls']);
+  o+=pill(982,136,126,28,BL,['s < t: released']);
   // retraining (orange)
   o+=ar('M900 240V20H500V46',OR,'aO');
   o+=pill(530,0,340,42,OR,['③ operator verdicts + 10 % audit of released calls','→ retrain every 14 days (new model, new t)']);
   // fail-safe (red dashed)
-  o+=`<path d="M344 295H716" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="6 5" opacity=".75" marker-end="url(#aR)"/>`;
-  o+=`<g opacity=".85" style="font-size:12px">${pill(430,275,230,40,RD,['Fail-safe: edge PC down →','all calls go to the operator'])}</g>`;
-  o+=`<text x="520" y="425" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${bp?`All calls released: boards pass the station (${N(T.byp)} so far, ${(100*T.byp/(S.i+1)).toFixed(1)} %, ${T.bypEsc} with a missed defect)`:`${N(T.byp)} boards passed the station untouched (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect`}</text>`;
+  o+=`<path d="M265 345V448H840V347" fill="none" stroke="${RD}" stroke-width="2" stroke-dasharray="6 5" opacity=".75" marker-end="url(#aR)"/>`;
+  o+=`<g opacity=".85" style="font-size:12px">${pill(440,428,230,40,RD,['Fail-safe: edge PC down →','all calls go to the operator'])}</g>`;
+  o+=`<text x="520" y="398" text-anchor="middle" style="fill:${bp?'var(--acc)':'var(--mute)'};font-weight:600">${bp?`All calls released: boards pass the station (${N(T.byp)} so far, ${(100*T.byp/(S.i+1)).toFixed(1)} %, ${T.bypEsc} with a missed defect)`:`${N(T.byp)} boards passed the station untouched (${(100*T.byp/(S.i+1)).toFixed(1)} %), ${T.bypEsc} with a missed defect`}</text>`;
   $('line').innerHTML=o;
   const txt={bypass:'every call released, the board skips the station',
     'bypass-esc':'every call released, the board skips the station carrying a missed defect',
