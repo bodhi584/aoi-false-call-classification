@@ -33,12 +33,19 @@ This document is the team's base for P4 (8 Dec) and P5 (22 Dec). It tells the st
 
 **Over periods and the whole test half** [P5-1], [P5-2], [P5-3]:
 
-| | ours (frozen model) | [7] BRFC2 |
+Comparison with [7] always on the same five slices of [7] (per slice: ours = mean of 5 seeds, [7] = Table IV, mean of 10 runs):
+
+| per slice of [7] | ours (frozen model) | [7] BRFC2 |
 |---|---|---|
-| true defects missed | **1.29 %** (0.70–1.95) | 5.3–9.4 % per slice |
-| false calls released | **22.7 %** (19.2–25.5) | 41.5–78.0 % per slice |
-| recall | 0.987 | — |
-| periods with missed ≤ 1 % (mean of seeds) | 2 of 3; period 2 (burst of day 119) 2.23 %, all 5 seeds above 1 % | — |
+| true defects missed | **0.0–2.5 %** | 5.3–9.4 % |
+| false calls released | **4.7–31.3 %** | 41.5–78.0 % |
+
+Our whole test half (one number per seed; not compared with [7], whose numbers are per slice): missed **1.29 %** (0.70–1.95), released **22.7 %** (19.2–25.5).
+
+| whole test half | ours (frozen model) |
+|---|---|
+| recall | 0.987 |
+| periods with missed ≤ 1 % (mean of seeds) | 2 of 3; period 2 (burst of day 119) 2.23 %, all 5 seeds above 1 % |
 
 - About **1,300 false calls fewer to check per production day**, about **one missed true defect per day** [C1].
 - **What is fixed and what changes.** The rule is fixed in P4 (BRF, 14-day retraining, latest 500 true defects, t = 2nd-lowest score). The number t is recomputed at every retraining: 0.071 → 0.085 → 0.055 → 0.031 on the test half [P5-4], [P5-5].
@@ -462,7 +469,7 @@ Declared comparison after the final test: the same forest and data, only the ret
 
 - **Retraining matters on unseen data.** Without retraining the miss rate rises over time (period 3: 2.4–4.1 %), because the forest never learns the new component mix. Retraining every 14 days halves the misses at about the same release.
 - **The Neyman–Pearson rule matters.** Rules that are not built for a bound (plain quantile, [7]'s threshold, 0.5 cut) release more only because they also release true defects.
-- **The result matches [7]:** with their threshold on our system, the miss rate (about 8 %) is in the range [7] reports (5.3–9.4 %).
+- **The threshold rule is what makes the difference:** with the threshold of [7] on our own forest and retraining, the miss rate rises to 8.01 % (whole test half). This baseline was not evaluated per slice, so it is not set against the per-slice numbers of [7]; the comparison with [7] is P5-2.
 
 ![Baselines](img/p5/6_baselines.png)
 
