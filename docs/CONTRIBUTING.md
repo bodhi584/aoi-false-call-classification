@@ -21,7 +21,7 @@ The data are **not** stored in the repository (licence CC BY-NC 3.0). The downlo
 
 1. Open your issue and read the steps and the *Done when* line.
 2. Create a branch with the issue number: `git checkout -b 12-test-plan`
-3. Save your files where the issue says (`docs/`, `docs/img/`, `notebooks/`, `tests/`).
+3. Save your files where the issue says (`docs/`, `docs/img/`, `tests/`).
 4. Push and open a pull request that says `Closes #12`.
 
 ```bash
