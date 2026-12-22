@@ -1,6 +1,6 @@
 # How to work on this project (Team 1)
 
-Each task is a GitHub issue with steps, a deliverable and a due date: see [issues](../../issues), grouped by [milestone](../../milestones) (P2 … Final).
+Each task is a GitHub issue with steps, a deliverable and a due date: see [issues](https://github.com/bodhi584/aoi-false-call-classification/issues), grouped by [milestone](https://github.com/bodhi584/aoi-false-call-classification/milestones) (P2 … Final).
 
 ## 1. Set up (once, about 15 minutes)
 

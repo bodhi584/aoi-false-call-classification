@@ -95,7 +95,7 @@ python scripts/demo.py         # one day of alarms -> frozen system -> decisions
 python -m pytest -q            # unit tests
 ```
 
-The data are downloaded from [Mendeley Data](https://data.mendeley.com/datasets/99jzmh9658/2) and checked by SHA-256; they are not stored here (CC BY-NC 3.0). To work on the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
+The data are downloaded from [Mendeley Data](https://data.mendeley.com/datasets/99jzmh9658/2) and checked by SHA-256; they are not stored here (CC BY-NC 3.0). To work on the project, see [CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
 ## References and licence
 
