@@ -191,6 +191,7 @@ def simulate(X, y, cal_day, n_dev, *, start_day, interval, window, m, rule, audi
     records, model, t, skipped = [], None, None, False
     T = start_day
     while T <= last:
+        # ---- Step 1: at the start of each window, retrain on all labels known so far
         if not records or interval is not None:                   # (re)train at T
             hist = idx[((cal_day[:n_dev] < T) | (idx < first_row)) & known]   # labelled history before T
             td = hist[y[hist] == 1]
@@ -215,6 +216,7 @@ def simulate(X, y, cal_day, n_dev, *, start_day, interval, window, m, rule, audi
             elif groups is not None:
                 t = group_thresholds(model, X, td, groups, cal_day, m, cap, rule)
             elif (rule.startswith("np") or rule == "plain"):
+                # ---- Step 2: score the held-out threshold set with the new forest and set t
                 thr_scores = model.predict_proba(X[thr_set])[:, 1]
                 t = threshold(thr_scores, rule)
                 if out_thr is not None:
@@ -223,6 +225,7 @@ def simulate(X, y, cal_day, n_dev, *, start_day, interval, window, m, rule, audi
                 t = cv_threshold(X[train], y[train], seed, forest=forest)
             else:
                 t = 0.5                                            # classical: defect if s(x) >= 0.5
+        # ---- Step 3: the calls of this window are scored one by one; score < t -> released
         chk = idx[(cal_day[:n_dev] >= T) & (cal_day[:n_dev] < T + step) & (idx >= first_row)]
         if len(chk):
             if model is None:

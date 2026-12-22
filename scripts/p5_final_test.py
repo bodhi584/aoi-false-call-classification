@@ -21,8 +21,18 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from p4_sim import load, periods, simulate  # noqa: E402
 
+# ---- The frozen system (fixed in P4, not changed for the test) ----
+# interval 14: retrain every 14 calendar days; window None: train on all labelled history;
+# m 500: threshold set = latest 500 labelled true defects (held out from training);
+# rule "np": t = 2nd-lowest score of those 500 (Neyman-Pearson, <= 1 % missed with 95 % confidence);
+# audit 0.1: 10 % of the released calls are still checked by the operator and come back as labels.
 SYSTEM = {"interval": 14, "window": None, "m": 500, "rule": "np", "audit": 0.1}
+# Balanced random forest: 300 trees, sqrt of the features per split, at least 5 rows per leaf,
+# every tree trained on equal numbers of true defects and false calls.
 FOREST = {"n_estimators": 300, "max_features": "sqrt", "min_samples_leaf": 5, "sampling_strategy": "all"}
+# 5 runs = 5 simulated productions of the same test half. Only the random parts differ
+# (the forest's sampling and which released calls are audited); data, rule and schedule are the same.
+# Seed 0 is the production run shown on slides 6-7 and in the line demo.
 SEEDS = range(5)
 OUT = Path("results/p5_final_test.json")
 # [7], Sect. VI, Table IV, model BRFC2: missed % and released % per evaluation slice (mean of 10 runs)
@@ -42,17 +52,27 @@ def metrics(y, rel):
 
 
 def main(path="data/dataset.csv"):
+    # ---- Data: the full file; rows before n_dev = development half (labelled history),
+    # rows from n_dev on = test half (never seen before, checked in time order)
     X, y, cal_day, n_dev = load(path)
     n = len(y)
     start = int(cal_day[n_dev])
     m_test = n - n_dev
+    # ---- The 5 slices of [7]: the test half cut into 5 equal chronological row blocks,
+    # exactly as in [7], so our per-slice numbers compare one-to-one with [7], Table IV
     slices = [(n_dev + int(i * 0.2 * m_test), n_dev + int((i + 1) * 0.2 * m_test)) for i in range(5)]
     res = {"system": SYSTEM, "forest": FOREST, "start_day": start, "first_row": n_dev, "n_rows": n,
            "slices": slices, "ref7_brfc2": REF7, "runs": []}
+    # ---- One simulated production per seed
     for seed in SEEDS:
-        rel = np.zeros(n, bool)
+        rel = np.zeros(n, bool)                    # filled by simulate(): True = call released (not sent to operator)
+        # simulate() (src/p4_sim.py) walks through the test half in 14-day windows: at each window start it
+        # retrains the forest, recomputes t from the latest 500 true defects, scores every call of the window,
+        # releases calls with score < t, and feeds back the operator labels plus the 10 % audit.
         rec = simulate(X, y, cal_day, n_dev, start_day=start, seed=seed, n_end=n, first_row=n_dev,
                        forest=FOREST, out_rel=rel, **SYSTEM)
+        # ---- Results of this run: per 14-day window, per period (>= 299 true defects),
+        # per slice of [7], and for the whole test half
         run = {"seed": seed, "windows": rec,
                "periods": [metrics_from_counts(p) for p in periods(rec)],
                "slices": [metrics(y[a:b], rel[a:b]) for a, b in slices],
