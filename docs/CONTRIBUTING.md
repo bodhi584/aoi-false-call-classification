@@ -1,6 +1,6 @@
 # How to work on this project (Team 1)
 
-Each task is a GitHub issue with steps, a deliverable and a due date: see [issues](../../issues), grouped by [milestone](../../milestones) (P2 … Final).
+Each task is a GitHub issue with steps, a deliverable and a due date: see [issues](https://github.com/bodhi584/aoi-false-call-classification/issues), grouped by [milestone](https://github.com/bodhi584/aoi-false-call-classification/milestones) (P2 … Final).
 
 ## 1. Set up (once, about 15 minutes)
 
@@ -21,7 +21,7 @@ The data are **not** stored in the repository (licence CC BY-NC 3.0). The downlo
 
 1. Open your issue and read the steps and the *Done when* line.
 2. Create a branch with the issue number: `git checkout -b 12-test-plan`
-3. Save your files where the issue says (`docs/`, `docs/img/`, `notebooks/`, `tests/`).
+3. Save your files where the issue says (`docs/`, `docs/img/`, `tests/`).
 4. Push and open a pull request that says `Closes #12`.
 
 ```bash
@@ -36,6 +36,6 @@ No Git? Use **Add file → Upload files** on GitHub, choose *Create a new branch
 
 - English only, short sentences, the terms from the README (binary classification, true defect, false call, recall, specificity).
 - Every number comes from a result file in `results/` or a cited source.
-- **Keep code simple.** Plain functions, short files, one comment per step, standard scikit-learn and pandas calls only. Every team member must be able to explain every line to the lecturer. How the existing code works: [`docs/code_walkthrough.md`](docs/code_walkthrough.md).
+- **Keep code simple.** Plain functions, short files, one comment per step, standard scikit-learn and pandas calls only. Every team member must be able to explain every line to the lecturer.
 - Tools from the lecture (p. 22): Python, pandas, scikit-learn, matplotlib, Jupyter.
 - Questions: comment on the issue.
