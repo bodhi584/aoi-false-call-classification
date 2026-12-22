@@ -700,4 +700,4 @@ python reproduce.py --full        # all experiments from scratch, then a compari
 - [12] concept drift survey.
 - [14] Tong et al. (2018), Neyman–Pearson classification.
 
-Full entries are in the P3 references slide and [`docs/literature_report.pdf`](literature_report.pdf).
+Full entries are in the P3 references slide and [`docs/literature_report.pdf`](milestones/literature_report.pdf).

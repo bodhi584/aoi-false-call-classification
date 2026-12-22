@@ -32,4 +32,4 @@ After (one 0/1 column per category):
 Why: type 4 is not "more" than type 2. Read as numbers, the model could treat the categories as amounts.
 As 0/1 columns, it can ask directly: "is this joint of type 2?"
 
-Counts: all 440,274 rows of the data set. The coding is done in [`scripts/replicate_pfab2025.py`](../scripts/replicate_pfab2025.py) (one-hot encoding, lines 58–59).
+Counts: all 440,274 rows of the data set. The coding is done in [`scripts/replicate_pfab2025.py`](../../scripts/replicate_pfab2025.py) (one-hot encoding, lines 58–59).

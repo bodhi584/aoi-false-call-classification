@@ -2,13 +2,13 @@
 
 **Style: detailed slides, simple talk.** Each slide carries the figure plus the full numbers (with table IDs), so any question can be answered by pointing at it. The talk is 2–3 sentences per slide.
 Part 1 (Alejandro) ends with the data split; part 3 (Meron) starts with the tuning curves.
-Every number is in [`results_tables.md`](results_tables.md).
+Every number is in [`results_tables.md`](../results_tables.md).
 
 ---
 
 ## Slide 5 · No single measurement predicts a defect; the component code does
 
-**Left: figure** [`img/rca/association_strength.png`](img/rca/association_strength.png)
+**Left: figure** [`../img/rca/association_strength.png`](../img/rca/association_strength.png)
 
 **Right: three small tables**
 
@@ -76,7 +76,7 @@ Every number is in [`results_tables.md`](results_tables.md).
 
 ## Slide 7 · Only the balanced random forest with the Neyman–Pearson threshold keeps 1 %
 
-**Figure (full width):** [`img/slides_p4/part2_model_threshold.png`](img/slides_p4/part2_model_threshold.png). Each bar is labelled with worst missed % and released %.
+**Figure (full width):** [`../img/slides_p4/part2_model_threshold.png`](../img/slides_p4/part2_model_threshold.png). Each bar is labelled with worst missed % and released %.
 
 **Below: one line each**
 - Same system, only the model changes [P4-9]: BRF 0.9 % · weighted RF 1.8 % · RF 3.2 % · logistic regression 3.2 % · XGBoost 20.0 % · neural network 32.0 %
@@ -93,9 +93,9 @@ Every number is in [`results_tables.md`](results_tables.md).
 
 | backup | figure | answers |
 |---|---|---|
-| B-2a Bursts by component | `img/rca/bursts_by_component.png` | "What is the root cause?" |
-| B-2b Model comparison in detail | `img/evidence/1_model.png` | "Show all model variants" |
-| B-2c Threshold rules in detail | `img/evidence/2_threshold.png` | "Show all threshold rules" |
+| B-2a Bursts by component | `../img/rca/bursts_by_component.png` | "What is the root cause?" |
+| B-2b Model comparison in detail | `../img/evidence/1_model.png` | "Show all model variants" |
+| B-2c Threshold rules in detail | `../img/evidence/2_threshold.png` | "Show all threshold rules" |
 | B-2d Neyman–Pearson rule | formula k = max{r : Binom(r−1; m, 0.01) ≤ 0.05}, m = 500 → k = 2 [D3] | "How does the threshold work?" |
 
 ## More questions on part 2, with short answers
