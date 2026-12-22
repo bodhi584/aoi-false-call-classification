@@ -1,6 +1,6 @@
 # AOI false-call release: how the final model was chosen (P4) and how it did on unseen data (P5)
 
-Team 1 · Intelligent Systems in Production · THD · status 9 Dec 2026
+Team 1 · Intelligent Systems in Production · THD · status 22 Dec 2026 (P5)
 
 This document is the team's base for P4 (8 Dec) and P5 (22 Dec). It tells the story from the requirement to the frozen model, gives the data behind every decision, the final test on unseen data, and answers the questions we expect. **Sections 1–5 and 6–7 (P4) use the development half only (data days 1–64). The section "P5" is the final test of the frozen model on the test half (days 64–101), run once, and its analysis.** Every number comes from [`docs/results_tables.md`](results_tables.md), which `scripts/make_results_tables.py` generates from the result files in [`results/`](../results). Table IDs in brackets (for example **[P4-4]**) point to that file.
 
@@ -48,10 +48,10 @@ Our whole test half (one number per seed; not compared with [7], whose numbers a
 | periods with missed ≤ 1 % (mean of seeds) | 2 of 3; period 2 (burst of day 119) 2.23 %, all 5 seeds above 1 % |
 
 - About **1,300 false calls fewer to check per production day**, about **one missed true defect per day** [C1].
-- **What is fixed and what changes.** The rule is fixed in P4 (BRF, 14-day retraining, latest 500 true defects, t = 2nd-lowest score). The number t is recomputed at every retraining: 0.071 → 0.085 → 0.055 → 0.031 on the test half [P5-4], [P5-5].
+- **What is fixed and what changes.** The rule is fixed in P4 (BRF, 14-day retraining, latest 500 true defects, t = 2nd-lowest score). The number t is recomputed at every retraining: 0.071 → 0.085 → 0.055 → 0.031 on the test half (mean of 5 seeds; the single production run, seed 0, has 0.067 → 0.084 → 0.054 → 0.031) [P5-4], [P5-5].
 - **Where it fails.** The misses fall on burst days, and on component codes with few earlier true defects (codes 1, 12, 52, 8), not on the burst component itself [P5-7]. The next retraining recovers.
 - **Baselines on the same data** [P5-6]: without retraining 2.24 % missed; with the plain 1 % quantile 4.25 %; with the threshold of [7] 8.01 %. Only the frozen system stays near 1 %.
-- **Application simulation (not part of the model): SPC on the line** [P5-11], [P5-13]. The model alone is not usable by the production requirement (no day above 1 %; it fails on 7 of 38 days). One chart point per inspected board (operator-confirmed true defects, UCL from Phase I); an alarm sends the whole board to the operator. Fixed on the development half, run once on the test half: **missed 0.22 %, all periods ≤ 1 % (worst 0.71 %), released 22.2 %**. Days above 1 %: 7 → 3 of 38 (the remaining three have 30–73 true defects). A chart with one point per 10 minutes did not help (1.25 %), because the worst hour was a single board.
+- **Production run (single run, seed 0)** [P5.10], [P5.11]: 21.7 % of the false calls released, 1.15 % of the true defects missed (33 of 2,873), 6 of 38 days above 1 %. The operator checks 4,678 instead of 5,793 calls per day (−19.3 %), which saves about 6.2 h of review per day at an assumed 20 s per call. The 1 % limit is not met on every day yet; statistical process control (SPC) on the line is future work (P6), see section 10.
 
 ---
 
@@ -481,54 +481,32 @@ At the test start the forest trains on 64 days of history (1,249 true defects); 
 
 One retraining on the development half takes 6.7 s on 2 CPUs; scoring one production day takes 0.2 s (0.014 ms per joint). Retraining every 14 days and scoring in real time are no computational problem.
 
-### P5.10 Application simulation: the model on the line, with SPC (industrial relevance) [P5-11], [P5-12], [P5-13]
+### P5.10 Simulated production run (single run) [P5-8]
 
-P5 has two layers. **Layer 1 is the model** (score + Neyman–Pearson threshold, sections P5.1–P5.9). **Layer 2 is the application simulation**: how the model would be run on a real line. SPC belongs to layer 2, **not to the model**.
+A real line runs one model, so the production simulation uses **one run: the default seed 0**. It was fixed when the model was frozen and not picked afterwards; it is neither the best (seed 1, 0.70 %) nor the worst run (seed 4, 1.95 %). The model is the frozen system of P5.1, unchanged.
 
-**Why layer 2 is needed.** By the production requirement the model alone is not usable: missed true defects must not exceed 1 % on **any single day**, otherwise a whole batch may have to be scrapped. The model alone exceeds 1 % on 7 of 38 test days [P5-13]. A real line controls quality with SPC: when a point exceeds the upper control limit (UCL), the alarm fires and the line switches to manual handling. We simulated this on top of the frozen model. **No training is involved**: the chart only counts what the operator confirms, so it cannot learn from the test half. Every rule was fixed on the development half and run once on the test half.
-
-- **What the chart counts.** Only the operator's own confirmations are known in real time (released joints are not labelled). The point is the number of true defects the operator confirmed. Phase I (control limits) = development days before 40, every label known.
-- **First try: one point per 10 minutes (time buckets).** Rule chosen on the development half: 2 of 3 points above UCL, then 30 minutes manual. On the test half: missed 1.29 → 1.25 %, worst period still 2.92 %. **It did not help.** The 35 true defects released in the worst hour (day 119, 18:00) were all on **one board, inspected in one second (18:16:07)**. A time-based chart can only alarm after that board has passed.
-- **Correct form: one point per sample.** On a real line every collected sample enters the chart. The sample here is one inspection = one board. c-chart from Phase I: c = 0.078 confirmed defects per board, UCL = c + 3√c = 0.92, so **every board with a confirmed true defect alarms**, and the whole board goes back to the operator (containment). Chosen on the development half (c-chart, 1 point above UCL, no hold), frozen, run once: **missed 0.22 %, every period and seed ≤ 1 % (worst 0.71 %), released 22.2 %** (model alone: 1.29 %, worst 2.92 %, 22.7 %). The chart sends 3.5 % of the joints back to the operator. Figure: docs/img/p5/11_spc_per_board.png (c chart in the usual form: samples in order, CL, UCL, LCL from Phase I); comparison: docs/img/p5/12_spc_variants.png.
-- **Board rule (same idea, a fixed limit).** If the operator confirms k true defects on a board, the whole board goes to the operator. k = 3 chosen on the development half (k = 1, 2, 3 all 0 % missed, k = 3 releases most), frozen, run once: missed 0.24 %, worst 0.71 %, released 22.6 % [P5-12]. It is the per-board chart with the limit k − 1.
-
-**What has to be declared.** (1) The choice of the monitored quantity and of the board as the unit came from the P5 diagnosis of the test half; the parameters were not fitted on it. (2) For the per-board chart the selection criterion was set to "safety first" (lowest worst period, then release) after the development run and before the test run: on the development half the model alone already passes (0.92 %), so the P4 rule would pick the chart that alarms least and changes almost nothing. (3) The switch is applied to the decisions of the frozen run afterwards; the extra joints checked would also be labelled and enter retraining, which is not simulated.
-
-**Against the daily requirement** [P5-13]: days above 1 % drop from 7 to 3 of 38 (any seed); 35 days have no miss at all. The burst days 119 and 127 are fully controlled. Still above 1 %: day 116 (47 true defects, 2–5 missed), day 117 (73, 2–3) and day 124 (30, 0–1). These are days with few true defects, where a single miss is already more than 1 %; on day 116 the misses are spread over boards on which the operator confirmed nothing, so the chart has no signal. **The daily requirement is therefore not yet met.**
-
-**Second chart: one c chart per component code** (scripts/p5_spc_component.py). One sample = one board carrying that code; the point = confirmed true defects of that code; Phase I limits per code (53 codes; a code unseen in Phase I alarms on its first confirmed defect). Reaction plan: the code stays manual until the end of the production day. On the development half every hold length gives 0 days above 1 %, so the data could not choose; "until the end of the day" was fixed by the SPC reaction plan before the test run. Test half, run once [P5-13]: missed 0.18 %, released 19.0 % (instead of 22.2 %), **still 3 days above 1 % (116, 117, 124)**. The misses on these days happen before any alarm of their component that day: the first defect of a new problem is released before the operator has seen one. **A reactive chart cannot catch the first defect**; only a better model can, trained on more data for these codes. This is the limit of layer 2.
-
-
-**Why it works.** The misses come from boards with many defects at once. On such a board the operator nearly always confirms at least one defect among the joints the model did not release; the chart then pulls the released joints of that board back. What remains are boards whose every defect was released.
+- **Result on the test half (38 production days):** 21.7 % of the false calls released, 1.15 % of the true defects missed (33 of 2,873).
+- **The threshold changes, the rule does not:** t = 0.067, 0.084, 0.054, 0.031 at the retrainings on days 84, 98, 112, 126.
+- **Against the daily requirement** (no day above 1 %, otherwise a batch may have to be scrapped): 6 of 38 days are above 1 % in this run. Most days have fewer than 50 true defects, so one miss is already above 2 %. The model alone does not meet the requirement yet.
+- **Interactive replay:** [`docs/line_sim_model/`](line_sim_model/index.html) (model scores and threshold, call by call) and [`docs/line_sim/`](line_sim/index.html) (workload and operator hours), made by [`scripts/line_sim_export.py`](../scripts/line_sim_export.py) and [`scripts/line_sim_pack.py`](../scripts/line_sim_pack.py).
+- **Next step:** SPC on the line against sudden bursts is future work (P6), see section 10. The experiments on it that were run on the test half after the final test are kept in `results/p5_spc_*.json` and `results/p5_board_*.json` (scripts `p5_spc*.py`, `p5_board*.py`) and in the tables [P5-11] to [P5-13] of [`results_tables.md`](results_tables.md). They are not part of the P5 result.
 
 ### P5.11 Where the model sits on the line, and the operator workload it saves (industrial relevance)
 
-**Place in the line.** Reflow → AOI → data pipeline (the AOI's result export: 70 measurements and 5 codes per call) → **model on an edge server** → manual inspection station (MIS) → repair or next process. The AOI program and its thresholds are not changed. Release happens **before the MIS**: a released call is removed from the operator's list; the per-board SPC chart (P5.10) sits at the MIS, because the operator's confirmations are only known there. Operator verdicts and the 10 % audit become the labels for retraining every 14 days. This is the place the same data's authors give the model (a decision gate between AOI and MIS, [Pfab & Rothering 2025](https://arxiv.org/abs/2506.14521)) and how a commercial false-call reduction is deployed (edge, results "before the operator needs to check the board", [Siemens Rastatt case](https://resources.sw.siemens.com/en-US/case-study-siemens-rastatt)). Interactive replay of the test half through this line: project page *AOI line simulation* (not in the repository).
+**Place in the line.** Reflow → AOI → **edge PC with the model** → review station (operator) → repair or next process. Every board still passes the review station; only data goes to the edge PC. The AOI program and its thresholds are not changed. The AOI sends the record of each call (70 measurements and 5 codes) through its export or IPC-CFX; the edge PC returns the release list. Calls below t are released, calls at or above t plus a 10 % random audit of the released calls go to the operator. Operator verdicts and the audit become the labels for retraining every 14 days on the same PC; the new model goes live after a quality engineer has checked it. **Fail-safe:** if the edge PC is down, every call goes to the operator, as today. This is the place the data's authors give the model (a decision gate between AOI and review, [Pfab & Rothering 2025](https://arxiv.org/abs/2506.14521)) and how a commercial false-call reduction is deployed (edge, results "before the operator needs to check the board", [Siemens Rastatt case](https://resources.sw.siemens.com/en-US/case-study-siemens-rastatt)).
 
-**Workload (scripts/p5_workload.py, test half, 5 seeds, incl. 10 % audit of released calls).** Review time = calls checked × **20 s per call** (every board passes the review station, so board handling is the same before and after and is left out). Audited released calls still go to the operator for labelling, so they count as review work too. No time study exists for this line; published values per call range from a few seconds ([mfgcalcs](https://www.mfgcalcs.com/calculators/electronics-pcb-semiconductor-manufacturing/aoi-false-call-cost)) over 20 s ([Codetrace](https://www.codetrace.com.my/aoi-false-call-rate/), assumed) to 42–55 s in one vendor case ([iFactory](https://ifactoryapp.com/ai-vision-camera/electronics-manufacturer-reduces-aoi-false-calls-30-to-3)); none is peer-reviewed. 20 s is our main value, the others are a sensitivity range.
+**Computing.** A random forest needs only a CPU. Scoring one board takes about 0.02 s on one core, features included: on the test half (17,847 boards, 12.3 calls per board on average) the median is 18 ms, 99 % of the boards take less than 27 ms and the largest board (557 calls) 29 ms. The median gap between two boards is 43 s, so the model never slows the line.
 
-| per production day (mean of 38 days) | before (every call checked) | model only (incl. 10 % audit) | model + per-board SPC (incl. 10 % audit) |
-|---|---|---|---|
-| boards at the MIS (info only) | 470 | 461 (−1.9 %) | 461 (−1.9 %) |
-| calls checked | 5,793 | 4,628 (−20.1 %, incl. 132 audit) | 4,654 (−19.7 %, incl. 132 audit) |
-| review hours at 20 s per call | 32.2 h | 25.7 h: **saved 6.5 h/day, 0.81 shifts of 8 h** | 25.9 h: **saved 6.3 h/day, 0.79 shifts of 8 h** |
+**Workload (single run, seed 0, incl. 10 % audit of released calls).** Review time = calls checked × **20 s per call** (every board passes the review station, so board handling is the same before and after and is left out). Audited released calls still go to the operator for labelling, so they count as review work too. No time study exists for this line; published values per call range from a few seconds ([mfgcalcs](https://www.mfgcalcs.com/calculators/electronics-pcb-semiconductor-manufacturing/aoi-false-call-cost)) over 20 s ([Codetrace](https://www.codetrace.com.my/aoi-false-call-rate/), assumed) to 42–55 s in one vendor case ([iFactory](https://ifactoryapp.com/ai-vision-camera/electronics-manufacturer-reduces-aoi-false-calls-30-to-3)); none is peer-reviewed. 20 s is our main value, the others are a sensitivity range.
 
-Sensitivity (model only / model + per-board SPC): 5 s → **1.6 / 1.6 h/day** saved; 45 s → **14.6 / 14.2 h**; 60 s → **19.4 / 19.0 h**. The saving is about 20 % of the review time whatever the time per call. Figure: docs/img/p5/13_review_workload.png. The data probably covers more than one line (5,800 calls per day), so the hours are not the staffing of one line.
-
-**Why boards hardly change.** Release is per joint, but a board leaves the MIS only when all its calls are released and none is audited; a board has 12 calls on average, so only 1.9 % of the boards skip the station. The saving is fewer calls per board, not fewer boards. (For comparison, Siemens Rastatt reports 60 % less manual inspection analysis time; the case describes a decision per board, vendor-published.)
-
-**Board-level release tried (scripts/p5_board_release.py, declared experiment after the final test).** Skip the whole board if its highest score is below k·t. k chosen on the development half by the P4 rule (largest share of skipped boards, every period ≤ 1 % on every seed): k = 2; frozen, run once on the test half. k = 1 reproduces P5.10 exactly.
-
-| test half, 5 seeds | k = 1 (current) | k = 2 (per board) |
+| per production day (mean of 38 days) | before (every call checked) | with the model (incl. 10 % audit) |
 |---|---|---|
-| boards skipping the MIS | 2.5 % | 10.9 % |
-| review hours per day (20 s per call) | 26.4 h | 25.7 h |
-| missed | 0.22 % | 0.42 % |
-| worst period | 0.71 % | **1.42 % (fails)** |
-| days above 1 % | 3 of 38 | 4 of 38 |
+| calls checked | 5,793 | 4,678 (−19.3 %) |
+| review hours at 20 s per call | 32.2 h | 26.0 h: **saved 6.2 h/day, 0.77 shifts of 8 h** |
 
-**It does not pay:** the boards that can be skipped have few calls, so little time is saved (0.7 h/day), while a skipped board gets no operator and no SPC signal, so its defects all escape. Board-level release stays future work and needs its own threshold guarantee (only 272 defective boards in the development half, fewer than the 299 needed to check 1 %).
+Sensitivity: 5 s per call → 1.5 h/day saved; 45 s → 14.0 h; 60 s → 18.6 h. The saving is about 19 % of the review time whatever the time per call. The data probably covers more than one line (5,800 calls per day), so the hours are not the staffing of one line.
 
+**Why boards hardly change.** Release is per joint, but a board leaves the review station only when all its calls are released and none is audited; a board has 12 calls on average, so few boards skip the station. The saving is fewer calls per board, not fewer boards. (For comparison, Siemens Rastatt reports 60 % less manual inspection analysis time; the case describes a decision per board, vendor-published.) A board-level decision with its own guarantee is future work (section 10).
 
 ---
 
@@ -609,7 +587,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 8. **The threshold rule is fixed, the threshold value is not.** t is recomputed at every retraining (0.031–0.085 on the test half) and the release share follows it [P5-4], [P5-5]. Retraining recovered the limit after the burst.
 9. **Retraining and the Neyman–Pearson rule both matter on unseen data.** Without retraining 2.24 % missed; with other threshold rules 4.3–32 % [P5-6].
 10. **The misses fall on component codes with few earlier true defects**, the same mechanism as on the development half [P5-7], section 5.7a.
-11. **Application simulation (layer 2, not part of the model): an SPC chart with one point per inspected board closes most of the gap** (missed 0.22 %, worst period 0.71 %, release 22.2 %) without any training [P5-11]. The chart must count samples (boards), not time buckets: the worst event was one board. Against the daily requirement (no day above 1 %) it reduces the failing days from 7 to 3 of 38; the requirement is not yet met [P5-13]. A second chart per component code does not change this (still 3 days; it costs 3 points of release): a reactive chart cannot catch the first defect of a new problem.
+11. **In a single production run (seed 0) the system releases 21.7 % of the false calls, misses 1.15 % and saves about 6.2 h of review per day** (4,678 instead of 5,793 calls per day, at an assumed 20 s per call) [P5.10], [P5.11]. The 1 % limit is not met on every day yet (6 of 38 days); SPC on the line against sudden bursts is future work (P6).
 
 ## 9. Limitations
 
@@ -622,16 +600,15 @@ The feature names are anonymised, so this analysis finds **statistical associati
 - **No cost model:** operator time per joint and the cost of a missed defect are not in the data.
 - **The test half is used up.** It was evaluated once with the frozen model (P5); the baselines [P5-6] and the re-run for the threshold figures were added afterwards on the same data and changed nothing. A third, untouched period would be needed for any new design.
 - **The 1 % limit failed in one of three test periods** (burst of day 119). The Neyman–Pearson guarantee assumes i.i.d. true defects; bursts break it.
-- **The SPC result is not a clean test.** The monitored quantity and the board unit came from the P5 diagnosis of the test half (no parameter was fitted on it), and the switch is applied after the frozen run (extra labels for retraining not simulated). It needs confirmation on new data.
+- **Production figures are one run.** The single run (seed 0) is neither the best nor the worst of the 5 runs; the hours saved depend on the assumed 20 s per call, for which there is no time study.
 
 ## 10. Future work
 
-- A same-day signal for bursts.
-- Confirm the per-board SPC switch (P5.10) on new data, with the extra labels fed into retraining.
+- **SPC on the line (P6)** against sudden defect bursts on one day: process control at the review station on the operator-confirmed defects that sends suspicious boards back to manual inspection. A first version was tried on the test half after the final test (see P5.10 for where it is kept); it needs confirmation on new data, with the extra labels fed into retraining.
 - Meet the daily requirement on low-defect days: the remaining misses are the first defects of a component on a day, which no reactive chart can see; the remedy is more training data for component codes with few training defects, so that the model scores them correctly.
 - More training data for component codes with few training defects (section 5.7a), instead of rules added before the model.
 - Threshold methods for shift: weighted or Mondrian conformal prediction.
-- A time study at the inspection station (seconds per call and per board) to replace the 20 s assumption in P5.11; a board-level decision with its own guarantee (P5.11).
+- A time study at the inspection station (seconds per call and per board) to replace the 20 s assumption in P5.11; a board-level decision with its own guarantee (needs at least 299 defective boards; the development half has 272).
 - For the plant: a process investigation of the component codes with the highest defect rates [RCA-4].
 
 ---
@@ -671,8 +648,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 23. **Is the threshold fixed or does it change?** The rule is fixed; the number changes. At every retraining (every 14 days) the latest 500 true defects are scored by the new forest, and t is their 2nd-lowest score [P5-5]. On the test half t went 0.071 → 0.085 → 0.055 → 0.031, and the released share followed (23 → 29 → 19 → 9 %).
 24. **Why did the burst period fail?** The burst itself (component 3, 497 of 696 defects) was caught. The misses were defects of codes 1 and 52 on the same day, which had only 9 and 1 true defects before day 112, so the forest had hardly seen them [P5-7].
 
-25. **Why not monitor with SPC as on a real line?** We did (P5.10). One point per inspected board, UCL from Phase I; an alarm sends the board to the operator. Missed 0.22 %, every period ≤ 1 %. One point per 10 minutes did not help, because the worst event was one board in one second.
-26. **Is the SPC result tuned on the test data?** No parameter was fitted on it and SPC has no training. But the idea (count per board) came from the P5 diagnosis, and we say so (P5.10).
+25. **Why not monitor with SPC as on a real line?** It is the next step (P6, section 10). Our test half was used for the final test and the analysis already, so a control chart needs new data to be confirmed. Its first version is kept in `results/p5_spc_*.json`, but it is not part of the P5 result.
 
 ---
 
