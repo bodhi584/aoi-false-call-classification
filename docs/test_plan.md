@@ -2,7 +2,7 @@
 
 Team 1 · Binary classification of AOI alarms into true defects and false calls · issue #34 · author: Melisa Subasi · updated for P2 (2 Nov 2026)
 
-Numbers in brackets, such as [7], refer to the bibliography report ([`literature_report.pdf`](literature_report.pdf)). [7] is the core paper: Pfab & Rothering (2025).
+Numbers in brackets, such as [7], refer to the bibliography report ([`literature_report.pdf`](milestones/literature_report.pdf)). [7] is the core paper: Pfab & Rothering (2025).
 
 ## 1. What we test
 

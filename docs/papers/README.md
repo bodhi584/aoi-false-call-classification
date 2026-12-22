@@ -1,6 +1,6 @@
 # Papers of the bibliography report
 
-Numbers are the reference numbers of `docs/literature_report.pdf` (18 sources); 19 to 22 were added for the P3 presentation. Open-access papers (arXiv, NeurIPS, author copies, technical reports) are stored here; the others are linked by DOI only (licence).
+Numbers are the reference numbers of `docs/milestones/literature_report.pdf` (18 sources); 19 to 22 were added for the P3 presentation. Open-access papers (arXiv, NeurIPS, author copies, technical reports) are stored here; the others are linked by DOI only (licence).
 
 | # | Source | File / link |
 |---|---|---|
