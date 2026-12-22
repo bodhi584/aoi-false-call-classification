@@ -1,6 +1,7 @@
-# Second check of AOI alarms with machine learning
+# Binary Classification of AOI Alarms into True Defects and False Calls
 
-**Release most false calls of an automated optical inspection (AOI) without missing true defects.**
+**Final test on unseen data and industrial impact.** A second check with machine learning that releases most false calls of an automated optical inspection (AOI) without missing true defects.
+
 Case study *Intelligent Systems in Production* · Technische Hochschule Deggendorf (THD) · Team 1 · Prof. Dr.-Ing. Hamidreza Heidari
 Yu Han · Meron Hagos · Alejandro Rivas
 
@@ -19,8 +20,6 @@ Yu Han · Meron Hagos · Alejandro Rivas
 
 **Our system.** A balanced random forest scores every flagged joint. Joints below a threshold are released, all others go to the operator. Two additions to [7]: **retraining every 14 days** against drift of the data, and a **Neyman–Pearson threshold** recomputed at every retraining, so that at most 1 % of the true defects are released (95 % confidence). A random 10 % audit of the released joints supplies labels.
 
-![System](docs/img/system_diagram.png)
-
 **Result.** On unseen data the system misses **1.29 %** of the true defects and releases **22.7 %** of the false calls (mean of 5 runs). In a simulated production run it saves about **6.2 hours of manual review per day**.
 
 ## Key results
@@ -38,19 +37,19 @@ Evaluation of the model uses the mean of 5 runs (seeds 0–4); the production si
 
 The test half (days 84–132, 38 production days) was evaluated once with the frozen system.
 
-### Hour by hour: the risk sits in a few hours
+### Hourly view: risk concentrates in a few hours
 
-True defects were released in only **17 of 436 production hours**. **One hour (day 119, 18:00) holds 45 % of all misses**: rarely seen component codes (1 and 52) appeared that the model had barely seen. The large burst of that morning (component 3) was caught. The 8 worst hours hold 82 % of the misses. The median operator workload drops from 270 to 203 calls per hour.
+Of 436 production hours (182 with true defects), true defects were released in only **17** (any of the 5 runs); 12 hours averaged at least one miss. **One hour (day 119, 18:00) holds 45 % of all misses**: rarely seen component codes (1 and 52) appeared that the model had barely seen. The large burst of that morning (component 3) was caught. The 8 worst hours hold 82 % of the misses. The median operator workload drops from 270 to 203 calls per hour.
 
-![Hour by hour on the test half](docs/img/p5/10_hourly_overview.png)
+![Hour by hour on the test half](docs/img/p5_slides/02_hourly_view.png)
 
-### Day by day: 29 of 38 days have no miss
+### Daily view: 29 of 38 days have zero misses
 
-On 29 of 38 production days none of the 5 runs missed a true defect; days 116–127 hold nearly all misses. The share of released false calls per day has a median of 14 % (range 0–68 %). A single day cannot test the 1 % limit: most days have fewer than 50 true defects, so one miss is already above 2 %. The limit is therefore judged on periods of at least 299 true defects.
+On 29 of 38 production days none of the 5 runs missed a true defect. The other 9 days have at least one miss; days 116–127 hold about 35 of the 37 misses. The share of released false calls per day has a median of 14 % (range 0–68 %). A single day cannot test the 1 % limit: most days have fewer than 50 true defects, so one miss is already above 2 %. The limit is therefore judged on periods of at least 299 true defects.
 
-![Day by day on the test half](docs/img/p5/4_daily_release_miss.png)
+![Day by day on the test half](docs/img/p5_slides/03_daily_view.png)
 
-### Periods and the whole test half
+### Overall and period results: strong gains, one burst period fails
 
 | Period (≥ 299 true defects) | Missed | Runs above 1 % | Released |
 |---|---|---|---|
@@ -59,20 +58,24 @@ On 29 of 38 production days none of the 5 runs missed a true defect; days 116–
 | 3 · days 126–132 (1,283 TD) | 0.75 % | 1 of 5 | 9.2 % |
 | Whole test half | 1.29 % | | 22.7 % |
 
+![Confusion matrix of the whole test half](docs/img/p5_slides/04_confusion_matrix.png)
+
+Whole test half, mean of 5 runs: recall 0.987, missed 1.29 %, released 22.7 %. Of 2,873 true defects, 2,836 went to the operator and 37 were released (missed); of the false calls, 168,015 went to the operator and 49,249 were released (work saved).
+
 The limit holds in two of three periods. Period 2 contains the burst of day 119. About one true defect per day is missed on average. The threshold rule is fixed; its value follows the data: t is recomputed at every retraining (0.067, 0.084, 0.054, 0.031 for the production run).
 
-### Comparison with the baseline [7]
+### Comparison with [7] and model capability
 
 System of [7]: trained once, fixed threshold. Our system: retraining every 14 days and a Neyman–Pearson threshold. Both on the same five time slices of the test half (ours: mean of 5 runs; [7]: Table IV of the paper). In every slice ours misses fewer true defects and releases fewer false calls.
 
-![Our system vs [7] on the five slices](docs/img/p5/5_vs_ref7.png)
+![Our system vs [7] on the five slices](docs/img/p5_slides/05_vs_ref7.png)
 
 | Five slices of [7] | Ours | [7] |
 |---|---|---|
 | True defects missed | **0.0–2.5 %** | 5.3–9.4 % |
 | False calls released | 4.7–31.3 % | 41.5–78.0 % |
 
-Our system stays under 1 % in 4 of 5 slices; slice 4, with the burst of day 119, is at 2.5 %.
+Our system stays under 1 % in 4 of 5 slices; only slice 4 is above it (2.5 %). The comparison with [7] always uses these five slices.
 
 <details>
 <summary>Ablations on our own system (whole test half, mean of 5 runs)</summary>
@@ -85,25 +88,31 @@ Our system stays under 1 % in 4 of 5 slices; slice 4, with the burst of day 119,
 | Threshold rule of [7] on our forest | 8.01 % | 59.7 % |
 | Classical 0.5 cut | 31.6 % | 91.8 % |
 
-Each line changes one part of our system. These are not per slice, so they are not compared with the table of [7].
+![Ablations](docs/img/p5_slides/11_ablations.png)
+
+Each line changes one part of our system; same forest and data. These are whole-test-half numbers, not per slice, so they are not compared with the table of [7].
 </details>
 
 ## Industrial relevance
 
-### Simulated production run
+### Simulated production run (single run): input → system → output
 
-A real line runs one model, so the simulation replays the test half board by board with one model (seed 0): **21.7 % of the false calls released, 1.15 % of the true defects missed** (33 of 2,873). Including the 10 % audit, the operator checks **4,678 instead of 5,793 calls per day (−19 %)**, which saves **about 6.2 h of review per day** (32.2 → 26.0 h, 0.77 shift) at an assumed 20 s per call (5 s: 1.5 h, 45 s: 14.0 h). In this run, 6 of 38 days are above 1 %.
+A real line runs one model, so the production simulation uses one run (default seed 0, not selected) on the test half: **21.7 % of the false calls released, 1.15 % of the true defects missed** (33 of 2,873). Including the 10 % audit, the operator checks **4,678 instead of 5,793 calls per day (−19.3 %)**, which saves **about 6.2 h of review per day** (32.2 → 26.0 h, 0.77 shift) at an assumed 20 s per call (5 s: 1.5 h, 45 s: 14.0 h). In this run, 6 of 38 days are above 1 %.
+
+![Input, system and output of the production run](docs/img/p5_slides/06_input_system_output.png)
 
 **Live demo, no installation:**
 [model scores and threshold, call by call](https://bodhi584.github.io/aoi-false-call-classification/line_sim_model/) · [workload and operator hours](https://bodhi584.github.io/aoi-false-call-classification/line_sim/)
 
 [![Line simulation](docs/img/demo_line_sim.png)](https://bodhi584.github.io/aoi-false-call-classification/line_sim/)
 
-### Deployment on a line
+### Simulated production run (single run): deployment on a line
+
+![Deployment on a real SMT line](docs/img/p5_slides/07_deployment.png)
 
 The model runs on an industrial edge PC between the AOI and the review station; the AOI program stays untouched. The AOI sends the call data, the edge PC scores a board in about 0.02 s on one CPU core (no GPU, no cloud) and returns the release list. Operator verdicts and the 10 % audit go back to the edge PC, which retrains every 14 days; a quality engineer checks the new model before it goes live. If the edge PC is down, every call goes to the operator, exactly as today.
 
-## Critical discussion
+## Critical discussion: what holds and what does not
 
 **Strengths.**
 - On the five slices of [7]: 0.0–2.5 % missed against 5.3–9.4 %.
@@ -112,17 +121,25 @@ The model runs on an industrial edge PC between the AOI and the review station; 
 
 **Limits.**
 - 6 of 38 days above 1 % in the production run; most days have fewer than 50 true defects, so one miss is already above 2 %.
-- Component codes 1, 12, 52 and 8 hold 85 % of the misses: the forest had barely seen them (component 1 had 9 true defects before day 112, component 52 only 1), and the threshold set did not represent them either.
-- The test half is used up: the frozen model was evaluated on it once, and baselines and analysis were added afterwards on the same data (declared in the [results story](docs/results_story.md#9-limitations)). Any new design needs fresh data.
-- One production line over 132 days, anonymised data, labels with an unknown error rate; released joints are labelled only through the audit. The 20 s per call is an assumption.
+- **Misses sit on rare components:** codes 1, 12, 52 and 8 hold 85 % of all misses (mean of 5 runs).
+- **Test half used more than once:** the frozen model was evaluated on it once, and baselines and analysis were added afterwards on the same data (declared in the [results story](docs/results_story.md#9-limitations)). Any new design needs fresh data.
+- Also: one production line over 132 days, anonymised data, labels with an unknown error rate; released joints are labelled only through the audit; the 20 s per call is an assumption.
 
-## Future work
+![Test half: the misses fall on component codes with few earlier defects, not on the burst component 3](docs/img/p5_slides/08_misses_by_component.png)
 
-1. **Fix the cause:** more training data for the rare component codes (not in this dataset); for sudden bursts on one day, statistical process control (SPC) at the review station that sends suspicious boards back to manual inspection.
+**Why rare codes?** The burst itself (component 3) was caught. The misses were codes the forest had barely seen: component 1 had 9 true defects before day 112, component 52 only 1. The threshold set did not represent them either: 273 of its 500 defects were component 15.
+
+## Future work: fix the cause, then confirm it
+
+1. **Fix the cause:** more training data for the rare component codes (1, 12, 52, 8; not in this dataset yet); for sudden defect bursts on one day, SPC at the review station (P6): process control that monitors operator-confirmed defects and sends suspicious boards back to manual inspection.
 2. **Confirm:** test on new line data with operator labels fed into retraining; a time study at the review station to replace the 20 s assumption.
-3. **Extend:** threshold methods for shifting data (weighted or Mondrian conformal prediction); a board-level decision with its own guarantee; a process investigation of the components with the highest defect rates.
+3. **Extend:** threshold methods for shifting data (weighted or Mondrian conformal prediction); a board-level decision with its own guarantee (needs at least 299 defective boards; the development half has 272); a process investigation of the components with the highest defect rates.
+
+**Take-away.** On the five slices of [7] the model misses 0.0–2.5 % (mean of 5 runs; paper [7]: 5.3–9.4 %). In the single production run it releases 21.7 % of the false calls and saves about 6.2 h of review per day (including the 10 % audit). The 1 % limit is not met on every day yet (6 of 38 days, single run). Next: more data for rare components, and SPC on the line against sudden bursts.
 
 ## How we got here (P1–P4)
+
+![System design (P3)](docs/img/system_diagram.png)
 
 Baseline reproduction, theory and design are in [`docs/design_p3.md`](docs/design_p3.md). All parameters of the frozen system were chosen on the development half only (days 1–64): 300 trees, retraining every 14 days on all history, threshold from the latest 500 true defects, 10 % audit. The balanced random forest with the Neyman–Pearson threshold is the only one of 12 model settings that holds the 1 % limit there ([tables](docs/results_tables.md), [story](docs/results_story.md)).
 
