@@ -218,7 +218,7 @@ Or click [![Re-run in Colab](https://img.shields.io/badge/re--run-Google%20Colab
 | Released, mean of 5 runs | 22.7 % | 22.7 % |
 | Production run (seed 0) | 1.15 % missed, 21.7 % released | 1.15 %, 21.7 % |
 
-All counts of all 20 windows are identical to the stored file. Full output: [`docs/reproduction_log.md`](docs/reproduction_log.md).
+All counts of all 20 windows are identical to the stored file on Linux and Windows; on macOS (Apple silicon) the numbers are close but not identical (mean 1.62 % missed, 24.5 % released), see [`docs/REPRODUCE.md`](docs/REPRODUCE.md). Full output: [`docs/reproduction_log.md`](docs/reproduction_log.md).
 
 **What a re-run proves, and what it does not.** It shows that the numbers come from the code and the public data and are not typed in. It cannot show that the parameters were not adjusted to the test half: for that, the order of the commits in the git history is the evidence (parameters chosen on the development half on 27 Nov 2026, final-test script and result committed afterwards the same evening). The test half was **used again** for analysis after the first run (baselines, ablations, process-control and workload experiments), without changing the model. Details and the dates: [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
 

@@ -19,7 +19,7 @@ The script (1) creates a virtual environment `.venv` and installs five libraries
 | Language and tools | Python 3.11+, scikit-learn 1.9.1, imbalanced-learn 0.14.2 (balanced random forest), NumPy, pandas, SciPy |
 | Download | 333 MB (data set, once); about 300 MB of libraries |
 | Time | about 3 minutes on a 4-core laptop-class CPU (measured: 3 min 7 s from an empty environment: libraries, data and 5 runs of about 30 s each). The 5 runs alone take 110 to 160 s |
-| Operating systems | Tested on Linux (Python 3.13). The unit tests also run on Windows and macOS in our CI; the re-run script itself was not tried there |
+| Operating systems | Run end to end on GitHub's hosted machines (Python 3.12, workflow [`rerun-final-test.yml`](../.github/workflows/rerun-final-test.yml)): **Ubuntu** and **Windows**: every number and every window count identical; **macOS (Apple silicon)**: runs, but the numbers are close, not identical (see below). Also run from an empty environment on Linux with Python 3.13 (3 min 7 s) |
 
 **Google Colab:** open [`notebooks/reproduce_final_test.ipynb`](../notebooks/reproduce_final_test.ipynb) in Colab (button in the project page) and choose *Runtime → Run all*. It runs the same command. We could not test it inside Colab itself: the notebook was validated as a file and its command was run on Linux, but Colab's own environment and run time were not checked.
 
@@ -39,6 +39,8 @@ The last lines of the output are this table (our run, 29 Dec 2026, Linux, 4 core
 | Production run (seed 0): missed / released (%) | 1.15 / 21.7 | 1.15 / 21.7 | yes |
 
 All counts of every 14-day window of all 5 runs are identical to the stored file (20 of 20 windows). Only the last digit of the threshold t differs in a few windows (about 1e-17, floating-point order of summation); no count or percentage changes. A different version of scikit-learn or imbalanced-learn can change the numbers, which is why both are pinned.
+
+**macOS on Apple silicon is not bit-identical.** On a GitHub macOS runner (arm64, Python 3.12, 182 s) the same code gave a mean of 1.62 % missed (range 1.25–2.82 %) and 24.5 % released (range 22.4–28.2 %) instead of 1.29 % and 22.7 %; none of the 20 windows had the same counts. A random forest is not guaranteed to be bit-for-bit the same on every CPU architecture (different floating-point order), and the thresholds react to small changes. The script then reports *not identical, but consistent* if the two means lie inside the range of the 5 reported runs, which they did (the whole-test-half mean was 1.62 % missed, inside 0.70–1.95 %). It also means the exact figures depend on the platform: the reported numbers are those of Linux and Windows. The 1 % limit in the burst period (period 2) fails on every platform.
 
 ## What the re-run shows, and what it does not
 

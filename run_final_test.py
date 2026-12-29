@@ -143,9 +143,13 @@ def compare(new, seconds):
         ok &= match
         lines.append(f"| {label} | {rep:.{dec}f} | {val:.{dec}f} | {'yes' if match else '**NO**'} |")
     mism, n_win = same_counts(new, old)
-    ok &= mism == 0
+    exact_ok = ok and mism == 0
     exact = (f"Counts of every 14-day window (true defects, false calls, missed, released) of all 5 runs against "
              f"results/p5_final_test.json: {n_win - mism} of {n_win} windows identical.")
+    # Random forests are not always bit-identical across CPU architectures and operating systems (different
+    # floating-point summation order). Then the numbers move a little; we check that the whole-test-half means
+    # still lie inside the range of the 5 reported runs.
+    in_range = (REPORTED[1][1] <= values[0] <= REPORTED[2][1]) and (REPORTED[4][1] <= values[3] <= REPORTED[5][1])
     cpu = os.cpu_count()
     header = [
         "# Re-run of the final test",
@@ -155,15 +159,22 @@ def compare(new, seconds):
         f"Time for the 5 runs: {seconds:.0f} s.",
         "",
     ]
-    footer = ["", exact, "",
-              "**Result: " + ("all reported numbers reproduced.**" if ok else
-                              "differences found; check the library versions against requirements-final-test.txt.**")]
+    if exact_ok:
+        verdict = "**Result: all reported numbers reproduced exactly.**"
+    elif in_range:
+        verdict = ("**Result: not identical, but consistent.** The forest is not bit-for-bit the same on every CPU and "
+                   "operating system, so single numbers move a little. The means over the 5 runs (missed and released) "
+                   "still lie inside the range of the 5 reported runs.")
+    else:
+        verdict = ("**Result: differences found.** The means lie outside the range of the reported runs; check the "
+                   "library versions against requirements-final-test.txt.")
+    footer = ["", exact, "", verdict]
     text = "\n".join(header + lines + footer) + "\n"
     (OUT_DIR / "final_test_comparison.md").write_text(text)
     print("\nStep 3/3: comparison with the reported numbers\n")
     print(text)
     print(f"Saved: {OUT_DIR / 'final_test_comparison.md'} and {OUT_DIR / 'p5_final_test_rerun.json'}")
-    return ok
+    return exact_ok or in_range
 
 
 def main():

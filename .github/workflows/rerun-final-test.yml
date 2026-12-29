@@ -1,4 +1,5 @@
 name: re-run final test
+# re-run on every change of this file; see docs/REPRODUCE.md
 
 # Runs `python run_final_test.py` (downloads 333 MB, about 3 minutes) on Linux, Windows and macOS.
 # Not on every commit: manually (Actions tab -> Run workflow), or when this file changes.
