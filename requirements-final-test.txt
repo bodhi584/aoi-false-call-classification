@@ -1,0 +1,6 @@
+# Only what run_final_test.py needs (the full list for all experiments is requirements.txt)
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn==1.9.1
+imbalanced-learn==0.14.2  # BRF defaults F1-F4 depend on this version

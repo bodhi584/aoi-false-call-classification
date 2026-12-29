@@ -2,6 +2,7 @@
 
 | Document | What it is |
 |---|---|
+| [`REPRODUCE.md`](REPRODUCE.md) | How to re-run the final test with one command, what a re-run shows and does not show, and the order of the commits ([output of a run](reproduction_log.md)). |
 | [`results_story.md`](results_story.md) | The complete story: requirement, data, system, every experiment and decision (P4), the final test and its analysis (P5), conclusions, limits, questions and answers. Start here for details. |
 | [`results_tables.md`](results_tables.md) | Every table with its numbers. Generated from [`../results`](../results) by `scripts/make_results_tables.py`; do not edit by hand. |
 | [`scripts_and_tables.md`](scripts_and_tables.md) | Which script made which table. |
@@ -11,6 +12,7 @@
 
 | Folder | Contents |
 |---|---|
+| [`final/`](final) | Final report and final presentation (placed here once final) |
 | [`milestones/`](milestones) | Proposal, literature report and the slides of P1 to P3 as PDF |
 | [`papers/`](papers) | The papers we cite, with the cited passages marked |
 | [`img/`](img) | All figures, with a [gallery](img/README.md) |

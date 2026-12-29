@@ -7,3 +7,4 @@ data/
 results/*.png.tmp
 results_committed/
 results/line_sim_tmp/
+reproduction_output/
