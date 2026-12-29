@@ -23,7 +23,7 @@ On 38 production days of unseen data the system **misses 1.29 % of the true defe
 | Same five slices as [7] | missed **0.0–2.5 %** (ours) vs **5.3–9.4 %** ([7]); released 4.7–31.3 % vs 41.5–78.0 % |
 | Production run (seed 0, one run) | 1.15 % missed · 21.7 % released · 5,793 → 4,678 calls per day · **6.2 h review time saved per day** (at 20 s per call, an assumption) |
 
-Evaluation of the model uses the mean of 5 runs (seeds 0–4); the production simulation uses one run (seed 0), because a real line runs one model. **Re-run it yourself with one command:** `python run_final_test.py` (about 3 minutes, see [Reproduce](#10-reproduce-the-final-test)).
+Evaluation of the model uses the mean of 5 runs (seeds 0–4); the production simulation uses one run (seed 0), because a real line runs one model. **Re-run it yourself:** one click in Colab, or `python run_final_test.py` (see [Reproduce](#10-reproduce-the-final-test)).
 
 ![Input, system and output of the production run](docs/img/p5_slides/06_input_system_output.png)
 
@@ -202,15 +202,17 @@ The model runs on an industrial edge PC between the AOI and the review station; 
 
 ## 10. Reproduce the final test
 
-The test a reviewer can run again is the final test: the frozen system on the test half. One command installs the libraries, downloads the data (333 MB), runs the 5 runs and compares them with the reported numbers.
+The test a reviewer can run again is the final test: the frozen system on the test half. **Recommended: the Jupyter notebook in Google Colab.** Click the badge, choose *Runtime → Run all*, wait about 5 to 10 minutes. It gets the code, installs five libraries, downloads the data (333 MB), runs the 5 runs, compares them with the reported numbers and plots the result. Nothing to install on your computer, and every reviewer runs the same Linux environment.
+
+[![Re-run in Colab](https://img.shields.io/badge/re--run-Google%20Colab-f9ab00)](https://colab.research.google.com/github/bodhi584/aoi-false-call-classification/blob/main/notebooks/reproduce_final_test.ipynb) · notebook: [`notebooks/reproduce_final_test.ipynb`](notebooks/reproduce_final_test.ipynb), also runs in any local Jupyter. (The notebook ran completely in a local Jupyter; it has not been run inside Colab itself yet.)
+
+Without Colab, one command on your own computer (Python 3.11+, internet, 1 GB disk, about 3 minutes):
 
 ```bash
 git clone https://github.com/bodhi584/aoi-false-call-classification
 cd aoi-false-call-classification
-python run_final_test.py          # about 3 minutes; needs Python 3.11+, internet, 1 GB disk
+python run_final_test.py
 ```
-
-Or click [![Re-run in Colab](https://img.shields.io/badge/re--run-Google%20Colab-f9ab00)](https://colab.research.google.com/github/bodhi584/aoi-false-call-classification/blob/main/notebooks/reproduce_final_test.ipynb) and choose *Runtime → Run all* (not yet tested inside Colab itself).
 
 | Number | Reported | Re-run |
 |---|---|---|

@@ -2,7 +2,13 @@
 
 The final test is the evaluation of the frozen system on the test half of the data: the second half of the 440,274 AOI-flagged solder joints, data days 64–101 (calendar days 84–132), which the development never used. This page shows how to run it again yourself with one command, what you will see, and, just as important, what a re-run can and cannot show.
 
-## One command
+## Recommended: Jupyter notebook in Google Colab
+
+Open [`notebooks/reproduce_final_test.ipynb`](../notebooks/reproduce_final_test.ipynb) in Colab ([link](https://colab.research.google.com/github/bodhi584/aoi-false-call-classification/blob/main/notebooks/reproduce_final_test.ipynb)) and choose *Runtime → Run all*. Nothing is installed on your computer, no GPU is needed, and all reviewers run the same Linux environment, which should give the exact numbers of the table below (Linux on x86 did; see the status below). The notebook has four steps, each visible: get the code, install five libraries, download the data and run, comparison table and chart.
+
+Status of the test: the notebook ran completely in a local Jupyter on Linux (about 105 s with the libraries already installed). It has **not** been run inside Colab itself; Colab's own Python and library versions were not checked. The Colab link works once the notebook is on the `main` branch.
+
+## Alternative: one command on your own computer
 
 You need Python 3.11 or newer, internet access, about 1 GB of free disk space and 4 GB of RAM. No GPU.
 
@@ -20,8 +26,6 @@ The script (1) creates a virtual environment `.venv` and installs five libraries
 | Download | 333 MB (data set, once); about 300 MB of libraries |
 | Time | about 3 minutes on a 4-core laptop-class CPU (measured: 3 min 7 s from an empty environment: libraries, data and 5 runs of about 30 s each). The 5 runs alone take 110 to 160 s |
 | Operating systems | Run end to end on GitHub's hosted machines (Python 3.12, workflow [`rerun-final-test.yml`](../.github/workflows/rerun-final-test.yml)): **Ubuntu** and **Windows**: every number and every window count identical; **macOS (Apple silicon)**: runs, but the numbers are close, not identical (see below). Also run from an empty environment on Linux with Python 3.13 (3 min 7 s) |
-
-**Google Colab:** open [`notebooks/reproduce_final_test.ipynb`](../notebooks/reproduce_final_test.ipynb) in Colab (button in the project page) and choose *Runtime → Run all*. It runs the same command. We could not test it inside Colab itself: the notebook was validated as a file and its command was run on Linux, but Colab's own environment and run time were not checked.
 
 ## What you should see
 
