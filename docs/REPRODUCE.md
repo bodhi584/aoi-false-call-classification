@@ -6,7 +6,7 @@ The final test is the evaluation of the frozen system on the test half of the da
 
 Open [`notebooks/reproduce_final_test.ipynb`](../notebooks/reproduce_final_test.ipynb) in Colab ([link](https://colab.research.google.com/github/bodhi584/aoi-false-call-classification/blob/main/notebooks/reproduce_final_test.ipynb)) and choose *Runtime → Run all*. Nothing is installed on your computer, no GPU is needed, and all reviewers run the same Linux environment, which should give the exact numbers of the table below (Linux on x86 did; see the status below). The notebook has four steps, each visible: get the code, install five libraries, download the data and run, comparison table and chart.
 
-Status of the test: the notebook ran completely in a local Jupyter on Linux (about 105 s with the libraries already installed). It has **not** been run inside Colab itself; Colab's own Python and library versions were not checked. The Colab link works once the notebook is on the `main` branch.
+Checked in Colab on 29 Dec 2026 (Linux, Python 3.13.18, 2 CPU cores, scikit-learn 1.9.1, imbalanced-learn 0.14.2): **all reported numbers reproduced exactly**, all 20 window counts identical; the 5 runs took 357 s. Colab's default Python and machines can change over time; the script prints what it ran on.
 
 ## Alternative: one command on your own computer
 
