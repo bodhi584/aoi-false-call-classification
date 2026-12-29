@@ -1,0 +1,27 @@
+name: re-run final test
+
+# Runs `python run_final_test.py` (downloads 333 MB, about 3 minutes) on Linux, Windows and macOS.
+# Not on every commit: manually (Actions tab -> Run workflow), or when this file changes.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/rerun-final-test.yml"]
+
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python run_final_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reproduction-${{ matrix.os }}
+          path: reproduction_output/
