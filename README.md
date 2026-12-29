@@ -204,7 +204,7 @@ The model runs on an industrial edge PC between the AOI and the review station; 
 
 The test a reviewer can run again is the final test: the frozen system on the test half. **Recommended: the Jupyter notebook in Google Colab.** Click the badge, choose *Runtime → Run all*, wait about 5 to 10 minutes. It gets the code, installs five libraries, downloads the data (333 MB), runs the 5 runs, compares them with the reported numbers and plots the result. Nothing to install on your computer, and every reviewer runs the same Linux environment.
 
-[![Re-run in Colab](https://img.shields.io/badge/re--run-Google%20Colab-f9ab00)](https://colab.research.google.com/github/bodhi584/aoi-false-call-classification/blob/main/notebooks/reproduce_final_test.ipynb) · notebook: [`notebooks/reproduce_final_test.ipynb`](notebooks/reproduce_final_test.ipynb), also runs in any local Jupyter. (The notebook ran completely in a local Jupyter; it has not been run inside Colab itself yet.)
+[![Re-run in Colab](https://img.shields.io/badge/re--run-Google%20Colab-f9ab00)](https://colab.research.google.com/github/bodhi584/aoi-false-call-classification/blob/main/notebooks/reproduce_final_test.ipynb) · notebook: [`notebooks/reproduce_final_test.ipynb`](notebooks/reproduce_final_test.ipynb), also runs in any local Jupyter. Checked in Colab on 29 Dec 2026: all reported numbers reproduced exactly (5 runs in about 6 minutes on 2 CPU cores).
 
 Without Colab, one command on your own computer (Python 3.11+, internet, 1 GB disk, about 3 minutes):
 
