@@ -51,7 +51,7 @@ Our whole test half (one number per seed; not compared with [7], whose numbers a
 - **What is fixed and what changes.** The rule is fixed in P4 (BRF, 14-day retraining, latest 500 true defects, t = 2nd-lowest score). The number t is recomputed at every retraining: 0.071 → 0.085 → 0.055 → 0.031 on the test half (mean of 5 seeds; the single production run, seed 0, has 0.067 → 0.084 → 0.054 → 0.031) [P5-4], [P5-5].
 - **Where it fails.** The misses fall on burst days, and on component codes with few earlier true defects (codes 1, 12, 52, 8), not on the burst component itself [P5-7]. The next retraining recovers.
 - **Baselines on the same data** [P5-6]: without retraining 2.24 % missed; with the plain 1 % quantile 4.25 %; with the threshold of [7] 8.01 %. Only the frozen system stays near 1 %.
-- **Production run (single run, seed 0)** [P5.10], [P5.11]: 21.7 % of the false calls released, 1.15 % of the true defects missed (33 of 2,873), 6 of 38 days above 1 %. The operator checks 4,678 instead of 5,793 calls per day (−19.3 %), which saves about 6.2 h of review per day at an assumed 20 s per call. The 1 % limit is not met on every day yet; statistical process control (SPC) on the line is future work (P6), see section 10.
+- **Production run (single run, seed 0)** [P5.10], [P5.11]: 21.7 % of the false calls released, 1.15 % of the true defects missed (33 of 2,873), 6 of 38 days above 1 %. The operator checks 4,678 instead of 5,793 calls per day (−19.3 %), which saves about 6.2 h of review per day at an assumed 20 s per call. The 1 % limit is not met on every day yet; statistical process control (SPC) as an application layer on the line was tried afterwards (section 10).
 
 ---
 
@@ -60,7 +60,7 @@ Our whole test half (one number per seed; not compared with [7], whose numbers a
 - **Process.** After reflow soldering, the AOI flags joints. Most flagged joints are **false calls**: in our data only 1.05 % of the flagged joints are true defects [D1]. An operator checks every flagged joint by hand.
 - **Goal.** Release as many false calls as possible without a manual check, while releasing **at most 1 % of the true defects**.
   - The 1 % limit comes from [7] (p. 4, Sect. IV, "realistic requirements from the industrial shopfloor").
-  - [7] also names a 40 % release target. We treat 1 % as the hard limit and 40 % as a reference.
+  - [7] also names a 40 % release target; it is our second target. Where the two conflict, the 1 % limit comes first. On the test half neither is fully met (1.29 % missed, 22.7 % released).
 - **Baseline.** Pfab & Rothering [7], same Siemens data, same split (first half of the rows / second half), five chronological test slices.
   - Their best balanced random forest (BRFC2) releases 41.5–78.0 % of the false calls and misses 5.3–9.4 % of the true defects in the slices [7, Sect. VI, Table IV].
   - [7] never meets its own 1 % limit on the slices.
@@ -489,7 +489,7 @@ A real line runs one model, so the production simulation uses **one run: the def
 - **The threshold changes, the rule does not:** t = 0.067, 0.084, 0.054, 0.031 at the retrainings on days 84, 98, 112, 126.
 - **Against the daily requirement** (no day above 1 %, otherwise a batch may have to be scrapped): 6 of 38 days are above 1 % in this run. Most days have fewer than 50 true defects, so one miss is already above 2 %. The model alone does not meet the requirement yet.
 - **Interactive replay:** [`docs/line_sim_model/`](line_sim_model/index.html) (model scores and threshold, call by call) and [`docs/line_sim/`](line_sim/index.html) (workload and operator hours), made by [`scripts/line_sim_export.py`](../scripts/line_sim_export.py) and [`scripts/line_sim_pack.py`](../scripts/line_sim_pack.py).
-- **Next step:** SPC on the line against sudden bursts is future work (P6), see section 10. The experiments on it that were run on the test half after the final test are kept in `results/p5_spc_*.json` and `results/p5_board_*.json` (scripts `p5_spc*.py`, `p5_board*.py`) and in the tables [P5-11] to [P5-13] of [`results_tables.md`](results_tables.md). They are not part of the P5 result.
+- **SPC on the line against sudden bursts** is an application layer, not part of the model (section 10). The experiments on it, run on the test half after the final test, are kept in `results/p5_spc_*.json` and `results/p5_board_*.json` (scripts `p5_spc*.py`, `p5_board*.py`) and in the tables [P5-11] to [P5-13] of [`results_tables.md`](results_tables.md). They are not part of the final-test result.
 
 ### P5.11 Where the model sits on the line, and the operator workload it saves (industrial relevance)
 
@@ -587,7 +587,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 8. **The threshold rule is fixed, the threshold value is not.** t is recomputed at every retraining (0.031–0.085 on the test half) and the release share follows it [P5-4], [P5-5]. Retraining recovered the limit after the burst.
 9. **Retraining and the Neyman–Pearson rule both matter on unseen data.** Without retraining 2.24 % missed; with other threshold rules 4.3–32 % [P5-6].
 10. **The misses fall on component codes with few earlier true defects**, the same mechanism as on the development half [P5-7], section 5.7a.
-11. **In a single production run (seed 0) the system releases 21.7 % of the false calls, misses 1.15 % and saves about 6.2 h of review per day** (4,678 instead of 5,793 calls per day, at an assumed 20 s per call) [P5.10], [P5.11]. The 1 % limit is not met on every day yet (6 of 38 days); SPC on the line against sudden bursts is future work (P6).
+11. **In a single production run (seed 0) the system releases 21.7 % of the false calls, misses 1.15 % and saves about 6.2 h of review per day** (4,678 instead of 5,793 calls per day, at an assumed 20 s per call) [P5.10], [P5.11]. The 1 % limit is not met on every day yet (6 of 38 days); SPC on the line against sudden bursts is an application layer that still needs new data (section 10).
 
 ## 9. Limitations
 
@@ -604,7 +604,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 
 ## 10. Future work
 
-- **SPC on the line (P6)** against sudden defect bursts on one day: process control at the review station on the operator-confirmed defects that sends suspicious boards back to manual inspection. A first version was tried on the test half after the final test (see P5.10 for where it is kept); it needs confirmation on new data, with the extra labels fed into retraining.
+- **SPC on the line** against sudden defect bursts on one day (application layer, not part of the model): one c chart point per board on the operator-confirmed defects; a board above the limit goes to manual inspection. Tried on the test half after the final test, mean of 5 runs: missed 1.29 → 0.22 %, released 22.7 → 22.2 %, days above 1 % (any run) 7 → 3 of 38 [P5-11], [P5-13]. The test data were already used, so it needs confirmation on new data, with the extra labels fed into retraining.
 - Meet the daily requirement on low-defect days: the remaining misses are the first defects of a component on a day, which no reactive chart can see; the remedy is more training data for component codes with few training defects, so that the model scores them correctly.
 - More training data for component codes with few training defects (section 5.7a), instead of rules added before the model.
 - Threshold methods for shift: weighted or Mondrian conformal prediction.
@@ -648,7 +648,7 @@ The feature names are anonymised, so this analysis finds **statistical associati
 23. **Is the threshold fixed or does it change?** The rule is fixed; the number changes. At every retraining (every 14 days) the latest 500 true defects are scored by the new forest, and t is their 2nd-lowest score [P5-5]. On the test half t went 0.071 → 0.085 → 0.055 → 0.031, and the released share followed (23 → 29 → 19 → 9 %).
 24. **Why did the burst period fail?** The burst itself (component 3, 497 of 696 defects) was caught. The misses were defects of codes 1 and 52 on the same day, which had only 9 and 1 true defects before day 112, so the forest had hardly seen them [P5-7].
 
-25. **Why not monitor with SPC as on a real line?** It is the next step (P6, section 10). Our test half was used for the final test and the analysis already, so a control chart needs new data to be confirmed. Its first version is kept in `results/p5_spc_*.json`, but it is not part of the P5 result.
+25. **Why not monitor with SPC as on a real line?** We tried it as an application layer (section 10). Our test half had already been used for the final test and the analysis, so the control chart needs new data to be confirmed; it is not part of the model or of the final-test result.
 
 ---
 

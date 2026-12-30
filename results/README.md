@@ -140,6 +140,6 @@ Our reimplementation of the method of [7] shows the same problem as the paper: i
 | `p5_analysis.json` | the same run again with more records, baselines | `scripts/p5_analysis.py` | P5-5 to P5-7 |
 | `p5_daily.json` | every production day and hour of the test half | `scripts/p5_daily.py` | P5-8 to P5-10 |
 | `p5_workload.json` | manual review workload | `scripts/p5_workload.py` | |
-| `p5_spc_*.json`, `p5_board_*.json` | first experiments with process control (SPC) on the line, after the final test; not part of the P5 result, input for P6 | `scripts/p5_spc*.py`, `scripts/p5_board*.py` | P5-11 to P5-13 |
+| `p5_spc_*.json`, `p5_board_*.json` | process control (SPC) as an application layer on the line, run after the final test; not part of the model, needs new data | `scripts/p5_spc*.py`, `scripts/p5_board*.py` | P5-11 to P5-13 |
 | `replication_pfab2025.json` | our reproduction of [7], per slice, 10 runs | `scripts/replicate_pfab2025.py` | |
 | `tradeoff_recall_specificity.csv` | recall vs specificity at different thresholds | `scripts/run_tradeoff_experiment.py` | |
