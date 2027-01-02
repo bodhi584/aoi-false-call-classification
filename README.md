@@ -2,7 +2,7 @@
 
 **Final test on unseen data and industrial impact.** A second check with machine learning that releases most false calls of an automated optical inspection (AOI) without missing true defects.
 
-Case study *Intelligent Systems in Production* · Technische Hochschule Deggendorf (THD) · Team 1 · Prof. Dr.-Ing. Hamidreza Heidari
+Case study *Intelligent Systems in Production* · Technische Hochschule Deggendorf (THD) · Team 1 · Dr. Hamidreza Heidari
 
 [![Live demo](https://img.shields.io/badge/live%20demo-model%20on%20the%20line-2b7de9)](https://bodhi584.github.io/aoi-false-call-classification/line_sim_model/)
 [![Re-run in Colab](https://img.shields.io/badge/re--run-Google%20Colab-f9ab00)](https://colab.research.google.com/github/bodhi584/aoi-false-call-classification/blob/main/notebooks/reproduce_final_test.ipynb)
@@ -12,14 +12,14 @@ Case study *Intelligent Systems in Production* · Technische Hochschule Deggendo
 
 ## Project summary
 
-After soldering, an AOI machine flags suspicious solder joints and a person checks every alarm. About 99 % of the alarms are false calls, so most of the manual work is wasted. We built a second check, a balanced random forest with a retraining schedule and a statistically derived threshold, that releases false calls without a manual check and lets at most **1 % of the true defects** pass.
+After soldering, an AOI machine flags suspicious solder joints and a person checks every alarm. About 99 % of the alarms are false calls, so most of the manual work is wasted. We built a second check, a balanced random forest with a retraining schedule and a statistically derived threshold, that releases false calls without a manual check. It has two targets: miss at most **1 % of the true defects**, and release at least **40 % of the false calls**.
 
-On 38 production days of unseen data the system **misses 1.29 % of the true defects and releases 22.7 % of the false calls** (mean of 5 runs). In a simulated production run it saves about **6.2 hours of manual review per day**. The 1 % limit holds in two of three evaluation periods; one period with a burst of rare defects fails (2.23 %). We state this openly in [Discussion and limitations](#8-discussion-and-limitations).
+On 38 production days of unseen data the system **misses 1.29 % of the true defects and releases 22.7 % of the false calls** (mean of 5 runs). In a simulated production run it saves about **6.2 hours of manual review per day**. **Neither target is fully met.** The 1 % limit holds in two of three evaluation periods; one period with a burst of rare defects fails (2.23 %). The released share stays below 40 %. We state this openly in [Discussion and limitations](#8-discussion-and-limitations).
 
 | | Result |
 |---|---|
-| True defects missed, whole test half | **1.29 %** (5 runs, range 0.70–1.95 %); limit 1 % |
-| False calls released, whole test half | **22.7 %** (5 runs, range 19.2–25.5 %) |
+| True defects missed, whole test half | **1.29 %** (5 runs, range 0.70–1.95 %); target ≤ 1 % |
+| False calls released, whole test half | **22.7 %** (5 runs, range 19.2–25.5 %); target ≥ 40 % |
 | Same five slices as [7] | missed **0.0–2.5 %** (ours) vs **5.3–9.4 %** ([7]); released 4.7–31.3 % vs 41.5–78.0 % |
 | Production run (seed 0, one run) | 1.15 % missed · 21.7 % released · 5,793 → 4,678 calls per day · **6.2 h review time saved per day** (at 20 s per call, an assumption) |
 
@@ -53,8 +53,9 @@ The starting point is Pfab & Rothering (2025), called [7] in this project: a bal
 
 ## 2. Goals and requirements
 
-- **Safety requirement:** at most 1 % of the true defects are released, in every evaluation period of at least 299 true defects (the smallest number for which a 95 %-confidence statement about the 1 % quantile is possible).
-- **Value:** release as many false calls as possible under that requirement, so that the operators check fewer joints.
+- **Target 1, safety:** at most 1 % of the true defects are released, in every evaluation period of at least 299 true defects (the smallest number for which a 95 %-confidence statement about the 1 % quantile is possible).
+- **Target 2, value:** at least 40 % of the false calls are released, so that the operators check fewer joints. [7] names both targets; where they conflict, the safety target comes first.
+- **Outcome on the test half:** target 1 is met in two of three periods but not overall (1.29 %); target 2 is not met (22.7 %).
 - **Honest evaluation:** develop on the first half of the data, test once on the second half in time order, with no information from the future.
 - **Comparison:** against [7] on the same five time slices of the test half.
 - **Usable on a line:** a decision for each flagged joint in a fraction of a second on a CPU, a safe fallback if the model is down.
@@ -173,6 +174,18 @@ A real line runs one model, so the production simulation uses one run (default s
 
 The model runs on an industrial edge PC between the AOI and the review station; the AOI program stays untouched. The AOI sends the call data, the edge PC scores a board in about 0.02 s on one CPU core (no GPU, no cloud) and returns the release list. Operator verdicts and the 10 % audit go back to the edge PC, which retrains every 14 days; a quality engineer checks the new model before it goes live. If the edge PC is down, every call goes to the operator, exactly as today.
 
+### Application layer on the line: statistical process control (not part of the model)
+
+Sudden bursts of rare defects are what the model misses. On a real line a control chart can watch for them: one c chart point per inspected board (true defects confirmed by the operator; upper control limit 0.92), and when a board goes above it, the whole board is checked by hand. The model, its threshold and its parameters stay unchanged. Result on the test half (mean of 5 runs, [table P5-11 and P5-13](docs/results_tables.md)):
+
+| | Model alone | Model + board chart |
+|---|---|---|
+| True defects missed | 1.29 % | 0.22 % |
+| False calls released | 22.7 % | 22.2 % |
+| Days above 1 % missed (in any run), of 38 | 7 | 3 |
+
+**Read with care:** this was tried after the final test, on test data that had already been used, so it is not an independent result. The chart rule was chosen on the development half, but it needs confirmation on new data. The daily limit is still not met on 3 days, and the 40 % release target stays unmet.
+
 ## 8. Discussion and limitations
 
 **Strengths.**
@@ -192,11 +205,11 @@ The model runs on an industrial edge PC between the AOI and the review station; 
 
 ## 9. Conclusion and future work
 
-**Conclusion.** On the five slices of [7] the model misses 0.0–2.5 % (mean of 5 runs; [7]: 5.3–9.4 %, with more false calls released: 41.5–78.0 % against our 4.7–31.3 %). In the single production run it releases 21.7 % of the false calls and saves about 6.2 h of review per day (including the 10 % audit). The 1 % limit is not met on every day yet (6 of 38 days, single run), and one burst period fails it in all 5 runs.
+**Conclusion.** On the five slices of [7] the model misses 0.0–2.5 % (mean of 5 runs; [7]: 5.3–9.4 %, with more false calls released: 41.5–78.0 % against our 4.7–31.3 %). In the single production run it releases 21.7 % of the false calls and saves about 6.2 h of review per day (including the 10 % audit). The 1 % target is not met on every day yet (6 of 38 days, single run), one burst period fails it in all 5 runs, and the 40 % release target is not reached.
 
 ### Future work: fix the cause, then confirm it
 
-1. **Fix the cause:** more training data for the rare component codes (1, 12, 52, 8; not in this dataset yet); for sudden defect bursts on one day, SPC at the review station (next step of the project): process control that monitors operator-confirmed defects and sends suspicious boards back to manual inspection.
+1. **Fix the cause:** more training data for the rare component codes (1, 12, 52, 8; not in this dataset yet); for sudden defect bursts on one day, confirm the [process control at the review station](#application-layer-on-the-line-statistical-process-control-not-part-of-the-model) on new data.
 2. **Confirm:** test on new line data with operator labels fed into retraining; a time study at the review station to replace the 20 s assumption.
 3. **Extend:** threshold methods for shifting data (weighted or Mondrian conformal prediction); a board-level decision with its own guarantee (needs at least 299 defective boards; the development half has 272); a process investigation of the components with the highest defect rates.
 
@@ -253,12 +266,12 @@ Numbers in brackets are the references of the [report](docs/milestones/literatur
 | P1 · 20 Oct | [proposal](docs/milestones/proposal.pdf) ([Word](docs/milestones/proposal.docx)) · [slides](docs/milestones/slides_p1.pdf) |
 | P2 · 3 Nov | [report](docs/milestones/literature_report.pdf) · [slides](docs/milestones/slides_p2.pdf) · [test plan](docs/test_plan.md) · [baseline code](scripts/replicate_pfab2025.py) |
 | P3 · 24 Nov | [slides (Google Slides)](https://docs.google.com/presentation/d/1fc6YqLswQVtB1T5kG8M6m11M_FwTKe3LpQccWNHI1P0/edit?usp=sharing) · [PDF](docs/milestones/slides_p3.pdf) · [design](docs/design_p3.md) |
-| P4 · 8 Dec | [development half: experiments and decisions](docs/results_story.md) · [figures](docs/img/p4) |
-| P5 · 22 Dec | [slides (Google Slides)](https://docs.google.com/presentation/d/1qKZJdTTRalB9Fy-s4-rNNu-dOXQYi3kTs3rDdN1fjV0/edit) · [final test and analysis](docs/results_story.md#p5-final-test-of-the-frozen-model-test-half-run-once) · [figures](docs/img/p5) |
+| P4 · 8 Dec | [slides (PDF)](docs/milestones/slides_p4.pdf) · [development half: experiments and decisions](docs/results_story.md) · [figures](docs/img/p4) |
+| P5 · 22 Dec | [slides (PDF)](docs/milestones/slides_p5.pdf) · [final test and analysis](docs/results_story.md#p5-final-test-of-the-frozen-model-test-half-run-once) · [figures](docs/img/p5) |
 | Final · 12 Jan | final report and presentation: [`docs/final/`](docs/final) (to be added when final) |
 
 ## 13. Team
 
-Yu Han · Meron Hagos · Alejandro Rivas, Team 1. Supervisor: Prof. Dr.-Ing. Hamidreza Heidari, Technische Hochschule Deggendorf.
+Yu Han · Meron Hagos · Alejandro Rivas, Team 1. Supervisor: Dr. Hamidreza Heidari, Technische Hochschule Deggendorf.
 
 Code: MIT licence ([LICENSE](LICENSE)). Data: Siemens AG, CC BY-NC 3.0, not included.
